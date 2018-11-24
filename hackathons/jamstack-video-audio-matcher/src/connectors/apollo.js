@@ -7,7 +7,7 @@ const client = new ApolloClient({
 	link: new HttpLink({
 		fetch,
 		uri: 'https://hasuratest-wix.herokuapp.com/v1alpha1/graphql',
-		headers: { 'X-Hasura-Access-Key': 'REDACTED_HASURA_PASSWORD' },
+		headers: { 'X-Hasura-Access-Key': process.env.HASURA_PASSWORD },
 	}),
 	cache: new InMemoryCache(),
 });
