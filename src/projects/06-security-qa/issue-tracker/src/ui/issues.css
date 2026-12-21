@@ -91,6 +91,12 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 8px;
 	}
+	.it-switch .ps-be-tab {
+		min-width: 0;
+		padding-inline: 8px;
+		hyphens: auto;
+		overflow-wrap: anywhere;
+	}
 	.it-switch .ps-be-tab[aria-pressed='true'] {
 		background: var(--ps-signal);
 		transform: translate(var(--ps-shadow), var(--ps-shadow));
