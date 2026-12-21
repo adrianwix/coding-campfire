@@ -35,10 +35,11 @@
 		transform: translateX(calc(-1 * var(--scene-w)));
 	}
 }
+/* Top right, in the sky: never over the cat or the train. */
 .ps-scene__toggle {
 	position: absolute;
 	right: 12px;
-	bottom: 12px;
+	top: 12px;
 	z-index: 2;
 }
 
