@@ -1,0 +1,232 @@
+/* The backend template (16–25 and the shared parts of 26): console, Request Flow, API card, footer line.
+   Unlayered like the kit, pixel units throughout. */
+
+.ps-be {
+	display: grid;
+	gap: 48px;
+	max-width: calc(var(--ps-max) + 2 * var(--ps-gutter));
+	margin: 0 auto;
+	padding: 8px var(--ps-gutter) 0;
+	color: var(--ps-ink);
+	font: 400 17px/1.55 var(--ps-sans);
+}
+.ps-be__icon {
+	display: block;
+}
+
+/* Console: the work on the left, the response on the right; one column below 900 px. */
+.ps-be-try {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 32px;
+	align-items: start;
+}
+.ps-be-try__work,
+.ps-be-try__result {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+	align-content: start;
+}
+@media (max-width: 900px) {
+	.ps-be-try {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+	}
+}
+
+/* A form in the console: fields stacked, the action row under them. */
+.ps-be-form {
+	display: grid;
+	gap: 16px;
+	margin: 0;
+	min-width: 0;
+}
+.ps-be-form__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+}
+.ps-be-form__pair {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 16px;
+}
+@media (max-width: 520px) {
+	.ps-be-form__pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.ps-be-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	font: 700 16px/1.25 var(--ps-sans);
+	cursor: pointer;
+}
+.ps-be-check input {
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	accent-color: var(--ps-forest);
+}
+.ps-be-note {
+	margin: 0;
+	max-width: 62ch;
+	font: 400 16px/1.5 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.ps-be-note strong {
+	color: var(--ps-ink);
+}
+.ps-be-note code,
+.ps-be-section code {
+	font: 400 0.94em/1 var(--ps-mono);
+}
+
+/* Sections under the console. */
+.ps-be-section {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+.ps-be-section__title {
+	margin: 0;
+	font: 400 40px/1 var(--ps-display);
+	color: var(--ps-ink);
+}
+.ps-be-section__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px 20px;
+}
+.ps-be-flow__wait {
+	margin: 0;
+	font: 700 16px/1.4 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+
+/* API card: one route per row, method and path in mono, the example copyable. */
+.ps-be-api__list {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+}
+.ps-be-api__route {
+	display: grid;
+	grid-template-columns: minmax(260px, 1fr) minmax(0, 1.2fr);
+	gap: 6px 24px;
+	padding: 16px 20px;
+}
+.ps-be-api__route + .ps-be-api__route {
+	border-top: var(--ps-rule) dashed var(--ps-ink);
+}
+.ps-be-api__line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0;
+	min-width: 0;
+}
+.ps-be-api__path {
+	font: 700 16px/1.4 var(--ps-mono);
+	overflow-wrap: anywhere;
+}
+.ps-be-api__does {
+	margin: 0;
+	font: 400 16px/1.5 var(--ps-sans);
+}
+.ps-be-api__example {
+	grid-column: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	margin: 0;
+	min-width: 0;
+}
+.ps-be-api__example code {
+	min-width: 0;
+	font: 400 15px/1.4 var(--ps-mono);
+	overflow-wrap: anywhere;
+}
+.ps-be-api__label {
+	font: 700 14px/1.2 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.ps-be-api__copy {
+	min-height: 44px;
+	padding: 0 10px;
+	border: var(--ps-rule) solid transparent;
+	background: transparent;
+	color: var(--ps-link);
+	font: 700 15px/1 var(--ps-sans);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	cursor: pointer;
+}
+.ps-be-api__copy:hover {
+	border-color: var(--ps-ink);
+}
+@media (max-width: 760px) {
+	.ps-be-api__route {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 14px 14px;
+	}
+	.ps-be-api__example {
+		grid-column: 1;
+	}
+}
+
+/* Footer line and reset. */
+.ps-be-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+	padding-top: 20px;
+	border-top: var(--ps-rule) dashed var(--ps-ink);
+}
+.ps-be-foot__where {
+	margin: 0;
+	max-width: 70ch;
+	font: 400 16px/1.5 var(--ps-sans);
+}
+.ps-be-reset {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+}
+.ps-be-reset__ask {
+	flex-basis: 100%;
+	margin: 0;
+	font: 700 16px/1.4 var(--ps-sans);
+	color: var(--ps-link);
+}
+.ps-be-reset__done {
+	margin: 0;
+	font: 700 16px/1.4 var(--ps-sans);
+}
+.ps-be-reset__done:empty {
+	display: none;
+}
+
+@media (max-width: 640px) {
+	.ps-be {
+		gap: 40px;
+	}
+	.ps-be-section__title {
+		font-size: 32px;
+	}
+}

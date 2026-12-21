@@ -1,0 +1,35 @@
+/* 16 Timestamp Microservice: the platform clock above its date board. */
+
+.ts-clock {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px 24px;
+}
+.ts-clock__face {
+	display: block;
+	flex: none;
+}
+.ts-clock__time {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 0 0 12px;
+	font: 400 72px/0.9 var(--ps-display);
+	font-variant-numeric: tabular-nums;
+	color: var(--ps-ink);
+}
+.ts-clock__zone {
+	font: 700 16px/1 var(--ps-sans);
+	letter-spacing: 0.06em;
+	color: var(--ps-ink-soft);
+}
+@media (max-width: 640px) {
+	.ts-clock__face {
+		width: 164px;
+		height: 188px;
+	}
+	.ts-clock__time {
+		font-size: 56px;
+	}
+}
