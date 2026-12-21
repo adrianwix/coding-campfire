@@ -1,40 +1,36 @@
 {
-  "name": "fcc-library",
-  "version": "0.0.1",
-  "description": "boilerplate",
-  "main": "server.js",
+  "name": "personal-library",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "freeCodeCamp ISQA project: personal library",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node server.js",
-    "server": "nodemon server.js",
-    "mocha-test": "mocha --ui tdd tests/2_functional-tests.js"
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "mocha --import=tsx --ui tdd 'tests/**/*.test.ts'"
   },
   "dependencies": {
-    "body-parser": "^1.15.2",
-    "chai": "^3.5.0",
-    "chai-http": "^3.0.0",
-    "cors": "^2.8.1",
-    "dotenv": "^6.0.0",
-    "express": "^4.14.0",
-    "helmet": "^3.1.0",
-    "mocha": "^3.2.0",
-    "mongodb": "^2.2.16",
-    "mongoose": "^5.2.17",
-    "zombie": "^5.0.5"
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "mongodb-memory-server": "^12.1.0",
+    "mongoose": "^9.13.6"
   },
-  "engines": {
-    "node": "4.4.3"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://hyperdev.com/#!/project/welcome-project"
-  },
-  "keywords": [
-    "node",
-    "hyperdev",
-    "express"
-  ],
-  "license": "MIT",
   "devDependencies": {
-    "nodemon": "^1.18.4"
+    "@types/chai": "^5.2.3",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.12",
+    "chai": "^6.3.0",
+    "chai-http": "^5.2.1",
+    "mocha": "^12.0.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   }
 }

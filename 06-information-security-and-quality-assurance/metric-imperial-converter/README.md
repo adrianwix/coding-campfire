@@ -1,9 +1,22 @@
 **FreeCodeCamp**- Information Security and Quality Assurance
 ------
 
-1) SET NODE_ENV to `test` without quotes
-2) Most logic will need done in `controllers/convertHandler.js` but do complete `routes/api.js`
-3) You will add any security features to `server.js`
-4) You will create all of the functional/unit tests in `tests/2_functional-tests.js` and `tests/1_unit-tests.js`
+# Metric/Imperial Converter
 
+The user stories are listed on the app's home page (`views/index.html`).
 
+## Run
+
+```
+npm install
+npm run dev -w metric-imperial-converter    # from the repo root (npm workspaces)
+# or, inside this folder:
+npm install && npm run dev
+```
+
+Serves on `PORT` (default 3061). No database. See `.env.example`.
+
+- `npm test` — unit + functional tests (mocha, `--ui tdd`)
+- `npm run typecheck`
+
+The old freeCodeCamp Glitch test hooks (`test-runner.js`, `assertion-analyser.js`, `/_api/*`) were removed.

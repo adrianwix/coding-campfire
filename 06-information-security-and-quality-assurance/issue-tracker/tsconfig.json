@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "mocha"], "allowImportingTsExtensions": true },
+  "include": ["src", "tests"]
+}

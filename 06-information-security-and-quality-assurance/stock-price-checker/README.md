@@ -2,9 +2,20 @@
 
 Project Stock Price Checker
 
-1. SET NODE_ENV to `test` without quotes and set DB to your mongo connection string
-2. Complete the project in `routes/api.js` or by creating a handler/controller
-3. You will add any security features to `server.js`
-4. You will create all of the functional tests in `tests/2_functional-tests.js`
+`GET /api/stock-prices?stock=goog[&stock=msft][&like=true]` returns `{ stockData }` (one object, or an array for two stocks) with `stock`, `likes` and `price`. Likes are counted once per IP.
 
-create .env with your api keys
+Prices come from freeCodeCamp's proxy (`https://stock-price-checker-proxy.freecodecamp.rocks/v1/stock/<SYMBOL>/quote`), which only knows some symbols (e.g. TSLA); others return a 404 `{ "error": "Unknown symbol" }`.
+
+### Run
+
+```
+npm install
+npm run dev -w stock-price-checker      # or: npm start (inside this folder)
+npm test -w stock-price-checker         # offline, uses recorded prices (NODE_ENV=testing)
+npm run typecheck -w stock-price-checker
+```
+
+Environment (see `.env.example`):
+
+- `MONGO_URI`: MongoDB connection string. If unset, an in-memory MongoDB is started.
+- `PORT`: defaults to 3064.

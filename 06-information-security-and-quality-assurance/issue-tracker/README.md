@@ -1,11 +1,25 @@
 **FreeCodeCamp**- Information Security and Quality Assurance
 ------
 
-Project Issue Tracker
+# Issue Tracker
 
-1) SET NODE_ENV to `test` without quotes and set DB to your mongo connection string in .env file
-2) Complete the project in `routes/api.js` or by creating a handler/controller
-3) You will add any security features to `server.js`
-4) You will create all of the functional tests in `tests/2_functional-tests.js`
+The user stories are listed on the app's home page (`views/index.html`).
 
+## Run
 
+```
+npm install
+npm run dev -w issue-tracker    # from the repo root (npm workspaces)
+# or, inside this folder:
+npm install && npm run dev
+```
+
+Environment (see `.env.example`):
+
+- `MONGO_URI` — MongoDB connection string. If unset, an in-memory MongoDB (`mongodb-memory-server`) is started and data is lost on exit.
+- `PORT` — default 3062.
+
+- `npm test` — functional tests (mocha, `--ui tdd`; uses the in-memory MongoDB unless `MONGO_URI` is set)
+- `npm run typecheck`
+
+The old freeCodeCamp Glitch test hooks (`test-runner.js`, `assertion-analyser.js`, `/_api/*`) and the `zombie` browser tests were removed.
