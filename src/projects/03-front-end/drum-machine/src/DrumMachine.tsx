@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Sprite } from '../../../../site/art/Sprite';
 import { DjScene, type Hit } from './DjScene';
-import { kits, type Pad } from './kits';
+import { kits, type Kit, type Pad } from './kits';
 import { padIcons } from './padIcons';
+import { useT } from '../../../../site/i18n';
+import { messages } from './i18n';
 
 const tones = ['butter', 'mint', 'peach'] as const;
 
@@ -32,12 +34,20 @@ function isTyping(target: EventTarget | null): boolean {
  * sounds only.
  */
 export default function DrumMachine() {
-	const [kitId, setKitId] = useState(kits[0].id);
+	const [kitId, setKitId] = useState<Kit['id']>(kits[0].id);
 	const [volume, setVolume] = useState(0.7);
 	const [power, setPower] = useState(true);
-	const [display, setDisplay] = useState('Ready');
+	const { t, rich, format } = useT(messages);
+	const [displayState, setDisplayState] = useState<{ kind: 'ready' | 'on' | 'off' | 'volume' | 'pad'; value?: number; pad?: Pad }>({ kind: 'ready' });
 	const [hit, setHit] = useState<Hit>({ n: 0, pad: 0 });
 	const compact = useMedia('(max-width: 640px)');
+	const padName = (pad: Pad) => (pad.note ? t('piano', { note: pad.note }) : t(`drums.${pad.id}` as 'drums.kick'));
+	const display =
+		displayState.kind === 'pad'
+			? padName(displayState.pad!)
+			: displayState.kind === 'volume'
+				? t('display.volume', { value: format.number(displayState.value!) })
+				: t(`display.${displayState.kind}` as 'display.ready');
 	const kit = kits.find(k => k.id === kitId)!;
 	const padRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const timers = useRef<number[]>([]);
@@ -58,7 +68,7 @@ export default function DrumMachine() {
 		audio.preservesPitch = false;
 		audio.playbackRate = pad.rate ?? 1;
 		void audio.play().catch(() => {});
-		setDisplay(pad.label);
+		setDisplayState({ kind: 'pad', pad });
 		setHit(h => ({ n: h.n + 1, pad: index }));
 		// Down 4 px at once, back up within 140 ms.
 		window.clearTimeout(timers.current[index]);
@@ -86,11 +96,11 @@ export default function DrumMachine() {
 	const changeVolume = (value: number) => {
 		if (!power) return;
 		setVolume(value);
-		setDisplay(`Volume ${Math.round(value * 100)}`);
+		setDisplayState({ kind: 'volume', value: Math.round(value * 100) });
 	};
 
 	const togglePower = () => {
-		setDisplay(power ? 'Off' : 'On');
+		setDisplayState({ kind: power ? 'off' : 'on' });
 		setPower(!power);
 	};
 
@@ -106,31 +116,31 @@ export default function DrumMachine() {
 					<div
 						className="dm-scene-frame"
 						role="img"
-						aria-label="A young tiger in a green hoodie and headphones DJs on a station platform at dusk, a train waiting behind."
+						aria-label={t('scene')}
 					>
 						<DjScene hit={hit} compact={compact} />
 					</div>
 					<div className="dm-controls">
 						<div className="dm-readout">
 							<span className="dm-readout__label" id="dm-last-hit">
-								Last hit
+								{t('display.last')}
 							</span>
 							<div id="display" role="group" aria-labelledby="dm-last-hit">
 								<p>{display}</p>
 							</div>
 						</div>
 						<label className="dm-field">
-							<span>Kit</span>
-							<select value={kitId} onChange={e => setKitId(e.target.value)} disabled={!power}>
+							<span>{t('kit.label')}</span>
+							<select value={kitId} onChange={e => setKitId(e.target.value as Kit['id'])} disabled={!power}>
 								{kits.map(k => (
 									<option key={k.id} value={k.id}>
-										{k.name}
+										{t(`kit.${k.id}` as 'kit.station')}
 									</option>
 								))}
 							</select>
 						</label>
 						<label className="dm-field dm-field--volume">
-							<span>Volume</span>
+							<span>{t('volume')}</span>
 							<input
 								type="range"
 								name="volume"
@@ -146,7 +156,7 @@ export default function DrumMachine() {
 						</label>
 						<button type="button" id="power" className="dm-power" aria-pressed={power} onClick={togglePower}>
 							<span className="dm-power__lamp" aria-hidden="true" />
-							Power
+							{t('power')}
 						</button>
 					</div>
 				</div>
@@ -162,8 +172,8 @@ export default function DrumMachine() {
 							className="drum-pad dm-pad"
 							id={pad.id}
 							data-tone={tones[((i % 3) + Math.floor(i / 3)) % 3]}
-							data-label={pad.label.replace(/^Piano /, '')}
-							aria-label={`${pad.label}, key ${pad.key}`}
+							data-label={pad.note ?? padName(pad)}
+							aria-label={t('pad', { name: padName(pad), key: pad.key })}
 							aria-keyshortcuts={pad.key}
 							disabled={!power}
 							onPointerDown={e => {
@@ -184,11 +194,7 @@ export default function DrumMachine() {
 					))}
 				</div>
 			</div>
-			<p className="dm-help">
-				Tap or click a pad, or press <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd>, <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>,{' '}
-				<kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd>. On a touch screen, strike several pads at once for a chord. Pads play
-				even with interface sound off.
-			</p>
+			<p className="dm-help">{rich('help', { kbd: c => <kbd>{c}</kbd> })}</p>
 		</main>
 	);
 }
