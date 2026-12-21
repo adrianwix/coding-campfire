@@ -204,7 +204,7 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 
 ### Night
 
-The station after dark: the same tokens with a second value, set as `light-dark(<day>, <night>)` in site.css and as `nightColors` in tokens.ts (site.test.ts keeps them equal). The page follows the system's colour scheme until the visitor uses the Day/Night switch in the header (stored as `pixel-station:theme`; choosing the system's own scheme again clears it). An inline script in index.html sets `<html data-theme>` before the first paint.
+The station after dark: the same tokens with a second value, set as `light-dark(<day>, <night>)` in site.css and as `nightColors` in tokens.ts (site.test.ts keeps them equal). Night is the default, whatever the system's scheme; the Day/Night switch in the header stores a choice of day as `pixel-station:theme` (choosing night again clears it). An inline script in index.html sets `<html data-theme>` before the first paint.
 
 - **Paper becomes night ink** (#1C1320 page, #150E18 recessed, #251A2A card, #2B1F30 fields), warm plum rather than grey. **Ink becomes parchment** (#F3E4C8, soft #CDB9A5, mute #A7907F).
 - **Every fill flips its lightness and keeps its hue**, so the Ink-On-Light Rule holds unchanged: the light fills (yellow #7D5512, orange #B0441C, mint #2E4A33, peach #5A2E22, butter #4F3E16) go deep and carry parchment; the dark fills (link #FF8F6E, forest #8FC7A8, blue #8EB4E6, violet #C3A6E0) go light and carry night ink. Focus is #78AEF5. Lit objects (LCD, lamp, stone, sky) are the same day and night.

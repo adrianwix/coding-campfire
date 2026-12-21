@@ -3,19 +3,16 @@ import { colors, nightColors } from './tokens';
 
 /**
  * Day and night. The theme lives on <html data-theme>, set before first paint by the inline script in
- * index.html (keep the two in step: the storage key and the theme-color values). With nothing stored the
- * page follows the system's colour scheme, live; the switch stores the visitor's choice, and choosing the
- * system's own scheme again clears it, so the page goes back to following the system.
+ * index.html (keep the two in step: the storage key, the default and the theme-color values). Night is the
+ * default, whatever the system's scheme: the campfire is the point. The switch stores only a departure from
+ * it (day); choosing night again clears the key.
  */
 export type Theme = 'light' | 'dark';
 
 export const THEME_KEY = 'pixel-station:theme';
 
-const darkQuery = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
-
-export function systemTheme(): Theme {
-	return darkQuery()?.matches ? 'dark' : 'light';
-}
+/** What a first visit gets. */
+export const DEFAULT_THEME: Theme = 'dark';
 
 function storedTheme(): Theme | null {
 	try {
@@ -42,7 +39,7 @@ function apply(theme: Theme): void {
 
 export function setTheme(theme: Theme): void {
 	try {
-		if (theme === systemTheme()) localStorage.removeItem(THEME_KEY);
+		if (theme === DEFAULT_THEME) localStorage.removeItem(THEME_KEY);
 		else localStorage.setItem(THEME_KEY, theme);
 	} catch {
 		/* remembered for this page only */
@@ -50,14 +47,15 @@ export function setTheme(theme: Theme): void {
 	apply(theme);
 }
 
-/** While nothing is stored, follow the system's scheme as it changes. Returns the cleanup. */
-export function followSystem(): () => void {
-	const mq = darkQuery();
-	if (!mq) return () => {};
-	const sync = () => apply(storedTheme() ?? systemTheme());
+/** Apply the stored choice, or the default, and keep other tabs in step when the choice changes. Returns the cleanup. */
+export function syncTheme(): () => void {
+	const sync = () => apply(storedTheme() ?? DEFAULT_THEME);
 	sync();
-	mq.addEventListener('change', sync);
-	return () => mq.removeEventListener('change', sync);
+	const onStorage = (e: StorageEvent) => {
+		if (e.key === THEME_KEY || e.key === null) sync();
+	};
+	window.addEventListener('storage', onStorage);
+	return () => window.removeEventListener('storage', onStorage);
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -68,5 +66,5 @@ function subscribe(onChange: () => void): () => void {
 
 /** The theme on the page, re-rendering on every switch: canvases repaint with it. */
 export function useTheme(): Theme {
-	return useSyncExternalStore(subscribe, currentTheme, () => 'light');
+	return useSyncExternalStore(subscribe, currentTheme, () => DEFAULT_THEME);
 }

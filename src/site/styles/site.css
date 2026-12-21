@@ -45,8 +45,8 @@
 
 :root {
 	/*
-	 * Two themes, day and night. The page follows the system (`color-scheme: light dark`) until the theme
-	 * switch or the inline script in index.html sets `data-theme` on <html>. Each colour token is
+	 * Two themes, day and night; night is the default. The inline script in index.html sets `data-theme` on
+	 * <html> before first paint (the stored choice, else night); without it the page falls back to the system. Each colour token is
 	 * `light-dark(<day>, <night>)`, so it resolves against the colour scheme of the element that uses it:
 	 * a board that keeps its day colours at night sets `color-scheme: light` (see `.ps-day`).
 	 */
