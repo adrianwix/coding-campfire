@@ -4,6 +4,8 @@ import { Field, PressButton, RequestTicket, TextInput } from '../../../site/kit'
 import { Sprite } from '../../../site/art/Sprite';
 import { tigerSleep } from '../../../site/art/tiger';
 import { useSound } from '../../../site/sound';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import './src/ui/library.css';
 
 const SLUG = 'personal-library';
@@ -26,6 +28,7 @@ const HEIGHTS = [168, 184, 156, 176, 190, 162, 180];
 export default function PersonalLibrary() {
 	const { last, call } = useApi(SLUG);
 	const { play } = useSound();
+	const { t, format } = useT(messages);
 	const [books, setBooks] = useState<Book[] | null>(null);
 	const [selected, setSelected] = useState<string | null>(null);
 	const [detail, setDetail] = useState<BookDetail | null>(null);
@@ -58,7 +61,7 @@ export default function PersonalLibrary() {
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Lending shelf"
+			consoleTitle={t('console')}
 			data
 			onReset={() => {
 				setBooks([]);
@@ -67,12 +70,12 @@ export default function PersonalLibrary() {
 			}}
 			flow={last ? { method: last.method, path: last.path, body: last.body, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
-				{ method: 'GET', path: '/api/books', does: 'Every book with _id, title and commentcount.', example: '/api/books' },
-				{ method: 'POST', path: '/api/books', does: 'Adds a book. Form field: title. Answers with the book and its _id.', example: 'title=The Railway Children' },
-				{ method: 'DELETE', path: '/api/books', does: 'Deletes every book: “complete delete successful”.', example: '/api/books' },
-				{ method: 'GET', path: '/api/books/:id', does: 'One book with its comments.', example: '/api/books/…' },
-				{ method: 'POST', path: '/api/books/:id', does: 'Adds a comment (form field: comment) and answers with the book.', example: 'comment=A good read' },
-				{ method: 'DELETE', path: '/api/books/:id', does: 'Deletes one book: “delete successful”.', example: '/api/books/…' },
+				{ method: 'GET', path: '/api/books', does: t('routes.list'), example: '/api/books' },
+				{ method: 'POST', path: '/api/books', does: t('routes.add'), example: 'title=The Railway Children' },
+				{ method: 'DELETE', path: '/api/books', does: t('routes.clear'), example: '/api/books' },
+				{ method: 'GET', path: '/api/books/:id', does: t('routes.one'), example: '/api/books/…' },
+				{ method: 'POST', path: '/api/books/:id', does: t('routes.comment'), example: 'comment=A good read' },
+				{ method: 'DELETE', path: '/api/books/:id', does: t('routes.remove'), example: '/api/books/…' },
 			]}
 			work={
 				<>
@@ -90,12 +93,12 @@ export default function PersonalLibrary() {
 							await load();
 						}}
 					>
-						<Field id="bookTitleToAdd" label="Book title">
+						<Field id="bookTitleToAdd" label={t('form.title')}>
 							{p => <TextInput {...p} name="title" autoComplete="off" placeholder="The Railway Children" value={title} onChange={e => setTitle(e.target.value)} />}
 						</Field>
 						<div className="ps-be-form__row">
 							<PressButton id="newBook" type="submit" variant="primary" busy={last?.pending}>
-								Add to shelf
+								{t('form.add')}
 							</PressButton>
 						</div>
 					</form>
@@ -109,7 +112,7 @@ export default function PersonalLibrary() {
 									<code>{detail._id}</code>
 								</p>
 								{detail.comments.length === 0 ? (
-									<p className="lb-card__none">No comments yet.</p>
+									<p className="lb-card__none">{t('card.none')}</p>
 								) : (
 									<ol className="lb-card__comments" id="detailComments">
 										{detail.comments.map((c, i) => (
@@ -131,12 +134,12 @@ export default function PersonalLibrary() {
 									}}
 								>
 									<input type="hidden" id="idinputtest" name="id" value={detail._id} />
-									<Field id="commentToAdd" label="Add a comment">
+									<Field id="commentToAdd" label={t('card.commentLabel')}>
 										{p => <TextInput {...p} name="comment" autoComplete="off" value={comment} onChange={e => setComment(e.target.value)} />}
 									</Field>
 									<div className="ps-be-form__row">
 										<PressButton type="submit" className="addComment">
-											Add comment
+											{t('card.addComment')}
 										</PressButton>
 										<PressButton
 											variant="quiet"
@@ -150,14 +153,14 @@ export default function PersonalLibrary() {
 												await load();
 											}}
 										>
-											Delete book
+											{t('card.deleteBook')}
 										</PressButton>
 									</div>
 								</form>
 							</>
 						) : (
 							<p className="lb-card__none" id="detailTitle">
-								{notice || 'Choose a book on the shelf to read its comments.'}
+								{notice || t('card.choose')}
 							</p>
 						)}
 					</div>
@@ -168,13 +171,13 @@ export default function PersonalLibrary() {
 				<section className="ps-be-section" aria-labelledby="lb-shelf-title">
 					<div className="ps-be-section__head">
 						<h2 className="ps-be-section__title" id="lb-shelf-title">
-							The shelf
+							{t('shelf.title')}
 						</h2>
 						<div className="lb-clear">
 							{clearing ? (
 								<>
 									<p className="lb-clear__ask">
-										Delete all {count} {count === 1 ? 'book' : 'books'}? This can’t be undone.
+										{t('shelf.confirm', { count })}
 									</p>
 									<PressButton
 										id="deleteAllBooks"
@@ -188,15 +191,15 @@ export default function PersonalLibrary() {
 											await load();
 										}}
 									>
-										Delete all
+										{t('shelf.deleteAll')}
 									</PressButton>
 									<PressButton variant="quiet" onClick={() => setClearing(false)}>
-										Keep them
+										{t('shelf.keep')}
 									</PressButton>
 								</>
 							) : (
 								<PressButton disabled={count === 0} onClick={() => setClearing(true)}>
-									Clear the shelf
+									{t('shelf.clear')}
 								</PressButton>
 							)}
 						</div>
@@ -204,9 +207,9 @@ export default function PersonalLibrary() {
 					<div className="lb-shelf" id="display">
 						<Sprite art={tigerSleep} scale={3} className="lb-shelf__tiger" />
 						{books === null ? (
-							<p className="lb-shelf__empty">Reading the shelf…</p>
+							<p className="lb-shelf__empty">{t('shelf.loading')}</p>
 						) : books.length === 0 ? (
-							<p className="lb-shelf__empty">The shelf is empty. Add the first book.</p>
+							<p className="lb-shelf__empty">{t('shelf.empty')}</p>
 						) : (
 							<ul className="lb-books">
 								{books.map((book, i) => (
@@ -221,8 +224,8 @@ export default function PersonalLibrary() {
 										>
 											<span className="lb-spine__title">{book.title}</span>
 											<span className="lb-spine__count">
-												{book.commentcount}
-												<span className="ps-visually-hidden"> {book.commentcount === 1 ? 'comment' : 'comments'}</span>
+												{format.number(book.commentcount)}
+												<span className="ps-visually-hidden"> {t('shelf.comments', { count: book.commentcount })}</span>
 											</span>
 										</button>
 									</li>
