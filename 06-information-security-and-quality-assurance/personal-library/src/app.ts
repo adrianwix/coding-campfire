@@ -12,11 +12,11 @@ const app = express();
 
 app.use(
   helmet({
-    // The page uses inline scripts and jQuery from its CDN, as before helmet added a default CSP.
+    // All scripts are served from this origin (client bundle built from src/client).
     contentSecurityPolicy: {
       directives: {
         "upgrade-insecure-requests": null,
-        "script-src": ["'self'", "'unsafe-inline'", "https://code.jquery.com"],
+        "script-src": ["'self'"],
       },
     },
   }),

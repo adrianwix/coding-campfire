@@ -1,5 +1,19 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node", "mocha"], "allowImportingTsExtensions": true },
-  "include": ["src", "tests"]
+  "compilerOptions": {
+    "types": [
+      "node",
+      "mocha"
+    ],
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "src",
+    "tests"
+  ]
 }
