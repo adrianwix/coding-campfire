@@ -1,0 +1,74 @@
+/* Heat Map extras on top of the shared data-view styles. */
+.hm-legend-box {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	max-width: 100%;
+	/* Below 330 px the legend scrolls inside its box rather than widening the page. */
+	overflow-x: auto;
+}
+.hm-legend-box svg {
+	display: block;
+	overflow: visible;
+}
+.hm-legend-box text {
+	font: 400 13px/1 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+	fill: var(--ps-ink);
+}
+.hm-legend-box .hm-abs {
+	fill: var(--ps-ink-soft);
+}
+.hm-legend-box .dv-hint {
+	max-width: 30ch;
+}
+.hm-window {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+}
+.hm-window[hidden] {
+	display: none;
+}
+.hm-window__range {
+	display: grid;
+	flex: 1 1 120px;
+	gap: 2px;
+	font: 700 16px/1.2 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+.hm-window__range input {
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+}
+.hm-arrow {
+	width: 0;
+	height: 0;
+	border-left: 7px solid currentColor;
+	border-top: 6px solid transparent;
+	border-bottom: 6px solid transparent;
+}
+.hm-arrow--back {
+	transform: rotate(180deg);
+}
+@media (max-width: 719px) {
+	.hm-window {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-areas: 'range range' 'back next';
+	}
+	.hm-window__range {
+		grid-area: range;
+	}
+	.hm-window [data-step='-1'] {
+		grid-area: back;
+	}
+	.hm-window [data-step='1'] {
+		grid-area: next;
+	}
+}

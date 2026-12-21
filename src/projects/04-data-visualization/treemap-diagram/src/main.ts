@@ -1,162 +1,178 @@
 import * as d3 from 'd3';
-import 'd3-transition'; // side-effect import: adds selection.transition() (not retained by tree-shaking via the d3 namespace)
+import { formatSales, gameKey, platformOf, type GameNode } from './data';
 
-interface GameNode {
-	name: string;
-	category?: string;
-	value?: number;
-	children?: GameNode[];
-	id?: string;
+export interface TreemapController {
+	/** Platforms to show at full strength; an empty set shows them all. */
+	filter(platforms: ReadonlySet<string>): void;
+	/** Outlines one tile (or none). */
+	select(key: string | null): void;
+	destroy(): void;
 }
 
-export function mount(root: HTMLElement): () => void {
-	let cancelled = false;
-	void (async function () {
-	const width = innerWidth - 60;
-	const height = Math.round(innerWidth / 1.9);
+const LABEL_FONT = '700 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
+const VALUE_FONT = '400 12px "Atkinson Hyperlegible Mono", ui-monospace, monospace';
+const LINE = 15;
+const PAD = 5;
 
-	// The original cdn.rawgit.com URL (a80ce8f9 of testable-projects-fcc) is dead; same commit on raw.githubusercontent.com
-	const VIDEO_GAMES =
-		"https://raw.githubusercontent.com/freeCodeCamp/testable-projects-fcc/a80ce8f9/src/data/tree_map/video-game-sales-data.json";
+let measureCtx: CanvasRenderingContext2D | null = null;
+function measure(text: string, font: string): number {
+	measureCtx ??= document.createElement('canvas').getContext('2d');
+	if (!measureCtx) return text.length * 7;
+	measureCtx.font = font;
+	return measureCtx.measureText(text).width;
+}
 
-	const data = await d3.json<GameNode>(VIDEO_GAMES).catch(e => console.log(e));
-	if (cancelled || !data) return;
+/** Greedy word wrap; null when the name cannot fit the tile at a readable size (labels are hidden then). */
+export function wrapLabel(name: string, width: number, height: number): string[] | null {
+	const room = width - PAD * 2;
+	const maxLines = Math.floor((height - PAD * 2) / LINE);
+	if (room < 24 || maxLines < 1) return null;
+	const lines: string[] = [];
+	for (const word of name.split(/\s+/)) {
+		const last = lines[lines.length - 1];
+		if (last !== undefined && measure(`${last} ${word}`, LABEL_FONT) <= room) lines[lines.length - 1] = `${last} ${word}`;
+		else lines.push(word);
+		if (measure(word, LABEL_FONT) > room) return null;
+	}
+	return lines.length <= maxLines ? lines : null;
+}
 
-	const color = d3.scaleOrdinal(d3.schemeCategory10);
+/**
+ * Draws the freeCodeCamp treemap into `root` (which holds #chart): one .tile rect per game with
+ * data-name, data-category and data-value, a label where it fits, and the #tooltip. Area is sales;
+ * fill is platform. The layout is recomputed only when the width changes, so hovering never moves a
+ * tile.
+ */
+export function mount(root: HTMLElement, data: GameNode, width: number, onPick: (key: string) => void): TreemapController {
+	const height = Math.round(width >= 900 ? width * 0.6 : width >= 560 ? width * 0.85 : width * 1.35);
+	const chart = root.querySelector<HTMLElement>('#chart')!;
 
 	const tree = d3
 		.hierarchy(data)
-		.sum(d => d.value ?? 0)
+		.sum(d => Number(d.value ?? 0))
 		.sort((a, b) => b.height - a.height || (b.value ?? 0) - (a.value ?? 0))
 		.eachBefore(d => {
-			d.data.id = (d.parent ? d.parent.data.id + "." : "") + d.data.name;
+			d.data.id = (d.parent ? d.parent.data.id + '.' : '') + d.data.name;
 		});
 
-	const treemapLayout = d3
-		.treemap<GameNode>()
-		.size([width, height])
-		.paddingOuter(2);
+	const laidOut = d3.treemap<GameNode>().size([width, height]).paddingOuter(3).paddingInner(2).round(true)(tree);
 
-	const laidOut = treemapLayout(tree);
+	const svg = d3
+		.select(chart)
+		.append('svg')
+		.attr('width', width)
+		.attr('height', height)
+		.attr('viewBox', `0 0 ${width} ${height}`)
+		.attr('shape-rendering', 'crispEdges')
+		.attr('aria-hidden', 'true')
+		.attr('focusable', 'false');
 
-	const tooltip = d3
-		.select(root)
-		.select("#chart")
-		.append("div")
-		.attr("class", "tooltip")
-		.attr("id", "tooltip")
-		.style("opacity", 0);
+	const tooltip = d3.select(chart).append('div').attr('class', 'tooltip').attr('id', 'tooltip').style('display', 'none');
 
-	const nodes = d3
-		.select(root)
-		.select("#chart svg")
-		.attr("width", width)
-		.attr("height", height)
-		.selectAll("g")
+	const nodes = svg
+		.append('g')
+		.selectAll('g')
 		.data(laidOut.leaves())
 		.enter()
-		.append("g")
-		.attr("transform", d => `translate(${d.x0}, ${d.y0})`)
-		.attr("data-name", d => d.data.name)
-		.attr("data-category", d => d.data.category ?? null)
-		.attr("data-value", d => d.data.value ?? null)
-		.on("mouseover", function (event: MouseEvent, d) {
+		.append('g')
+		.attr('class', 'tm-node')
+		.attr('transform', d => `translate(${d.x0}, ${d.y0})`)
+		.attr('data-name', d => d.data.name)
+		.attr('data-category', d => d.data.category ?? null)
+		.attr('data-value', d => d.data.value ?? null)
+		.attr('data-key', d => gameKey(d.data.category ?? '', d.data.name))
+		.on('mouseover', function (event: MouseEvent, d) {
+			const box = chart.getBoundingClientRect();
+			const x = event.clientX - box.left;
+			const y = event.clientY - box.top;
+			const platform = platformOf(d.data.category);
 			tooltip
-				.transition()
-				.duration(200)
-				.style("display", "block")
-				.style("opacity", 0.9);
-			tooltip
-				.html(
-					`Name: ${d.data.name}</br> Category: ${d.data.category}</br> Value: ${
-						d.data.value
-					}`
-				)
-				.style("left", event.pageX + 5 + "px")
-				.style("top", event.pageY - 28 + "px")
-				.attr("data-value", d.data.value ?? null);
+				.style('display', 'block')
+				.attr('data-value', d.data.value ?? null)
+				.html(`<strong>${d.data.name}</strong><span>${platform.name} · ${formatSales(Number(d.data.value))} million</span>`)
+				.classed('tooltip--left', x > box.width * 0.6)
+				.classed('tooltip--up', y > box.height * 0.75)
+				.style('left', `${x}px`)
+				.style('top', `${y}px`);
 		})
-		.on("mouseout", function () {
-			tooltip
-				.transition()
-				.duration(0)
-				.style("display", "none")
-				.style("opacity", 0);
+		.on('mouseout', () => tooltip.style('display', 'none'))
+		.on('click', (_event, d) => onPick(gameKey(d.data.category ?? '', d.data.name)));
+
+	nodes
+		.append('rect')
+		.attr('id', d => d.data.id ?? null)
+		.attr('class', 'tile')
+		.attr('width', d => d.x1 - d.x0)
+		.attr('height', d => d.y1 - d.y0)
+		.attr('data-name', d => d.data.name)
+		.attr('data-category', d => d.data.category ?? null)
+		.attr('data-value', d => d.data.value ?? null)
+		.attr('fill', d => platformOf(d.data.category).fill);
+
+	nodes.each(function (d) {
+		const w = d.x1 - d.x0;
+		const h = d.y1 - d.y0;
+		const lines = wrapLabel(d.data.name, w, h);
+		if (!lines) return;
+		const platform = platformOf(d.data.category);
+		const text = d3
+			.select(this)
+			.append('text')
+			.attr('class', 'node-label')
+			.attr('fill', platform.text);
+		lines.forEach((line, i) => {
+			text
+				.append('tspan')
+				.attr('x', PAD)
+				.attr('y', PAD + 12 + i * LINE)
+				.text(line);
 		});
+		const valueY = PAD + 12 + lines.length * LINE + 2;
+		if (valueY + PAD <= h) {
+			d3.select(this)
+				.append('text')
+				.attr('class', 'node-value')
+				.attr('fill', platform.text)
+				.attr('x', PAD)
+				.attr('y', valueY)
+				.text(formatSales(Number(d.data.value)));
+		}
+	});
 
-	nodes
-		.append("rect")
-		.attr("id", d => d.data.id ?? null)
-		.attr("class", "tile")
-		.attr("width", d => d.x1 - d.x0)
-		.attr("height", d => d.y1 - d.y0)
-		.attr("data-name", d => d.data.name)
-		.attr("data-category", d => d.data.category ?? null)
-		.attr("data-value", d => d.data.value ?? null)
-		.attr("fill", d => color(d.data.category ?? ""));
+	// The chosen tile's outline sits above every tile: paper inside, ink outside.
+	const outline = svg.append('g').attr('class', 'tm-selection').style('display', 'none');
+	outline.append('rect').attr('class', 'tm-selection__ink');
+	outline.append('rect').attr('class', 'tm-selection__paper');
 
-	nodes
-		.append("text")
-		.attr("class", "node-label")
-		.selectAll("tspan")
-		.data(d => d.data.name.split(/(?=[A-Z][^A-Z])/g))
-		.enter()
-		.append("tspan")
-		.attr("x", 4)
-		.attr("y", (_d, i) => 13 + i * 10)
-		.text(d => d);
-
-	const categoriesRepeated = laidOut.leaves().map(node => node.data.category ?? "");
-	const categories = categoriesRepeated.filter(
-		(category, index, self) => self.indexOf(category) === index
-	);
-	console.log(categories);
-	const LEGEND_WIDTH = 500;
-	const LEGEND_OFFSET = 10;
-	const LEGEND_RECT_SIZE = 15;
-	const LEGEND_H_SPACING = 150;
-	const LEGEND_V_SPACING = 10;
-	const LEGEND_TEXT_X_OFFSET = 3;
-	const LEGEND_TEXT_Y_OFFSET = -2;
-	const legendElemsPerRow = Math.floor(LEGEND_WIDTH / LEGEND_H_SPACING);
-
-	const legend = d3.select(root).select("#legend");
-
-	const legendElem = legend
-		.append("svg")
-		.attr("width", LEGEND_WIDTH)
-		.attr("transform", "translate(60," + LEGEND_OFFSET + ")")
-		.selectAll("g")
-		.data(categories)
-		.enter()
-		.append("g")
-		.attr(
-			"transform",
-			(_d, i) =>
-				`translate(${(i % legendElemsPerRow) * LEGEND_H_SPACING}, ${Math.floor(
-					i / legendElemsPerRow
-				) *
-					LEGEND_RECT_SIZE +
-					LEGEND_V_SPACING * Math.floor(i / legendElemsPerRow)})`
-		);
-
-	legendElem
-		.append("rect")
-		.attr("width", LEGEND_RECT_SIZE)
-		.attr("height", LEGEND_RECT_SIZE)
-		.attr("class", "legend-item")
-		.attr("fill", d => color(d));
-
-	legendElem
-		.append("text")
-		.attr("x", LEGEND_RECT_SIZE + LEGEND_TEXT_X_OFFSET)
-		.attr("y", LEGEND_RECT_SIZE + LEGEND_TEXT_Y_OFFSET)
-		.text(d => d);
-	})();
-
-	return () => {
-		cancelled = true;
-		d3.select(root).selectAll("*").interrupt();
-		root.replaceChildren();
+	return {
+		filter(platforms) {
+			nodes.classed('is-dimmed', d => platforms.size > 0 && !platforms.has(d.data.category ?? ''));
+		},
+		select(key) {
+			const leaf = key ? laidOut.leaves().find(d => gameKey(d.data.category ?? '', d.data.name) === key) : undefined;
+			if (!leaf) {
+				outline.style('display', 'none');
+				return;
+			}
+			const w = leaf.x1 - leaf.x0;
+			const h = leaf.y1 - leaf.y0;
+			outline.style('display', null);
+			outline
+				.select('.tm-selection__ink')
+				.attr('x', leaf.x0 - 1.5)
+				.attr('y', leaf.y0 - 1.5)
+				.attr('width', w + 3)
+				.attr('height', h + 3);
+			outline
+				.select('.tm-selection__paper')
+				.attr('x', leaf.x0 + 2)
+				.attr('y', leaf.y0 + 2)
+				.attr('width', Math.max(0, w - 4))
+				.attr('height', Math.max(0, h - 4));
+		},
+		destroy() {
+			d3.select(chart).selectAll('*').interrupt();
+			chart.replaceChildren();
+		},
 	};
 }

@@ -1,6 +1,6 @@
 # Drum Machine
 
-A browser drum pad: click the pads or press Q W E A S D Z X C to play piano samples, adjust the volume and toggle the power. A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
+A browser drum pad: click the pads or press Q W E A S D Z X C to play the "Station beats" drum kit or the "Platform piano" kit, adjust the volume and toggle the power. The drum samples are rendered by `scripts/render-drum-kit.mjs`. A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
 
 ## Run
 

@@ -1,0 +1,183 @@
+/*
+ * Pixel Station: the site-wide system.
+ *
+ * Cascade layers keep each project's own CSS (Bootstrap, normalize.css, body rules) from restyling the
+ * station chrome: project styles are injected into the `project` layer (see useInjectedCss), the chrome
+ * is reset to browser defaults in `chrome-reset`, and the site's component CSS is unlayered, so it wins.
+ */
+@layer base, project, chrome-reset;
+
+@font-face {
+	font-family: 'Jersey 10';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/jersey-10-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible Mono';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+	--ps-paper: #fff3d6;
+	--ps-paper-deep: #ffe9bd;
+	--ps-ink: #30192a;
+	--ps-ink-soft: #5b3f52;
+	--ps-active: #ffcf53;
+	--ps-signal: #ff7143;
+	--ps-link: #b93412;
+	--ps-forest: #286052;
+	--ps-mint: #badeaa;
+	--ps-peach: #ffbd94;
+	--ps-butter: #ffdf89;
+	--ps-focus: #1665bb;
+
+	--ps-display: 'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+	--ps-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--ps-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+	--ps-rule: 2px;
+	--ps-shadow: 4px;
+	--ps-max: 1280px;
+	--ps-gutter: clamp(16px, 3.2vw, 48px);
+	--ps-press: 90ms;
+}
+
+@layer base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+	body {
+		margin: 0;
+		background: var(--ps-paper);
+		color: var(--ps-ink);
+		font: 400 17px/1.55 var(--ps-sans);
+		accent-color: var(--ps-forest);
+	}
+	pre {
+		max-width: 100%;
+		overflow-x: auto;
+	}
+	::selection {
+		background: var(--ps-active);
+		color: var(--ps-ink);
+	}
+}
+
+/* The chrome forgets whatever a project's CSS did to buttons, links, headings and lists. */
+@layer chrome-reset {
+	/* SVG is left alone: `revert` would also drop the fill attributes the sprites are drawn with. */
+	.ps-chrome,
+	.ps-chrome :where(*:not(svg, svg *)) {
+		all: revert;
+	}
+}
+
+/* ------------------------------------------------------------------ shared atoms */
+
+.ps-visually-hidden {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	overflow: hidden !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+}
+
+.ps-pixelated {
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+.ps-skip {
+	position: absolute;
+	left: 8px;
+	top: -120px;
+	z-index: 100;
+	min-height: 44px;
+	padding: 12px 14px;
+	background: var(--ps-active);
+	color: var(--ps-ink);
+	border: var(--ps-rule) solid var(--ps-ink);
+	font: 700 16px/1.2 var(--ps-sans);
+	text-decoration: none;
+}
+.ps-skip:focus {
+	top: 8px;
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 2px;
+}
+
+/* A pressable object: 2 px ink rule, 4 px hard shadow, presses on activation. */
+.ps-press {
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	transition:
+		transform var(--ps-press) steps(2, end),
+		box-shadow var(--ps-press) steps(2, end),
+		background-color var(--ps-press) linear;
+}
+.ps-press:active,
+.ps-press[data-pressed] {
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
+	box-shadow: 0 0 0 var(--ps-ink);
+}
+
+:where(.ps-app, .ps-chrome) :focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ps-app *,
+	.ps-app *::before,
+	.ps-app *::after {
+		animation-duration: 0s !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0s !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ------------------------------------------------------------------ app frame */
+
+.ps-app {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+.ps-stage {
+	flex: 1 0 auto;
+	min-width: 0;
+}

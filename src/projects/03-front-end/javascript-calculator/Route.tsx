@@ -1,9 +1,8 @@
-import indexCss from './src/index.css?inline'
-import css from './src/App.scss?inline'
+import css from './src/calculator.css?inline'
 import { useInjectedCss } from '../../../site/useInjectedCss'
 import Calculator from './src/Calculator'
 
-const styles = [indexCss, css]
+const styles = [css]
 
 export default function CalculatorRoute() {
     useInjectedCss(styles)
