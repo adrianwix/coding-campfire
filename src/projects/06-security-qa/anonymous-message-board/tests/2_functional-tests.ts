@@ -8,9 +8,6 @@ import { afterAll, beforeAll, describe, it } from 'vitest';
 import * as chai from 'chai';
 import { request } from 'chai-http';
 
-// With NODE_ENV=test, POST /api/threads/:board returns the thread as JSON
-process.env.NODE_ENV = 'test';
-
 const { app } = await import('../src/server.js');
 const { connectDb, disconnectDb } = await import('../src/db.js');
 const { Thread } = await import('../src/models/Thread.js');
@@ -46,10 +43,15 @@ describe('Functional Tests', () => {
         assert.isNumber(Date.parse(data.created_on));
         assert.isNotNull(data.bumped_on);
         assert.isNumber(Date.parse(data.bumped_on));
-        assert.equal(data.reported, false);
-        assert.isBoolean(data.reported);
-        assert.exists(data.delete_password);
         assert.isArray(data.replies);
+        // The answer never carries the secret nor the report flag
+        assert.notExists(data.reported);
+        assert.notExists(data.delete_password);
+        // Stored hashed (read from the model), never as typed
+        const saved = await Thread.findById(thread_id);
+        assert.equal(saved?.reported, false);
+        assert.notEqual(saved?.delete_password, '123');
+        assert.match(saved!.delete_password, /^pbkdf2-sha256\$/);
       });
     });
 
@@ -108,18 +110,19 @@ describe('Functional Tests', () => {
         assert.equal(res.status, 200);
         assert.isArray(res.body.replies);
         assert.equal(res.body.replies.length, 1);
-        assert.isTrue(res.body.reported);
+        assert.notExists(res.body.reported);
+        assert.notExists(res.body.delete_password);
         // Reply
         reply_id = data._id;
         assert.equal(data.text, 'Mocha Reply Test');
-        // Reply - Reported
-        assert.equal(data.reported, false);
-        assert.isBoolean(data.reported);
-        // Reply - Password
-        assert.exists(data.delete_password);
-        // Stored hashed, never as typed.
-        assert.notEqual(data.delete_password, '123');
-        assert.match(data.delete_password, /^pbkdf2-sha256\$/);
+        // Reply - no report flag, no password in the answer
+        assert.notExists(data.reported);
+        assert.notExists(data.delete_password);
+        // Stored hashed (read from the model), never as typed
+        const saved = (await Thread.findById(thread_id))!.replies[0];
+        assert.equal(saved.reported, false);
+        assert.notEqual(saved.delete_password, '123');
+        assert.match(saved.delete_password, /^pbkdf2-sha256\$/);
       });
     });
 
@@ -156,7 +159,11 @@ describe('Functional Tests', () => {
           .put('/api/replies/general')
           .send({ thread_id, reply_id });
         assert.equal(res.status, 200);
-        assert.equal(res.body.replies[0].reported, true);
+        assert.equal(res.body.replies[0]._id, reply_id);
+        assert.notExists(res.body.replies[0].reported);
+        assert.notExists(res.body.replies[0].delete_password);
+        // The flag is set on the stored reply
+        assert.isTrue((await Thread.findById(thread_id))!.replies[0].reported);
       });
     });
 
@@ -168,6 +175,7 @@ describe('Functional Tests', () => {
           .send({ thread_id, reply_id, delete_password: '123' });
         assert.equal(res.status, 200);
         assert.equal(res.body.replies[0].text, '[deleted]');
+        assert.notExists(res.body.replies[0].delete_password);
       });
     });
   });
