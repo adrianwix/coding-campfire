@@ -1,4 +1,4 @@
-/* Pixel Station data views: the chart card, strip, plot, tooltip, legend and table. Import with
+/* Coding Campfire data views: the chart card, strip, plot, tooltip, legend and table. Import with
    `?inline` and pass to ChartHost's styles, so it lives in the `project` layer of that route only. */
 
 .dv-page {

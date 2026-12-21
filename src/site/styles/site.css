@@ -1,5 +1,5 @@
 /*
- * Pixel Station: the site-wide system.
+ * Coding Campfire: the site-wide system.
  *
  * Cascade layers keep each project's own CSS (Bootstrap, normalize.css, body rules) from restyling the
  * station chrome: project styles are injected into the `project` layer (see useInjectedCss), the chrome

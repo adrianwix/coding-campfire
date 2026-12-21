@@ -8,7 +8,7 @@ export interface Source {
 }
 
 /**
- * The card every Pixel Station chart sits in: the ticket's pixel icon as a stamp beside the chart's own
+ * The card every Coding Campfire chart sits in: the ticket's pixel icon as a stamp beside the chart's own
  * title (`id="title"`, freeCodeCamp's) and description (`id="description"`), then the plot (children),
  * then units and sources. Scenery stays in the header; nothing decorative enters the plot.
  *

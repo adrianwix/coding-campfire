@@ -50,7 +50,7 @@ interface Saved {
  * Saved notes from before may hold the sample's old image link (a goo.gl short link that no longer
  * resolves) or an earlier build's file name for the train; point both at the current file.
  */
-const SAMPLE_IMAGE_LINE = `![The Pixel Station train, drawn in pixels](${sampleImage})`;
+const SAMPLE_IMAGE_LINE = `![The Coding Campfire train, drawn in pixels](${sampleImage})`;
 
 function reviveSampleImage(text: string): string {
 	return text

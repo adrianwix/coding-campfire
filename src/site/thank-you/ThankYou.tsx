@@ -15,7 +15,7 @@ function External({ href, children }: { href: string; children: ReactNode }) {
 	return (
 		<a href={href} className="ps-note__out">
 			{children}
-			<span className="ps-visually-hidden"> (leaves Pixel Station)</span>
+			<span className="ps-visually-hidden"> (leaves Coding Campfire)</span>
 			<Sprite art={arrowOut} scale={2} className="ps-note__out-icon" />
 		</a>
 	);
@@ -35,7 +35,7 @@ function Beat({ art, moving, children, className = '' }: { art: (ctx: CanvasRend
  * in. The words carry the whole story; every picture is decorative and the page reads the same without it.
  */
 export default function ThankYou() {
-	useDocumentTitle('A thank-you to freeCodeCamp · Pixel Station');
+	useDocumentTitle('A thank-you to freeCodeCamp · Coding Campfire');
 	const { moving, paused, reduced, togglePaused } = useScenery();
 	const navType = useNavigationType();
 	const title = useRef<HTMLHeadingElement>(null);

@@ -1,5 +1,5 @@
 /**
- * Pixel Station kit: shared, backend-independent building blocks for the project screens described in
+ * Coding Campfire kit: shared, backend-independent building blocks for the project screens described in
  * design/pixel-station/screens.md. Each component imports kit.css itself.
  */
 export { Console, type ConsoleProps } from './Console';

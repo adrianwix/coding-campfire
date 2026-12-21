@@ -10,7 +10,7 @@ The original services are gone, so the app was rebuilt on a current stack with t
 
 - **Clarifai was replaced by Claude Haiku 5.5** (`claude-haiku-5-5`, official Anthropic TypeScript SDK). Claude cannot take video, so the browser grabs six frames from the video (video element + canvas; for remote videos the host must allow CORS, otherwise upload the file from your computer) and Claude returns concepts per frame as structured output. The same genre-matching logic (`src/shared/genre-to-descriptive.ts`) turns the concepts into a genre.
 - **Hasura was replaced by an API with Mongoose + MongoDB on Node, and IndexedDB in the browser**: `GET /api/genres`, `GET /api/songs?keyword=`, `POST /api/songs` (`src/server/core.ts`, shared by both hosts), plus `POST /api/analyze` on the Node server only.
-- **react-static + Apollo were replaced by Vite + React + react-router** (TypeScript). On the showcase site the app is redesigned as the Pixel Station "observation car" (`src/client/matcher.css` and the site kit); the 2018 Bootstrap, styled-components and Font Awesome look is gone.
+- **react-static + Apollo were replaced by Vite + React + react-router** (TypeScript). On the showcase site the app is redesigned as the Coding Campfire "observation car" (`src/client/matcher.css` and the site kit); the 2018 Bootstrap, styled-components and Font Awesome look is gone.
 
 ## Two modes on the site (`/video-audio-matcher`)
 

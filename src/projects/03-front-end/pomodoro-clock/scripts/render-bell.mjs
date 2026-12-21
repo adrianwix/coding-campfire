@@ -1,5 +1,5 @@
 // Renders the Pomodoro's arrival bell (#beep): two soft triangle notes, C5 then G5, the same
-// recipe as the Pixel Station "bell" cue, long enough (1.4 s) for freeCodeCamp's #beep check.
+// recipe as the Coding Campfire "bell" cue, long enough (1.4 s) for freeCodeCamp's #beep check.
 //
 //   node src/projects/03-front-end/pomodoro-clock/scripts/render-bell.mjs
 import { writeFileSync } from 'node:fs';

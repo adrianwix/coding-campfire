@@ -1,7 +1,7 @@
 import { palette } from './art/palette';
 
 /**
- * The Pixel Station colour tokens for TypeScript: chart scales, canvas painting and anything else that needs
+ * The Coding Campfire colour tokens for TypeScript: chart scales, canvas painting and anything else that needs
  * a hex rather than `var(--ps-…)`. Each key is the CSS custom property without its `--ps-` prefix, in
  * camelCase (`inkSoft` is `--ps-ink-soft`); the values are declared once more in styles/site.css, and
  * site.test.ts fails if the two disagree. Prefer the CSS variable wherever CSS can reach.

@@ -1,5 +1,5 @@
 // Renders the Drum Machine's "Station beats" kit to WAV files, from the same voice recipes as the
-// Pixel Station sound study (design/pixel-station/pixel-station-flow.html). The noise is seeded, so a
+// Coding Campfire sound study (design/pixel-station/pixel-station-flow.html). The noise is seeded, so a
 // re-render produces identical files.
 //
 //   node scripts/render-drum-kit.mjs

@@ -1,5 +1,5 @@
 ---
-name: Pixel Station
+name: Coding Campfire
 description: A golden-hour mountain railway where each of the 26 projects is a ticket you can ride for real.
 colors:
   paper: "#FFF3D6"
@@ -136,7 +136,7 @@ components:
     padding: "16px 18px 18px"
 ---
 
-# Design System: Pixel Station
+# Design System: Coding Campfire
 
 ## Overview
 

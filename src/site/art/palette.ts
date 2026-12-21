@@ -1,5 +1,5 @@
 /**
- * The one palette every Pixel Station sprite draws from. Sprites are written as rows of single-character
+ * The one palette every Coding Campfire sprite draws from. Sprites are written as rows of single-character
  * keys (see `PixelArt`); `.` is transparent. Keep new art on these keys so the world stays one place.
  */
 export const palette = {

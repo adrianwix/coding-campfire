@@ -8,6 +8,8 @@
 	display: block;
 	padding: 40px 0 0;
 	color: var(--ps-ink);
+	/* The body size lives here so every ch-based measure below scales with the text. */
+	font-size: 19px;
 }
 
 .ps-note__head,
@@ -50,7 +52,7 @@
 }
 .ps-note__text p {
 	margin: 0;
-	font: 400 17px/1.65 var(--ps-sans);
+	font: 400 1em/1.65 var(--ps-sans);
 	text-wrap: pretty;
 }
 .ps-note__text p + p {
@@ -76,7 +78,7 @@
 }
 .ps-note .ps-note__donate {
 	margin-top: 16px;
-	font-size: 16px;
+	font-size: 0.9em;
 	color: var(--ps-ink-soft);
 }
 
@@ -136,6 +138,7 @@
 @media (min-width: 720px) {
 	.ps-note {
 		padding-top: 56px;
+		font-size: 22px;
 	}
 	.ps-note__title {
 		font-size: 64px;
@@ -143,12 +146,6 @@
 	.ps-note__beat {
 		gap: 24px;
 		margin-top: 64px;
-	}
-	.ps-note__text p {
-		font-size: 19px;
-	}
-	.ps-note .ps-note__donate {
-		font-size: 17px;
 	}
 }
 

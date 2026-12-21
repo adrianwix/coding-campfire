@@ -1,5 +1,5 @@
 /**
- * Pixel Station data views: plain-DOM building blocks for the D3 charts (they mount through ChartHost,
+ * Coding Campfire data views: plain-DOM building blocks for the D3 charts (they mount through ChartHost,
  * outside React). Pair with `data-view.css` (inject it with the chart's own CSS) and, for the card
  * header, `DataViewFrame.tsx`.
  *

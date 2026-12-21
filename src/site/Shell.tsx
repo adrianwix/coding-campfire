@@ -5,7 +5,7 @@ import { nextStop, stopForPath, type Stop } from './catalog';
 import { countRoute, indexHref, writeIndexMemory } from './indexMemory';
 import { SoundProvider, useSound } from './sound';
 import { Sprite } from './art/Sprite';
-import { arrowRight, miniTrain, speakerOff, speakerOn } from './art/ui';
+import { arrowRight, campfire, speakerOff, speakerOn } from './art/ui';
 import { useDocumentTitle } from './useDocumentTitle';
 import './styles/site.css';
 import './styles/palette.css';
@@ -33,8 +33,8 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 		<header className="ps-chrome ps-header">
 			<div className="ps-header__inner">
 				<Link to="/" className="ps-brand">
-					<Sprite art={miniTrain} scale={2} className="ps-brand__train" />
-					<span className="ps-brand__name">Pixel Station</span>
+					<Sprite art={campfire} scale={2} className="ps-brand__mark" />
+					<span className="ps-brand__name">Coding Campfire</span>
 				</Link>
 				<span className="ps-header__tag">A freeCodeCamp project collection</span>
 				<nav aria-label="Site" className="ps-header__nav">
@@ -115,7 +115,7 @@ function SiteFooter({ stop }: { stop?: Stop }) {
 }
 
 function ProjectTitle({ stop }: { stop: Stop }) {
-	useDocumentTitle(`${stop.number} ${stop.project.title} · Pixel Station`);
+	useDocumentTitle(`${stop.number} ${stop.project.title} · Coding Campfire`);
 	return null;
 }
 

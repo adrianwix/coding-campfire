@@ -58,7 +58,7 @@ Every project runs live in the browser, including the Express and MongoDB backen
 ## Brand Commitments
 
 - **Binding visual brief:** `design/pixel-station/IMPECCABLE.md`, its mockups in `design/pixel-station/references/` and the motion and sound study `design/pixel-station/pixel-station-flow.html`. Future design work starts there.
-- "Pixel Station" and "Project Express" are working titles, not final names.
+- **Name: Coding Campfire** (matches the repo and the site URL). The hero headline is the author's own line: "The start of my developer journey from 2018, with a new coat of paint." "Pixel Station" and "Project Express" were working titles and are retired.
 - Literal, fast navigation: every project is one click from the index. No intro gate, background music, fake scores or forced sequences.
 - Sound is off by default and optional. Every state has a visual equivalent.
 
@@ -80,4 +80,4 @@ Every project runs live in the browser, including the Express and MongoDB backen
 
 ## Accessibility & Inclusion
 
-From the Pixel Station brief: keyboard-only operation, strong focus visibility, 44 px tap targets, WCAG contrast, 200% zoom without page-level horizontal overflow, reduced motion honored (static scenes, instant state changes), a pause control for looping artwork, accessible data tables and keyboard and touch selection on charts, and the full project set reachable without sound or animation. Test at 360, 768 and 1440 px.
+From the original visual brief (`design/pixel-station/IMPECCABLE.md`): keyboard-only operation, strong focus visibility, 44 px tap targets, WCAG contrast, 200% zoom without page-level horizontal overflow, reduced motion honored (static scenes, instant state changes), a pause control for looping artwork, accessible data tables and keyboard and touch selection on charts, and the full project set reachable without sound or animation. Test at 360, 768 and 1440 px.

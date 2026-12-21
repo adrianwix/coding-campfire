@@ -13,7 +13,7 @@ import './flow.css';
 
 /** Ticks per hop while playing; each tick moves the parcel one step along the track. */
 const TRAVEL = 6;
-/** Tick length at 1× speed. */
+/** Tick length at 1× speed: slow enough to read each stage's text as the parcel travels. */
 const TICK_MS = 170;
 /** Below this board width the diagram stacks vertically and pan and zoom are off. */
 const STACK_BELOW = 640;
@@ -23,7 +23,10 @@ const BAND_H = 54;
 /** Board height kept clear for the caption and the tools. */
 const TOP_STRIP = 60;
 
-const SPEEDS = ['0.5', '1', '2'] as const;
+/** The speed slider: 0.5× to 2× in quarter steps. */
+const SPEED_MIN = 0.5;
+const SPEED_MAX = 2;
+const SPEED_STEP = 0.25;
 
 interface View {
 	cx: number;
@@ -79,7 +82,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 	// --- playback
 	const [pos, setPos] = useState({ k: 0, t: 0 });
 	const [playing, setPlaying] = useState(false);
-	const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>('1');
+	const [speed, setSpeed] = useState(1);
 	useEffect(() => {
 		setPos({ k: 0, t: 0 });
 		setPlaying(false);
@@ -87,7 +90,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 
 	useEffect(() => {
 		if (!playing) return;
-		const ms = (reduced ? TICK_MS * TRAVEL : TICK_MS) / Number(speed);
+		const ms = (reduced ? TICK_MS * TRAVEL : TICK_MS) / speed;
 		const id = window.setInterval(() => {
 			setPos(p => {
 				if (p.k >= last) return p;
@@ -97,6 +100,17 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 		}, ms);
 		return () => window.clearInterval(id);
 	}, [playing, speed, reduced, last]);
+
+	// Keep the current stage in view inside the list itself, never by scrolling the page.
+	const stagesRef = useRef<HTMLOListElement>(null);
+	useEffect(() => {
+		const list = stagesRef.current;
+		const item = list?.children[pos.k] as HTMLElement | undefined;
+		if (!list || !item || list.scrollHeight <= list.clientHeight) return;
+		// The list is position: relative, so offsetTop is already measured from its top.
+		const top = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+		list.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+	}, [pos.k, reduced]);
 
 	// One bell when the response reaches the browser.
 	const prevK = useRef(0);
@@ -437,6 +451,13 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 			</p>
 
 			<div className="rf-controls">
+				{/* Phones only: the stage in play, riding in the sticky control bar (the live region announces it). */}
+				<p className="rf-now" aria-hidden="true">
+					<span className="rf-now__num">
+						{stops.indexOf(caption) + 1}/{stops.length}
+					</span>
+					<span className="rf-now__title">{caption.title}</span>
+				</p>
 				<PressButton variant="primary" onClick={togglePlay} icon={<Sprite art={playing ? pauseIcon : playIcon} scale={2} />}>
 					{playing ? 'Pause' : pos.k >= last ? 'Replay' : 'Play'}
 				</PressButton>
@@ -449,23 +470,28 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 				<PressButton variant="quiet" onClick={() => go(0)}>
 					Reset
 				</PressButton>
-				<Field label="Speed" className="rf-speed">
-					{p => (
-						<Select {...p} value={speed} onChange={e => setSpeed(e.target.value as (typeof SPEEDS)[number])}>
-							{SPEEDS.map(s => (
-								<option key={s} value={s}>
-									{s}×
-								</option>
-							))}
-						</Select>
-					)}
-				</Field>
+				<div className="rf-speed">
+					<label className="rf-speed__label" htmlFor={`${uid}-speed`}>
+						Speed <output htmlFor={`${uid}-speed`}>{speed}×</output>
+					</label>
+					<input
+						id={`${uid}-speed`}
+						className="rf-speed__range"
+						type="range"
+						min={SPEED_MIN}
+						max={SPEED_MAX}
+						step={SPEED_STEP}
+						value={speed}
+						aria-valuetext={`${speed} times`}
+						onChange={e => setSpeed(Number(e.target.value))}
+					/>
+				</div>
 			</div>
 
 			<p className="ps-visually-hidden" aria-live="polite" aria-atomic="true">
 				{playing ? '' : `Stage ${pos.k + 1} of ${stops.length}: ${from.title}. ${from.desc}`}
 			</p>
-			<ol className="rf-stages" aria-label="Stages">
+			<ol className="rf-stages" aria-label="Stages" ref={stagesRef}>
 				{stops.map((s, i) => (
 					<li key={i} className={`rf-stage ${i === pos.k ? 'is-current' : i < pos.k ? 'is-done' : ''} ${isReturn(s.phase) ? 'is-return' : 'is-out'}`} aria-current={i === pos.k ? 'step' : undefined}>
 						<button type="button" className="rf-stage__button" onClick={() => go(i)}>

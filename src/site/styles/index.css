@@ -13,19 +13,16 @@
 .ps-hero__copy {
 	padding: 24px var(--ps-gutter) 20px;
 }
+/* The headline is the author's own line, so it is set as a sentence: balanced, a few lines, never a slogan. */
 .ps-hero__title {
+	max-width: 16ch;
 	margin: 0;
-	font: 400 40px/0.9 var(--ps-display);
+	font: 400 34px/0.95 var(--ps-display);
 	letter-spacing: 0.01em;
 	color: var(--ps-ink);
+	text-wrap: balance;
 }
-.ps-hero__sub {
-	max-width: 34ch;
-	margin: 12px 0 0;
-	font: 700 17px/1.4 var(--ps-sans);
-	color: var(--ps-ink);
-}
-.ps-hero__sub::after {
+.ps-hero__title::after {
 	content: '';
 	display: block;
 	width: 96px;
@@ -61,14 +58,10 @@
 		pointer-events: none;
 	}
 	.ps-hero__title {
-		max-width: 6ch;
-		font-size: 96px;
-		line-height: 0.82;
-	}
-	.ps-hero__sub {
-		max-width: 48ch;
-		margin-top: 22px;
-		font-size: 19px;
+		/* Three lines in the sky, clear of the catenary wires. */
+		max-width: 30ch;
+		font-size: 54px;
+		line-height: 0.95;
 	}
 }
 @media (min-width: 720px) and (max-width: 1179px) {
@@ -76,11 +69,8 @@
 		padding-top: 32px;
 	}
 	.ps-hero__title {
-		font-size: 64px;
-	}
-	.ps-hero__sub {
-		max-width: 44ch;
-		font-size: 18px;
+		max-width: 20ch;
+		font-size: 48px;
 	}
 }
 
@@ -143,6 +133,13 @@
 }
 .ps-why + .ps-index {
 	padding-top: 32px;
+}
+@media (min-width: 720px) {
+	.ps-why__title,
+	.ps-why__text,
+	.ps-why__link {
+		font-size: 20px;
+	}
 }
 @media (min-width: 1000px) {
 	.ps-why__inner {

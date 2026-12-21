@@ -1,7 +1,7 @@
 import type { PixelArt } from './palette';
 
 /*
- * Character and object sprites for Pixel Station: the train, the ginger station cat (sitting, sleeping, DJing)
+ * Character and object sprites for Coding Campfire: the train, the ginger station cat (sitting, sleeping, DJing)
  * and a few platform props. Keys come from palette.ts; '.' is transparent. Light falls from the top-left.
  * Frames of the same character share their size so they swap pixel for pixel.
  */

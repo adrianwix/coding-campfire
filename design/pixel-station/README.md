@@ -11,4 +11,4 @@ projects, generated with ChatGPT from the screenshots in [docs/screenshots](../.
 - [pixel-station-flow.html](pixel-station-flow.html): a self-contained interaction study (request flow,
   drum machine, heat map, synthesized sounds). Open it in a browser. Its data is illustrative.
 
-"Pixel Station" and "Project Express" are working titles.
+"Pixel Station" and "Project Express" were working titles. The site shipped as **Coding Campfire**; this folder keeps the original brief and mockups as a record.

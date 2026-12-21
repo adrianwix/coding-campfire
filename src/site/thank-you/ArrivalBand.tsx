@@ -11,7 +11,7 @@ const size = (art: { rows: readonly string[] }) => ({ w: Math.max(...art.rows.ma
 const H = 120;
 
 /**
- * The homage, as a full-width band: the Pixel Station at dusk, its departure board holding the 26 tickets
+ * The homage, as a full-width band: the Coding Campfire at dusk, its departure board holding the 26 tickets
  * in their line colours, and the train pulling in when the band scrolls into view. One movement, then it
  * rests; with reduced motion the train is already at the platform. Decorative: the paragraph before it
  * says the same thing.

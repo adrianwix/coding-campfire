@@ -72,7 +72,7 @@ function LineRow({ line }: { line: Line }) {
 const filters = [{ id: 'all', name: 'All' }, ...lines.map(l => ({ id: l.id, name: l.name }))];
 
 export function Index() {
-	useDocumentTitle('Pixel Station · freeCodeCamp projects by Adrian Wix');
+	useDocumentTitle('Coding Campfire · freeCodeCamp projects by Adrian Wix');
 	const [params, setParams] = useSearchParams();
 	const location = useLocation();
 	const navType = useNavigationType();
@@ -136,9 +136,8 @@ export function Index() {
 			<section className="ps-hero" aria-labelledby="ps-hero-title">
 				<div className="ps-hero__copy">
 					<h1 className="ps-hero__title" id="ps-hero-title">
-						Project Express
+						The start of my developer journey from 2018, with a new coat of paint.
 					</h1>
-					<p className="ps-hero__sub">The start of my developer journey from 2018, with a new coat of paint.</p>
 				</div>
 				<RailwayScene className="ps-hero__scene" />
 			</section>

@@ -41,7 +41,7 @@
 	text-decoration: none;
 	color: var(--ps-ink);
 }
-.ps-brand__train {
+.ps-brand__mark {
 	display: block;
 	flex: none;
 }
@@ -137,8 +137,14 @@
 		clip-path: inset(50%);
 	}
 }
+/* "Coding Campfire" plus Projects and the sound switch fit a 360 px phone at this size. */
+@media (max-width: 420px) {
+	.ps-brand__name {
+		font-size: 24px;
+	}
+}
 @media (max-width: 359px) {
-	.ps-brand__train {
+	.ps-brand__mark {
 		display: none;
 	}
 }
