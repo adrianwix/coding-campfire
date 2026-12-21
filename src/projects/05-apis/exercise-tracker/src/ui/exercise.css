@@ -170,3 +170,12 @@
 		grid-column: 1;
 	}
 }
+
+/* Longer German and Spanish words wrap instead of overflowing. */
+.ex-tab,
+.ex-count,
+.ex-empty,
+.ex-users__name {
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
