@@ -137,10 +137,26 @@
 		clip-path: inset(50%);
 	}
 }
-/* "Coding Campfire" plus Projects and the sound switch fit a 360 px phone at this size. */
+/* "Coding Campfire" plus Projects and the day/night and sound switches fit a 360 px phone at this size. */
 @media (max-width: 420px) {
+	.ps-header__inner {
+		gap: 2px;
+	}
+	.ps-brand {
+		gap: 6px;
+	}
 	.ps-brand__name {
-		font-size: 24px;
+		font-size: 21px;
+	}
+	.ps-header__nav {
+		gap: 0;
+	}
+	.ps-header__link {
+		padding: 0 6px;
+	}
+	.ps-sound {
+		justify-content: center;
+		padding: 0 6px;
 	}
 }
 @media (max-width: 359px) {
@@ -172,4 +188,13 @@
 	color: var(--ps-link);
 	text-decoration: underline;
 	text-underline-offset: 3px;
+}
+
+/* One-colour interface sprites are drawn in ink (speaker, play and pause, plus and minus) or link red
+   (arrows). At night ink glyphs take the colour of the text they sit in and red ones the night's link. */
+:root[data-theme='dark'] .ps-glyph [data-px='k'] {
+	fill: currentColor;
+}
+:root[data-theme='dark'] .ps-glyph [data-px='r'] {
+	fill: var(--ps-link);
 }

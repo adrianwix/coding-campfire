@@ -24,6 +24,8 @@
 /* ------------------------------------------------------------------ the board */
 
 .sp-board {
+	/* A dark board by day and by night: its colours are the day tokens (see .ps-day in site.css). */
+	color-scheme: light;
 	padding: 16px 18px 18px;
 	background: var(--ps-ink);
 	color: var(--ps-paper);

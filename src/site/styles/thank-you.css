@@ -91,7 +91,8 @@
 .ps-vignette__frame {
 	box-sizing: content-box;
 	border: var(--ps-rule) solid var(--ps-ink);
-	background: var(--ps-ink);
+	/* Dark behind the painting until it is drawn; at night the paintings stay as painted, framed in lamplight. */
+	background: light-dark(var(--ps-ink), var(--ps-paper-deep));
 }
 .ps-vignette canvas {
 	display: block;

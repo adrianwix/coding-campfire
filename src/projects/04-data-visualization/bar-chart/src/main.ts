@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 // selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
 import 'd3-transition';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
-import { colors } from '../../../../site/tokens';
+import { vars } from '../../../../site/tokens';
 
 interface GdpData {
 	data: [string, number][];
@@ -19,10 +19,10 @@ interface Quarter {
 
 const url = DATASETS.gdp;
 
-const BAR = colors.forest;
-const BAR_HOVER = colors.forestLit;
-const SELECTED = colors.signal;
-const INK = colors.ink;
+const BAR = vars.forest;
+const BAR_HOVER = vars.forestLit;
+const SELECTED = vars.signal;
+const INK = vars.ink;
 
 const money = d3.format(',.1f');
 const quarterOf = (date: string) => `Q${Math.floor((+date.slice(5, 7) - 1) / 3) + 1} ${date.slice(0, 4)}`;
@@ -107,10 +107,10 @@ export function mount(root: HTMLElement): () => void {
 		const svg = d3.select(plot).append('svg').attr('aria-hidden', 'true');
 		const grid = svg.append('g').attr('class', 'dv-grid');
 		const bars = svg.append('g');
-		const marker = svg.append('rect').attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 2).attr('pointer-events', 'none');
+		const marker = svg.append('rect').attr('fill', 'none').style('stroke', INK).attr('stroke-width', 2).attr('pointer-events', 'none');
 		const xAxisG = svg.append('g').attr('id', 'x-axis');
 		const yAxisG = svg.append('g').attr('id', 'y-axis');
-		const baseline = svg.append('line').attr('stroke', INK).attr('stroke-width', 2);
+		const baseline = svg.append('line').style('stroke', INK).attr('stroke-width', 2);
 		const unit = svg.append('text').attr('class', 'dv-axis-title').text('Billions of US dollars');
 
 		let x = d3.scaleTime();
@@ -127,14 +127,14 @@ export function mount(root: HTMLElement): () => void {
 			.attr('class', 'bar')
 			.attr('data-date', d => d.date)
 			.attr('data-gdp', d => d.gdp)
-			.attr('fill', BAR)
+			.style('fill', BAR)
 			.on('mouseover', function (event: MouseEvent, d) {
-				d3.select(this).attr('fill', data.indexOf(d) === selected ? SELECTED : BAR_HOVER);
+				d3.select(this).style('fill', data.indexOf(d) === selected ? SELECTED : BAR_HOVER);
 				const [px, py] = d3.pointer(event, plot);
 				tooltip.show(px, py, [d.label, `$${money(d.gdp)} billion`], { 'data-date': d.date, 'data-gdp': d.gdp });
 			})
 			.on('mouseout', function (_event, d) {
-				d3.select(this).attr('fill', data.indexOf(d) === selected ? SELECTED : BAR);
+				d3.select(this).style('fill', data.indexOf(d) === selected ? SELECTED : BAR);
 				tooltip.hide();
 			});
 
@@ -208,7 +208,7 @@ export function mount(root: HTMLElement): () => void {
 		};
 
 		const paintSelection = () => {
-			rects.attr('fill', (_d, i) => (i === selected ? SELECTED : BAR));
+			rects.style('fill', (_d, i) => (i === selected ? SELECTED : BAR));
 			const d = data[selected];
 			if (!d || (windowSize && (selected < windowStart || selected >= windowStart + windowSize))) {
 				marker.attr('width', 0);
