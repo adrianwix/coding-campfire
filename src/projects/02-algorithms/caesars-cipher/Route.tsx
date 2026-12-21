@@ -3,8 +3,10 @@ import { AlgorithmPage } from '../../../site/AlgorithmPage';
 import { DepartureBoard, ExampleChips, Field, PressButton, TextArea } from '../../../site/kit';
 import { Sprite } from '../../../site/art/Sprite';
 import { useReducedMotion } from '../../../site/art/useScenery';
+import { useT } from '../../../site/i18n';
 import { useSound } from '../../../site/sound';
 import { rot13 } from './caesarsCipher';
+import { messages } from './i18n';
 import { INNER_R, OUTER_R, WHEEL, wheelArt } from './wheel';
 import './wheel.css';
 
@@ -19,6 +21,7 @@ const place = (i: number, r: number) => {
 
 /** The wheel: outer A–Z plain, inner A–Z turned 13 places; the last letter typed lights on both. */
 function CipherWheel({ lit }: { lit: number }) {
+	const { t, rich } = useT(messages);
 	const reduced = useReducedMotion();
 	// On load the inner ring turns 13 steps into place (520 ms); with reduced motion it is drawn in place.
 	const [turn, setTurn] = useState(reduced ? 13 : 0);
@@ -55,13 +58,14 @@ function CipherWheel({ lit }: { lit: number }) {
 				</svg>
 			</div>
 			<figcaption className="cc-wheel__caption">
-				{lit >= 0 ? (
-					<>
-						Last letter: <strong>{ABC[lit]}</strong> on the outer ring becomes <strong>{ABC[(lit + 13) % 26]}</strong> on the inner ring.
-					</>
-				) : (
-					'Outer ring: your letter. Inner ring: the letter 13 places on.'
-				)}
+				{lit >= 0
+					? rich('wheel.last', {
+							from: ABC[lit],
+							to: ABC[(lit + 13) % 26],
+							outer: c => <strong>{c}</strong>,
+							inner: c => <strong>{c}</strong>,
+						})
+					: t('wheel.idle')}
 			</figcaption>
 		</figure>
 	);
@@ -72,7 +76,15 @@ function Decoded({ text }: { text: string }) {
 	const parts = text.match(/[A-Z]+|[^A-Z]+/g) ?? [];
 	return (
 		<span className="cc-decoded">
-			{parts.map((part, i) => (/[A-Z]/.test(part[0]) ? <span key={i}>{part}</span> : <span key={i} className="cc-pass">{part}</span>))}
+			{parts.map((part, i) =>
+				/[A-Z]/.test(part[0]) ? (
+					<span key={i}>{part}</span>
+				) : (
+					<span key={i} className="cc-pass">
+						{part}
+					</span>
+				),
+			)}
 		</span>
 	);
 }
@@ -83,6 +95,7 @@ export default function CaesarsCipher() {
 	const [copied, setCopied] = useState('');
 	const copiedTimer = useRef<number>(undefined);
 	const { play } = useSound();
+	const { t } = useT(messages);
 	const output = rot13(text);
 	const letters = text.match(/[A-Z]/g);
 	const lit = letters ? ABC.indexOf(letters[letters.length - 1]) : -1;
@@ -92,9 +105,9 @@ export default function CaesarsCipher() {
 		window.clearTimeout(copiedTimer.current);
 		try {
 			await navigator.clipboard.writeText(output);
-			setCopied('Decoded text copied.');
+			setCopied(t('copied'));
 		} catch {
-			setCopied('Copying was blocked; select the text to copy it.');
+			setCopied(t('blocked'));
 		}
 		copiedTimer.current = window.setTimeout(() => setCopied(''), 2400);
 	};
@@ -102,13 +115,13 @@ export default function CaesarsCipher() {
 	return (
 		<AlgorithmPage
 			slug="caesars-cipher"
-			object="The cipher wheel"
+			object={t('object')}
 			signature="rot13(str)"
 			about={
 				<>
-					<p>ROT13 is a Caesar cipher: every capital letter moves 13 places along the alphabet, wrapping from Z back to A.</p>
-					<p>Spaces, digits and punctuation pass through unchanged.</p>
-					<p>Because the alphabet has 26 letters, shifting twice brings you back where you started.</p>
+					<p>{t('about.one')}</p>
+					<p>{t('about.two')}</p>
+					<p>{t('about.three')}</p>
 				</>
 			}
 			examples={
@@ -122,7 +135,7 @@ export default function CaesarsCipher() {
 			}
 		>
 			<form className="ps-algo__work" onSubmit={e => e.preventDefault()}>
-				<Field label="Message" hint="Capital letters are shifted; spaces and punctuation pass through." id="input">
+				<Field label={t('field.label')} hint={t('field.hint')} id="input">
 					{p => (
 						<TextArea
 							{...p}
@@ -137,11 +150,25 @@ export default function CaesarsCipher() {
 					)}
 				</Field>
 				<div id="output">
-					<DepartureBoard title="Decoded" rows={text ? [{ label: 'Reads', value: <Decoded text={output} />, mono: true }] : []} empty="Type a message to decode" />
+					<DepartureBoard
+						title={t('board.title')}
+						rows={
+							text
+								? [
+										{
+											label: t('board.row'),
+											value: <Decoded text={output} />,
+											mono: true,
+										},
+									]
+								: []
+						}
+						empty={t('board.empty')}
+					/>
 				</div>
 				<div className="ps-algo__actions">
 					<PressButton onClick={copy} disabled={!text}>
-						Copy
+						{t('copy')}
 					</PressButton>
 					<PressButton
 						onClick={() => {
@@ -150,13 +177,13 @@ export default function CaesarsCipher() {
 						}}
 						disabled={!text}
 					>
-						Swap
+						{t('swap')}
 					</PressButton>
 					<span className="cc-status" role="status">
 						{copied}
 					</span>
 				</div>
-				<p className="ps-algo__note">ROT13 is its own inverse: Swap moves the result into the message, so running it again gives your text back.</p>
+				<p className="ps-algo__note">{t('note')}</p>
 			</form>
 			<div className="ps-algo__result">
 				<CipherWheel lit={lit} />
