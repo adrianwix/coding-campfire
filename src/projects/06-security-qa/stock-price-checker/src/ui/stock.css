@@ -1,4 +1,6 @@
-/* 24 Stock Price Checker: a departure board of tickers, and the price-source outage notice. */
+/* 24 Stock Price Checker: a departure board of tickers, and the "price source unavailable" service notice. */
+
+/* ------------------------------------------------------------------ forms */
 
 .sp-compare {
 	padding-top: 20px;
@@ -12,6 +14,14 @@
 	padding: 0;
 	border: 0;
 }
+.sp-legend {
+	padding: 0;
+	margin-bottom: 4px;
+	font: 700 16px/1.25 var(--ps-sans);
+	color: var(--ps-ink);
+}
+
+/* ------------------------------------------------------------------ the board */
 
 .sp-board {
 	padding: 16px 18px 18px;
@@ -19,10 +29,31 @@
 	color: var(--ps-paper);
 	border: var(--ps-rule) solid var(--ps-ink);
 }
+.sp-board__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-bottom: 12px;
+}
 .sp-board__title {
-	margin: 0 0 12px;
-	font: 400 26px/1 var(--ps-display);
+	margin: 0;
+	font: 400 28px/1 var(--ps-display);
 	color: var(--ps-active);
+}
+.sp-board .ps-k-lamp {
+	color: var(--ps-paper);
+	font: 700 14px/1.2 var(--ps-sans);
+}
+.sp-board .ps-k-lamp__light {
+	border-color: var(--ps-paper);
+}
+.sp-board .ps-k-lamp--ok .ps-k-lamp__light {
+	background: var(--ps-mint);
+}
+.sp-board .ps-k-lamp--warn .ps-k-lamp__light {
+	background: var(--ps-signal);
 }
 .sp-board__empty {
 	margin: 0;
@@ -42,14 +73,25 @@
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--ps-paper-deep);
+	white-space: nowrap;
 }
+.sp-board__table abbr {
+	text-decoration: none;
+	cursor: help;
+}
+/* Each cell is a split-flap tile: the upper leaf a shade lighter than the lower, split by a hairline. */
 .sp-board__table tbody th,
 .sp-board__table tbody td {
 	padding: 10px 12px;
-	background: linear-gradient(var(--ps-ink-lift) 50%, var(--ps-ink-lift-2) 50%);
+	background: linear-gradient(
+		var(--ps-ink-lift) calc(50% - 1px),
+		var(--ps-ink) calc(50% - 1px) calc(50% + 1px),
+		var(--ps-ink-lift-2) calc(50% + 1px)
+	);
 	text-align: left;
 	font: 700 20px/1.2 var(--ps-mono);
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 .sp-board__table .is-num {
 	text-align: right;
@@ -57,43 +99,121 @@
 .sp-board__table td.is-none {
 	color: var(--ps-peach);
 	font-family: var(--ps-sans);
-	font-size: 18px;
+	font-size: 17px;
+	white-space: normal;
 }
-.sp-board__rows td,
-.sp-board__rows th {
+.sp-board__rows th,
+.sp-board__rows td {
 	animation: sp-flap 180ms steps(3, end);
 }
+.sp-board__rows tr:nth-child(2) th,
+.sp-board__rows tr:nth-child(2) td {
+	animation-delay: 60ms;
+	animation-fill-mode: backwards;
+}
 @keyframes sp-flap {
-	0% { transform: scaleY(0.2); }
-	50% { transform: scaleY(0.6); }
-	100% { transform: scaleY(1); }
+	0% {
+		transform: scaleY(0.2);
+	}
+	50% {
+		transform: scaleY(0.6);
+	}
+	100% {
+		transform: scaleY(1);
+	}
+}
+.sp-board__source {
+	margin: 10px 0 0;
+	font: 400 15px/1.45 var(--ps-sans);
+	color: var(--ps-paper-deep);
+}
+.sp-board__source q {
+	font-family: var(--ps-mono);
+	color: var(--ps-peach);
 }
 
-.sp-outage {
-	display: grid;
-	gap: 10px;
-	justify-items: start;
-	padding: 16px 18px;
-	background: var(--ps-paper);
-	border: var(--ps-rule) dashed var(--ps-ink);
+@media (max-width: 420px) {
+	.sp-board {
+		padding: 14px 12px;
+	}
+	.sp-board__table thead th,
+	.sp-board__table tbody th,
+	.sp-board__table tbody td {
+		padding-inline: 8px;
+	}
+	.sp-board__table tbody th,
+	.sp-board__table tbody td {
+		font-size: 17px;
+	}
+	.sp-board__table td.is-none {
+		font-size: 15px;
+	}
 }
-.sp-outage p {
+
+/* ------------------------------------------------------------------ the service notice */
+
+/* A paper notice posted under the board, edged with barrier tape so it reads as "out of service". */
+.sp-notice {
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+}
+.sp-notice::before {
+	content: '';
+	display: block;
+	height: 12px;
+	border-bottom: var(--ps-rule) solid var(--ps-ink);
+	background: repeating-linear-gradient(-45deg, var(--ps-active) 0 8px, var(--ps-ink) 8px 16px);
+}
+.sp-notice__head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 18px 0;
+}
+.sp-notice__light {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-signal);
+}
+.sp-notice__title {
+	margin: 0;
+	font: 400 30px/1 var(--ps-display);
+	color: var(--ps-ink);
+}
+.sp-notice__body {
+	display: grid;
+	gap: 12px;
+	justify-items: start;
+	padding: 10px 18px 18px;
+}
+.sp-notice__body p {
+	max-width: 62ch;
 	margin: 0;
 	font: 400 16px/1.5 var(--ps-sans);
 }
-.sp-outage .ps-k-lamp {
-	font-family: var(--ps-sans);
-	font-size: 17px;
+.sp-notice__body q {
+	font-family: var(--ps-mono);
+	font-weight: 700;
 }
+
 .sp-sample {
 	display: grid;
 	gap: 10px;
 	width: 100%;
 }
+.sp-sample .ps-k-source {
+	justify-self: start;
+}
+.sp-sample[hidden] {
+	display: none;
+}
 .sp-sample__table {
 	width: 100%;
 	border-collapse: collapse;
 	font: 400 16px/1.4 var(--ps-sans);
+	background: var(--ps-paper-deep);
 }
 .sp-sample__table caption {
 	margin-bottom: 6px;
@@ -110,4 +230,11 @@
 	text-align: right;
 	font-family: var(--ps-mono);
 	font-variant-numeric: tabular-nums;
+}
+@media (max-width: 420px) {
+	.sp-sample__table th,
+	.sp-sample__table td {
+		padding: 6px;
+		font-size: 15px;
+	}
 }

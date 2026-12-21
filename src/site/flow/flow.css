@@ -4,6 +4,7 @@
 .rf {
 	display: grid;
 	gap: 16px;
+	grid-template-columns: minmax(0, 1fr);
 	min-width: 0;
 	padding: 24px 28px 28px;
 	background: var(--ps-paper);
@@ -322,6 +323,7 @@
 
 .rf-stages {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 4px;
 	margin: 0;
 	padding: 0;
@@ -377,6 +379,11 @@
 }
 .rf-stage.is-current.is-return .rf-stage__button {
 	background: var(--ps-mint);
+}
+/* Long routes (a query string with two stocks) wrap instead of widening the page. */
+.rf-stage__title {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 .rf-stage__desc {
 	margin: 6px 0 8px 56px;
