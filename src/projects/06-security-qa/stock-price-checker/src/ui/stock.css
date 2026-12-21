@@ -150,6 +150,13 @@
 	.sp-board__table td.is-none {
 		font-size: 15px;
 	}
+	.sp-board__table thead th {
+		font-size: 12px;
+		letter-spacing: 0;
+		padding-inline: 5px;
+		white-space: normal;
+		vertical-align: bottom;
+	}
 }
 
 /* ------------------------------------------------------------------ the service notice */
