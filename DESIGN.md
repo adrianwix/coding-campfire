@@ -202,6 +202,19 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 
 **The Ink-On-Light Rule.** Ink goes on paper, yellow, orange, mint, peach and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.
 
+### Night
+
+The station after dark: the same tokens with a second value, set as `light-dark(<day>, <night>)` in site.css and as `nightColors` in tokens.ts (site.test.ts keeps them equal). The page follows the system's colour scheme until the visitor uses the Day/Night switch in the header (stored as `pixel-station:theme`; choosing the system's own scheme again clears it). An inline script in index.html sets `<html data-theme>` before the first paint.
+
+- **Paper becomes night ink** (#1C1320 page, #150E18 recessed, #251A2A card, #2B1F30 fields), warm plum rather than grey. **Ink becomes parchment** (#F3E4C8, soft #CDB9A5, mute #A7907F).
+- **Every fill flips its lightness and keeps its hue**, so the Ink-On-Light Rule holds unchanged: the light fills (yellow #7D5512, orange #B0441C, mint #2E4A33, peach #5A2E22, butter #4F3E16) go deep and carry parchment; the dark fills (link #FF8F6E, forest #8FC7A8, blue #8EB4E6, violet #C3A6E0) go light and carry night ink. Focus is #78AEF5. Lit objects (LCD, lamp, stone, sky) are the same day and night.
+- **Shadows** are cast in `--ps-cast`, the page's ink resolved on `<html>`: parchment at night.
+- **The Day-Object Rule.** Boards, code panels and machines (departure boards, the till, the payphone, the calculator, the cipher wheel, the milestone, the mirror, the choropleth's counties) keep their day colours at night: they set `color-scheme: light` (or the `.ps-day` class), so the tokens inside them resolve to day. Their shadow still follows the page.
+- **Charts** draw page-facing marks with `vars` (CSS variables, through `style`), so they switch live; marks on a data colour keep the fixed hex. The data scales do not change.
+- **Glyphs.** A one-colour sprite in ink or link red is a glyph (`.ps-glyph`): at night it takes the text colour or the night link.
+- **The hero at night** is relit, not redrawn: the land, the train and the camp are painted in day colours and lit again by moonlight (`night.moonlight` plus `night.ambient`), by the platform lantern and by the fire (`night.fire`, four dithered rings, drawn towards the day `firelight` twins). Window glass, the headlamp and the lantern keep their day colours. A deep-blue sky (`night.skyBands`) with seeded stars, a few that twinkle, a full moon, embers that climb higher than by day. Paused or reduced, it is one lit frame.
+- The thank-you vignettes and the project paintings (the pomodoro window, the observation car) stay as painted: lit pictures on the dark page.
+
 ## Typography
 
 **Display Font:** Jersey 10 (fallback Atkinson Hyperlegible Next, system-ui), self-hosted woff2. A chunky bitmap face for headings, ticket numbers, line names and timer or calculator digits only.

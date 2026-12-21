@@ -53,5 +53,9 @@ export default defineConfig(({ mode, command }) => {
     base,
     plugins: [react(), preloadFonts(), ...(useNode ? [] : [serviceWorker()])],
     server: { port: 5173, proxy: useNode ? proxy : {} },
+    // The colour tokens are `light-dark()`, resolved where they are used, so a board can keep its day
+    // colours at night (`color-scheme: light`). Keep it native: the lowered form resolves the tokens on
+    // <html> and loses that. Every browser that ships light-dark() (2024 on) is in this list.
+    build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },
   };
 });
