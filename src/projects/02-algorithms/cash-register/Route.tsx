@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useT } from '../../../site/i18n';
 import { AlgorithmPage } from '../../../site/AlgorithmPage';
 import { ExampleChips, Field, JsonView, PressButton, StatusLamp, TextInput, type LampState } from '../../../site/kit';
 import { Sprite } from '../../../site/art/Sprite';
@@ -6,37 +7,38 @@ import type { PixelArt } from '../../../site/art/palette';
 import { useSound } from '../../../site/sound';
 import { checkCashRegister, type CashInDrawer, type ChangeResult } from './cashRegister';
 import { copperCoin, note, silverCoin } from './art';
+import { messages } from './i18n';
 import './till.css';
 
+type UnitName = 'penny' | 'nickel' | 'dime' | 'quarter' | 'one' | 'five' | 'ten' | 'twenty' | 'hundred';
 interface Unit {
 	key: string;
-	name: string;
+	name: UnitName;
 	value: number;
 	art: PixelArt;
 	kind: 'coin' | 'note';
 }
 const UNITS: Unit[] = [
-	{ key: 'PENNY', name: 'Penny', value: 0.01, art: copperCoin, kind: 'coin' },
-	{ key: 'NICKEL', name: 'Nickel', value: 0.05, art: silverCoin, kind: 'coin' },
-	{ key: 'DIME', name: 'Dime', value: 0.1, art: silverCoin, kind: 'coin' },
-	{ key: 'QUARTER', name: 'Quarter', value: 0.25, art: silverCoin, kind: 'coin' },
-	{ key: 'ONE', name: 'One dollar', value: 1, art: note, kind: 'note' },
-	{ key: 'FIVE', name: 'Five dollars', value: 5, art: note, kind: 'note' },
-	{ key: 'TEN', name: 'Ten dollars', value: 10, art: note, kind: 'note' },
-	{ key: 'TWENTY', name: 'Twenty dollars', value: 20, art: note, kind: 'note' },
-	{ key: 'ONE HUNDRED', name: 'One hundred dollars', value: 100, art: note, kind: 'note' },
+	{ key: 'PENNY', name: 'penny', value: 0.01, art: copperCoin, kind: 'coin' },
+	{ key: 'NICKEL', name: 'nickel', value: 0.05, art: silverCoin, kind: 'coin' },
+	{ key: 'DIME', name: 'dime', value: 0.1, art: silverCoin, kind: 'coin' },
+	{ key: 'QUARTER', name: 'quarter', value: 0.25, art: silverCoin, kind: 'coin' },
+	{ key: 'ONE', name: 'one', value: 1, art: note, kind: 'note' },
+	{ key: 'FIVE', name: 'five', value: 5, art: note, kind: 'note' },
+	{ key: 'TEN', name: 'ten', value: 10, art: note, kind: 'note' },
+	{ key: 'TWENTY', name: 'twenty', value: 20, art: note, kind: 'note' },
+	{ key: 'ONE HUNDRED', name: 'hundred', value: 100, art: note, kind: 'note' },
 ];
 const FULL = ['1.01', '2.05', '3.1', '4.25', '90', '55', '20', '60', '100'];
 const only = (penny: string, one = '0') => [penny, '0', '0', '0', one, '0', '0', '0', '0'];
 
 const PRESETS: Record<string, { price: string; cash: string; drawer: string[] }> = {
-	'19.50 paid with 20': { price: '19.50', cash: '20', drawer: FULL },
-	'3.26 paid with 100': { price: '3.26', cash: '100', drawer: FULL },
-	'Not enough change': { price: '19.50', cash: '20', drawer: only('0.01') },
-	'Exactly the drawer': { price: '19.50', cash: '20', drawer: only('0.5') },
+	paid20: { price: '19.50', cash: '20', drawer: FULL },
+	paid100: { price: '3.26', cash: '100', drawer: FULL },
+	notEnough: { price: '19.50', cash: '20', drawer: only('0.01') },
+	exact: { price: '19.50', cash: '20', drawer: only('0.5') },
 };
 
-const money = (n: number) => `$${n.toFixed(2)}`;
 const MONEY = /^\d+(\.\d{1,2})?$/;
 
 type Outcome = { kind: 'result'; result: ChangeResult } | { kind: 'exact' };
@@ -52,6 +54,8 @@ export default function CashRegister() {
 	const [outcome, setOutcome] = useState<Outcome | null>(null);
 	const [rings, setRings] = useState(0);
 	const { play } = useSound();
+	const { t, rich, format } = useT(messages);
+	const money = (n: number) => format.number(n, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' });
 
 	// A result belongs to the inputs it was rung up with; editing any of them clears it.
 	const edit = (apply: () => void) => {
@@ -61,12 +65,12 @@ export default function CashRegister() {
 
 	const ringUp = (p = price, c = cash, d = drawer) => {
 		const next: Record<string, string> = {};
-		if (!MONEY.test(p.trim())) next.price = 'Enter the price in dollars, e.g. 19.50';
-		if (!MONEY.test(c.trim())) next.cash = 'Enter the cash in dollars, e.g. 20';
+		if (!MONEY.test(p.trim())) next.price = t('errors.price');
+		if (!MONEY.test(c.trim())) next.cash = t('errors.cash');
 		d.forEach((v, i) => {
-			if (!MONEY.test(v.trim())) next[`cid-${i}`] = 'Dollars, e.g. 1.25';
+			if (!MONEY.test(v.trim())) next[`cid-${i}`] = t('errors.drawer');
 		});
-		if (!next.price && !next.cash && Number(c) < Number(p)) next.cash = 'Cash must cover the price';
+		if (!next.price && !next.cash && Number(c) < Number(p)) next.cash = t('errors.cover');
 		setErrors(next);
 		setRings(n => n + 1);
 		if (Object.keys(next).length) {
@@ -94,35 +98,38 @@ export default function CashRegister() {
 	const total = tray.reduce((sum, t) => sum + t.amount, 0);
 	const open = result !== null && result.status !== 'INSUFFICIENT_FUNDS';
 
+	const dec = (v: string) => format.number(Number(v), { minimumFractionDigits: v.includes('.') ? 2 : 0 });
+	const presetLabel = (key: string) =>
+		key === 'paid20' || key === 'paid100'
+			? t('presets.paid', { price: dec(PRESETS[key].price), cash: dec(PRESETS[key].cash) })
+			: t(key === 'notEnough' ? 'presets.notEnough' : 'presets.exact');
+
 	let readout: ReactNode;
-	if (!outcome) readout = <StatusLamp state="idle">Ring up a sale to see the change</StatusLamp>;
-	else if (outcome.kind === 'exact') readout = <StatusLamp state="ok">No change due: the customer paid the exact price</StatusLamp>;
+	if (!outcome) readout = <StatusLamp state="idle">{t('readout.idle')}</StatusLamp>;
+	else if (outcome.kind === 'exact') readout = <StatusLamp state="ok">{t('readout.exact')}</StatusLamp>;
 	else
 		readout = (
 			<StatusLamp state={lampFor[outcome.result.status] ?? 'warn'}>
-				<span className="cr-status">{outcome.result.status || '(empty status)'}</span>
+				<span className="cr-status">{outcome.result.status || t('readout.noStatus')}</span>
 			</StatusLamp>
 		);
 
 	return (
 		<AlgorithmPage
 			slug="cash-register"
-			object="The ticket-office till"
+			object={t('object')}
 			signature="checkCashRegister(price, cash, cid)"
 			about={
 				<>
-					<p>The till works out the change for a sale from what is in its drawer.</p>
-					<p>
-						It returns <code>INSUFFICIENT_FUNDS</code> when the drawer can’t make the exact change, <code>CLOSED</code>{' '}
-						when the change empties the drawer, and otherwise <code>OPEN</code> with the coins and notes, largest first.
-					</p>
-					<p>Change the drawer’s amounts to try the edge cases; the object it returns is shown in full under the tray.</p>
+					<p>{t('about.what')}</p>
+					<p>{rich('about.how', { code: c => <code>{c}</code> })}</p>
+					<p>{t('about.try')}</p>
 				</>
 			}
 			examples={
 				<ExampleChips
-					label="Presets"
-					examples={Object.keys(PRESETS)}
+					label={t('presets.label')}
+					examples={Object.keys(PRESETS).map(value => ({ value, label: presetLabel(value) }))}
 					onPick={name => {
 						const preset = PRESETS[name];
 						setPrice(preset.price);
@@ -142,21 +149,21 @@ export default function CashRegister() {
 				}}
 			>
 				<div className="cr-sale">
-					<Field label="Price" hint="Dollars" error={errors.price} id="price">
+					<Field label={t('field.price')} hint={t('field.dollars')} error={errors.price} id="price">
 						{p => <TextInput {...p} mono inputMode="decimal" autoComplete="off" value={price} onChange={e => edit(() => setPrice(e.target.value))} />}
 					</Field>
-					<Field label="Cash given" hint="Dollars" error={errors.cash} id="cash">
+					<Field label={t('field.cash')} hint={t('field.dollars')} error={errors.cash} id="cash">
 						{p => <TextInput {...p} mono inputMode="decimal" autoComplete="off" value={cash} onChange={e => edit(() => setCash(e.target.value))} />}
 					</Field>
 				</div>
 				<div className="ps-algo__actions">
 					<PressButton id="purchase-btn" type="submit" variant="primary">
-						Ring up
+						{t('ringUp')}
 					</PressButton>
 				</div>
 				<fieldset className="cr-drawer">
-					<legend className="cr-drawer__legend">Cash in drawer</legend>
-					<p className="ps-algo__note">The value of each compartment in dollars.</p>
+					<legend className="cr-drawer__legend">{t('drawer.legend')}</legend>
+					<p className="ps-algo__note">{t('drawer.note')}</p>
 					<div className="cr-drawer__grid">
 						{UNITS.map((u, i) => {
 							const amount = Number(drawer[i]);
@@ -166,13 +173,13 @@ export default function CashRegister() {
 								<Field
 									key={u.key}
 									id={`cid-${i}`}
-									label={u.name}
+									label={t(`units.${u.name}`)}
 									error={errors[`cid-${i}`]}
 									hint={
 										Number.isFinite(count) && drawer[i].trim() !== ''
 											? whole
-												? `${Math.round(count)} ${u.kind === 'coin' ? (Math.round(count) === 1 ? 'coin' : 'coins') : Math.round(count) === 1 ? 'note' : 'notes'}`
-												: `Not a whole number of ${u.kind}s`
+												? t(u.kind === 'coin' ? 'drawer.coins' : 'drawer.notes', { count: Math.round(count) })
+												: t(u.kind === 'coin' ? 'drawer.wholeCoins' : 'drawer.wholeNotes')
 											: undefined
 									}
 									className="cr-compartment"
@@ -205,7 +212,7 @@ export default function CashRegister() {
 						<div className="cr-till__status">{readout}</div>
 					</div>
 					<div key={rings} className={`cr-till__drawer ${open ? 'is-open' : ''}`}>
-						<h3 className="cr-till__title">Change</h3>
+						<h3 className="cr-till__title">{t('tray.title')}</h3>
 						{tray.length > 0 ? (
 							<ul className="cr-tray">
 								{tray.map(({ unit, amount }) => {
@@ -218,32 +225,32 @@ export default function CashRegister() {
 												))}
 											</span>
 											<span className="cr-tray__name">
-												{unit.name} <span className="cr-tray__count">× {count}</span>
+												{t(`units.${unit.name}`)} <span className="cr-tray__count">× {format.number(count)}</span>
 											</span>
 											<span className="cr-tray__amount">{money(amount)}</span>
 										</li>
 									);
 								})}
 								<li className="cr-tray__item cr-tray__total">
-									<span className="cr-tray__name">Total</span>
+									<span className="cr-tray__name">{t('tray.total')}</span>
 									<span className="cr-tray__amount">{money(total)}</span>
 								</li>
 							</ul>
 						) : (
 							<p className="cr-tray__empty">
 								{result?.status === 'INSUFFICIENT_FUNDS'
-									? 'The drawer can’t make this change exactly.'
+									? t('tray.insufficient')
 									: outcome?.kind === 'exact'
-										? 'Nothing to hand back.'
-										: 'Empty'}
+										? t('tray.nothing')
+										: t('tray.empty')}
 							</p>
 						)}
 					</div>
 				</div>
 				{result && (
 					<details className="cr-json">
-						<summary>The object checkCashRegister returned</summary>
-						<JsonView value={result} label="Returned object" />
+						<summary>{t('json.summary')}</summary>
+						<JsonView value={result} label={t('json.label')} />
 					</details>
 				)}
 			</div>
