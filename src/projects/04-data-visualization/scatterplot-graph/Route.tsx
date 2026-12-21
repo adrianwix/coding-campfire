@@ -1,19 +1,22 @@
 import css from '../../../site/data-view/data-view.css?inline';
 import { ChartHost } from '../../../site/ChartHost';
 import { DataViewFrame } from '../../../site/data-view/DataViewFrame';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import { mount } from './src/main';
 
 const html = `<div id="scatterplot" class="dv-chart"></div>`;
 const styles = [css];
 
 export default function ScatterplotGraph() {
+	const { t } = useT(messages);
 	return (
 		<DataViewFrame
 			icon="scatterplot-graph"
-			title="Doping in Professional Bicycle Racing"
-			description="The 35 fastest climbs of Alpe d'Huez, by year and time, and which riders faced doping allegations."
+			title={t('title')}
+			description={t('description')}
 			sources={[
-				{ label: 'freeCodeCamp dataset (allegations link to Wikipedia)', href: 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json' },
+				{ label: t('source'), href: 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json' },
 			]}
 		>
 			<ChartHost html={html} styles={styles} mount={mount} />

@@ -3,8 +3,9 @@ import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 // selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
 import 'd3-transition';
-import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
+import { chartText, chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
 import { vars } from '../../../../site/tokens';
+import { messages } from '../i18n';
 
 interface RawCyclist {
 	Time: string;
@@ -28,7 +29,6 @@ const url = DATASETS.cyclists;
 const ALLEGED = vars.signal;
 const CLEAN = vars.forest;
 const INK = vars.ink;
-const groups = { alleged: 'Doping allegations', clean: 'No doping allegations' } as const;
 
 // value accessors, as in the original: x is the year, y the climb time
 const xValue = (d: Cyclist) => d.Year;
@@ -58,6 +58,7 @@ const legendMark = (alleged: boolean) =>
  * (Left/Right) or by rank (Up/Down).
  */
 export function mount(root: HTMLElement): () => void {
+	const { t, format } = chartText(messages);
 	const host = root.querySelector<HTMLElement>('#scatterplot')!;
 	const strip = selectionStrip(host);
 	const controls = document.createElement('div');
@@ -69,7 +70,7 @@ export function mount(root: HTMLElement): () => void {
 	plot.setAttribute('role', 'group');
 	plot.setAttribute(
 		'aria-label',
-		'Riders by year and climb time. Left and right arrows move through riders by year; up and down move by rank.',
+		t('plotLabel'),
 	);
 	host.append(plot);
 	const state = loadState(plot);
@@ -88,8 +89,8 @@ export function mount(root: HTMLElement): () => void {
 			{ text: `#${d.Place}`, strong: true, swatch: chipOf(d) },
 			{ text: `${d.Year} · ${d.Clock}`, strong: true },
 			{ text: `${d.Name} (${d.Nationality})` },
-			d.Doping ? { text: d.Doping } : { text: 'No doping allegations' },
-			...(d.URL ? [{ text: 'Source', href: d.URL }] : []),
+			d.Doping ? { text: d.Doping } : { text: t('clean') },
+			...(d.URL ? [{ text: t('sourceLink'), href: d.URL }] : []),
 		]);
 		paint();
 	};
@@ -120,16 +121,16 @@ export function mount(root: HTMLElement): () => void {
 		const legend = document.createElement('ul');
 		legend.className = 'dv-legend';
 		legend.id = 'legend';
-		legend.setAttribute('aria-label', 'Legend');
-		for (const [key, label] of Object.entries(groups) as [keyof typeof groups, string][]) {
+		legend.setAttribute('aria-label', t('legend'));
+		for (const key of ['alleged', 'clean'] as const) {
 			const li = document.createElement('li');
 			li.innerHTML = legendMark(key === 'alleged');
-			li.append(`${label} (${counts[key]})`);
+			li.append(`${t(key)} (${format.number(counts[key])})`);
 			legend.append(li);
 		}
 		const hint = document.createElement('p');
 		hint.className = 'dv-hint';
-		hint.textContent = 'Point at a rider, tap one, or focus the chart and use the arrow keys.';
+		hint.textContent = t('hint');
 		controls.append(legend, hint);
 
 		const tooltip = chartTooltip(plot);
@@ -152,8 +153,8 @@ export function mount(root: HTMLElement): () => void {
 		guides.selectAll('line').style('stroke', INK).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 3');
 		const xAxisG = svg.append('g').attr('id', 'x-axis');
 		const yAxisG = svg.append('g').attr('id', 'y-axis');
-		const xTitle = svg.append('text').attr('class', 'dv-axis-title').text('Year');
-		const yTitle = svg.append('text').attr('class', 'dv-axis-title').text('Climb time (min:sec), fastest at the top');
+		const xTitle = svg.append('text').attr('class', 'dv-axis-title').text(t('xTitle'));
+		const yTitle = svg.append('text').attr('class', 'dv-axis-title').text(t('yTitle'));
 		const dotsG = svg.append('g');
 
 		const dots = dotsG
@@ -170,7 +171,7 @@ export function mount(root: HTMLElement): () => void {
 			.attr('stroke-width', 1.5)
 			.on('mouseover', function (event: MouseEvent, d) {
 				const [px, py] = d3.pointer(event, plot);
-				tooltip.show(px, py, [`${d.Name} (${d.Nationality})`, `${d.Year} · ${d.Clock}`, d.Doping || 'No doping allegations'], { 'data-year': d.Year });
+				tooltip.show(px, py, [`${d.Name} (${d.Nationality})`, `${d.Year} · ${d.Clock}`, d.Doping || t('clean')], { 'data-year': d.Year });
 			})
 			.on('mouseout', () => tooltip.hide());
 
@@ -241,11 +242,11 @@ export function mount(root: HTMLElement): () => void {
 		});
 
 		dataTable(host, {
-			summary: `Show the data as a table (${data.length} climbs)`,
-			caption: "The 35 fastest times up Alpe d'Huez, with doping allegations",
-			head: ['Rank', 'Rider', 'Nationality', 'Year', 'Time', 'Doping allegation'],
+			summary: t('table.summary', { count: data.length }),
+			caption: t('table.caption'),
+			head: [t('table.rank'), t('table.rider'), t('table.nationality'), t('table.year'), t('table.time'), t('table.doping')],
 			numeric: [true, false, false, true, true, false],
-			rows: () => byRank.map(i => data[i]).map(d => [d.Place, d.Name, d.Nationality, d.Year, d.Clock, d.Doping || 'None']),
+			rows: () => byRank.map(i => data[i]).map(d => [d.Place, d.Name, d.Nationality, d.Year, d.Clock, d.Doping || t('table.none')]),
 		});
 
 		unwatch = watchWidth(plot, render);
