@@ -1,0 +1,127 @@
+/* 01 Palindrome Checker: a tall station mirror in a wooden frame. */
+
+.pal-mirror {
+	padding: 12px;
+	/* wood frame: palette n (wood) with an N (dark wood) inner line */
+	background: #8a4b2a;
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow:
+		inset 0 0 0 4px #5c3020,
+		var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+}
+.pal-glass {
+	display: grid;
+	gap: 18px;
+	padding: 16px 16px 0;
+	border: var(--ps-rule) solid var(--ps-ink);
+	/* palette b (sky blue) with a w highlight streak across the top-left */
+	background:
+		linear-gradient(135deg, transparent 0 74%, #fffcf2 74% 76%, transparent 76% 80%, #fffcf2 80% 81%, transparent 81%) 0 0 / 100% 100% no-repeat,
+		#8cc4de;
+}
+.pal-rows {
+	display: grid;
+	gap: 14px;
+}
+.pal-mirror.is-long .pal-rows {
+	max-height: 260px;
+	overflow-y: auto;
+	padding-right: 6px;
+}
+.pal-row {
+	display: grid;
+	gap: 6px;
+}
+.pal-row__label {
+	font: 700 14px/1.2 var(--ps-sans);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ps-ink);
+}
+.pal-tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.pal-tile {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 38px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	font: 700 19px/1 var(--ps-mono);
+	color: var(--ps-ink);
+}
+.pal-tile.is-match {
+	background: var(--ps-mint);
+}
+.pal-tile.is-diff {
+	background: var(--ps-peach);
+	outline: 3px solid var(--ps-ink);
+	outline-offset: 1px;
+	position: relative;
+	z-index: 1;
+}
+.pal-tile--empty {
+	border-style: dotted;
+	background: transparent;
+}
+
+/* The cat sits in front of the mirror, facing it; its reflection is in the glass. */
+.pal-mirror {
+	position: relative;
+}
+.pal-cat {
+	position: absolute;
+	left: -14px;
+	bottom: -10px;
+	z-index: 2;
+	display: block;
+}
+.pal-floor {
+	display: flex;
+	align-items: end;
+	height: 80px;
+	margin: 0 -16px;
+	padding: 0 0 8px 72px;
+	border-top: var(--ps-rule) dashed rgb(48 25 42 / 0.35);
+}
+.pal-reflection {
+	display: block;
+	opacity: 0.8;
+}
+.pal-reflection svg {
+	display: block;
+}
+/* The reflection settles from one art pixel off to aligned in 3 steps when the verdict turns true. */
+.pal-reflection.is-true {
+	animation: pal-settle 240ms steps(3, end);
+}
+@keyframes pal-settle {
+	from {
+		transform: translate(4px, -4px);
+	}
+	to {
+		transform: none;
+	}
+}
+
+@media (max-width: 640px) {
+	/* The mirror becomes a band under the field; the cat stays home. */
+	.pal-floor,
+	.pal-cat {
+		display: none;
+	}
+	.pal-glass {
+		padding-bottom: 16px;
+	}
+	.pal-tile {
+		width: 26px;
+		height: 34px;
+		font-size: 17px;
+	}
+}
