@@ -1,0 +1,92 @@
+/*
+ * Page transitions. React's <ViewTransition> runs a navigation inside document.startViewTransition:
+ * the page (sign and stage, `.ps-vt-page`) is swapped for the next one, and the ticket's icon
+ * (`.ps-vt-morph`) travels between the index and the project's sign. Motion is stepped, the way
+ * sprites move, and over in a quarter second; the new page is live (clickable, focusable) throughout.
+ * `html[data-nav]` (navDirection.ts) says which way: open, close, forward, back or swap.
+ */
+
+/* Header, strip and footer simply cut to their new state. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
+
+/* ---------------------------------------------------------------- the page */
+
+/* The old page is gone at once and the new one is opaque from the first frame, so there is never a blank
+   or double-exposed page: only the new page's stepped move, and nothing to wait for. */
+::view-transition-group(.ps-vt-page) {
+	animation: none;
+}
+::view-transition-old(.ps-vt-page) {
+	animation: none;
+	opacity: 0;
+}
+::view-transition-new(.ps-vt-page) {
+	animation: none;
+}
+/* Opening a ticket: the page settles up into place, 8, 4, 0 px. */
+html[data-nav='open']::view-transition-new(.ps-vt-page) {
+	animation: ps-vt-rise 120ms steps(3, jump-start) both;
+}
+/* Between projects the page slides the way the strip runs: Next from the right, Previous from the left. */
+html[data-nav='forward']::view-transition-new(.ps-vt-page) {
+	animation: ps-vt-from-right 160ms steps(4, jump-start) both;
+}
+html[data-nav='back']::view-transition-new(.ps-vt-page) {
+	animation: ps-vt-from-left 160ms steps(4, jump-start) both;
+}
+
+/* ---------------------------------------------------------------- the ticket's number and icon */
+
+/* Sprite-like: the icon hops up to the sign in four frames (it flies over the page, so the flight stays short) and stays crisp at every size. */
+::view-transition-group(.ps-vt-morph) {
+	/* Above the page, whose new snapshot is opaque from the first frame. */
+	z-index: 1;
+	animation-duration: 160ms;
+	animation-timing-function: steps(4, jump-end);
+}
+::view-transition-old(.ps-vt-morph),
+::view-transition-new(.ps-vt-morph) {
+	animation-duration: 160ms;
+	animation-timing-function: steps(2, end);
+	image-rendering: pixelated;
+}
+
+@keyframes ps-vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes ps-vt-rise {
+	from {
+		transform: translateY(12px);
+	}
+}
+@keyframes ps-vt-from-right {
+	from {
+		transform: translateX(32px);
+	}
+}
+@keyframes ps-vt-from-left {
+	from {
+		transform: translateX(-32px);
+	}
+}
+
+/* Reduced motion: an instant cut. */
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}
+
+/* Browsers without view transitions: the arriving page fades in (reduced motion zeroes it in site.css). */
+@supports not (view-transition-name: none) {
+	.ps-page {
+		animation: ps-vt-fade-in 160ms steps(3, end) both;
+	}
+}

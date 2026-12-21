@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, ViewTransition, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { isFilter, lines, stopsOnLine, type Line, type Stop } from './catalog';
 import { readIndexMemory, routesShown, writeIndexMemory } from './indexMemory';
@@ -30,7 +30,10 @@ function Ticket({ stop }: { stop: Stop }) {
 				<span className="ps-ticket__main">
 					<span className="ps-ticket__num">{stop.number}</span>
 					<span className="ps-ticket__icon">
-						<Sprite art={icons[stop.project.slug]} scale={4} />
+						{/* Shared with the project's sign: opening the ticket carries its icon up there. */}
+						<ViewTransition name={`ps-icon-${stop.project.slug}`} default="none" share="ps-vt-morph">
+							<Sprite art={icons[stop.project.slug]} scale={4} />
+						</ViewTransition>
 					</span>
 					<span className="ps-ticket__name">{stop.short}</span>
 				</span>
@@ -111,17 +114,60 @@ export function Index() {
 		};
 	}, [filter]);
 
-	// Coming back from a project (header link, breadcrumb or Back): focus the ticket the visitor left from.
+	// Remember where the index was when the visitor leaves it (a link, or Back and Forward): the clicked
+	// ticket, or else the first ticket in view, and how far it sat from the top of the viewport.
+	useEffect(() => {
+		const save = (clicked?: Element | null) => {
+			const tickets = [...(listRef.current?.querySelectorAll<HTMLElement>('[data-slug]') ?? [])];
+			const anchor = (clicked?.closest('[data-slug]') as HTMLElement | null) ?? tickets.find(t => t.getBoundingClientRect().bottom > 0);
+			writeIndexMemory({
+				scroll: {
+					y: Math.round(window.scrollY),
+					anchor: anchor?.dataset.slug ?? null,
+					top: Math.round(anchor?.getBoundingClientRect().top ?? 0),
+				},
+			});
+		};
+		const onClick = (event: MouseEvent) => {
+			const link = (event.target as Element | null)?.closest?.('a[href]');
+			if (link) save(link);
+		};
+		const onPop = () => save();
+		document.addEventListener('click', onClick, true);
+		window.addEventListener('popstate', onPop);
+		return () => {
+			document.removeEventListener('click', onClick, true);
+			window.removeEventListener('popstate', onPop);
+		};
+	}, []);
+
+	// Coming back from a project (header link or Back): the index opens where the visitor left it, with
+	// focus on the ticket they came from, brought into view if it is out of sight (they moved on to
+	// another project). A layout effect, so the view transition captures the restored position; placed
+	// again on the next frame, after the hero has measured itself.
 	useLayoutEffect(() => {
 		const state = location.state as { focus?: string } | null;
-		const slug = state?.focus ?? (navType === 'POP' && routesShown() > 0 ? readIndexMemory().slug : null);
-		const ticket = slug ? listRef.current?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`) : null;
-		if (ticket) {
-			ticket.focus({ preventScroll: true });
-			ticket.scrollIntoView({ block: 'center' });
-		} else if (location.hash === '#projects') {
-			document.getElementById('projects')?.scrollIntoView();
+		const returning = Boolean(state?.focus) || (navType === 'POP' && routesShown() > 0);
+		const memory = readIndexMemory();
+		const find = (slug: string | null) =>
+			slug ? listRef.current?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`) ?? null : null;
+		// The last project shown, which is the one just left, even when Back lands on an older entry.
+		const ticket = returning ? find(memory.slug ?? state?.focus ?? null) : null;
+		const place = () => {
+			const anchor = find(memory.scroll.anchor);
+			if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - memory.scroll.top);
+			else window.scrollTo(0, memory.scroll.y);
+			if (!ticket) return;
+			const box = ticket.getBoundingClientRect();
+			if (box.bottom < 0 || box.top > window.innerHeight) ticket.scrollIntoView({ block: 'center' });
+		};
+		if (returning) {
+			place();
+			ticket?.focus({ preventScroll: true });
+			const frame = requestAnimationFrame(place);
+			return () => cancelAnimationFrame(frame);
 		}
+		if (location.hash === '#projects') document.getElementById('projects')?.scrollIntoView();
 		// Only on arrival.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [location.key]);
