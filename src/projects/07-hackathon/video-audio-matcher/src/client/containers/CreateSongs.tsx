@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useT, type Translator } from '../../../../../../site/i18n';
+import { messages } from '../i18n';
 import { Console, Field, PressButton, Select, StatusLamp, TextInput } from '../../../../../../site/kit';
 import { Sprite } from '../../../../../../site/art/Sprite';
 import { useSound } from '../../../../../../site/sound';
@@ -11,17 +12,18 @@ import type { Genre, Song } from '../../shared/types';
 
 type Errors = Partial<Record<'title' | 'artist' | 'genre' | 'url', string>>;
 
-function validate(title: string, artist: string, genreId: string, url: string): Errors {
+function validate(t: Translator<typeof messages.en>['t'], title: string, artist: string, genreId: string, url: string): Errors {
 	const errors: Errors = {};
-	if (!title.trim()) errors.title = 'Give the song a title.';
-	if (!artist.trim()) errors.artist = 'Say who it’s by.';
-	if (!genreId) errors.genre = 'Choose the genre it plays under.';
-	if (!/^https?:\/\/\S+$/i.test(url.trim())) errors.url = 'Use a full address starting with https://, pointing to the audio file.';
+	if (!title.trim()) errors.title = t('office.errTitle');
+	if (!artist.trim()) errors.artist = t('office.errArtist');
+	if (!genreId) errors.genre = t('office.errGenre');
+	if (!/^https?:\/\/\S+$/i.test(url.trim())) errors.url = t('office.errUrl');
 	return errors;
 }
 
 /** `/video-audio-matcher/createsong`: the ticket office, where songs join the jukebox. */
 const CreateSongs = () => {
+	const { t } = useT(messages);
 	const { play } = useSound();
 	const [title, setTitle] = useState('');
 	const [artist, setArtist] = useState('');
@@ -55,7 +57,7 @@ const CreateSongs = () => {
 
 	const handleSubmit = async (e: FormEvent) => {
 		e.preventDefault();
-		const found = validate(title, artist, genreId, url);
+		const found = validate(t, title, artist, genreId, url);
 		setErrors(found);
 		setMessage(null);
 		const first = (['title', 'artist', 'genre', 'url'] as const).find(k => found[k]);
@@ -67,7 +69,7 @@ const CreateSongs = () => {
 		try {
 			const song = await createSong({ title, artist, url, genre_id: parseInt(genreId) });
 			const genre = genres?.find(g => g.id === song.genre_id)?.name;
-			setMessage({ ok: true, text: `${titleCase(song.title)} is on the ${genre ?? ''} shelf. It plays in the jukebox when that genre matches.` });
+			setMessage({ ok: true, text: t('office.added', { title: titleCase(song.title), genre: genre ?? '' }) });
 			setNewest(song.id);
 			setTitle('');
 			setArtist('');
@@ -86,22 +88,22 @@ const CreateSongs = () => {
 
 	return (
 		<div className="vm-page vm-page--register">
-			<Console title="Ticket office" aside={<Sprite art={record} scale={2} />} className="vm-office">
+			<Console title={t('office.title')} aside={<Sprite art={record} scale={2} />} className="vm-office">
 				<div className="vm-office__grid">
 					<form className="vm-office__form" onSubmit={handleSubmit} noValidate>
-						<p className="vm-lede">Add a song and it joins the jukebox for its genre. It’s stored in this browser only.</p>
+						<p className="vm-lede">{t('office.lede')}</p>
 						<div className="vm-office__pair">
-							<Field id="title" label="Title" error={errors.title}>
+							<Field id="title" label={t('office.fieldTitle')} error={errors.title}>
 								{p => <TextInput {...p} ref={titleRef} autoComplete="off" value={title} onChange={e => setTitle(e.target.value)} placeholder="Desert City" />}
 							</Field>
-							<Field id="artist" label="Artist" error={errors.artist}>
+							<Field id="artist" label={t('office.fieldArtist')} error={errors.artist}>
 								{p => <TextInput {...p} autoComplete="off" value={artist} onChange={e => setArtist(e.target.value)} placeholder="Kevin MacLeod" />}
 							</Field>
 						</div>
-						<Field id="genre" label="Genre" error={errors.genre ?? (genresError ? `The genres couldn’t be loaded: ${genresError}` : undefined)}>
+						<Field id="genre" label={t('office.fieldGenre')} error={errors.genre ?? (genresError ? t('office.genresFailed', { error: genresError }) : undefined)}>
 							{p => (
 								<Select {...p} value={genreId} onChange={e => setGenreId(e.target.value)} disabled={!genres}>
-									<option value="">{genres ? 'Choose a genre' : 'Loading genres…'}</option>
+									<option value="">{genres ? t('office.chooseGenre') : t('office.loadingGenres')}</option>
 									{genres?.map(g => (
 										<option key={g.id} value={g.id}>
 											{g.name}
@@ -110,7 +112,7 @@ const CreateSongs = () => {
 								</Select>
 							)}
 						</Field>
-						<Field id="url" label="Music URL" hint="A link straight to the audio file, such as an .mp3." error={errors.url}>
+						<Field id="url" label={t('office.fieldUrl')} hint={t('office.urlHint')} error={errors.url}>
 							{p => (
 								<TextInput
 									{...p}
@@ -127,7 +129,7 @@ const CreateSongs = () => {
 						</Field>
 						<div className="vm-office__row">
 							<PressButton type="submit" variant="primary" busy={busy}>
-								Register song
+								{t('office.submit')}
 							</PressButton>
 							<div id="song-message" aria-live="polite" className={message ? (message.ok ? 'is-success' : 'is-error') : undefined}>
 								{message && <StatusLamp state={message.ok ? 'ok' : 'error'}>{message.text}</StatusLamp>}
@@ -137,12 +139,12 @@ const CreateSongs = () => {
 
 					<section className="vm-shelf" aria-labelledby="vm-shelf-title">
 						<h3 className="vm-shelf__title" id="vm-shelf-title">
-							On the shelf
+							{t('office.shelf')}
 						</h3>
 						{songsError ? (
-							<p className="vm-note vm-note--error">The songs couldn’t be loaded: {songsError}</p>
+							<p className="vm-note vm-note--error">{t('office.songsFailed', { error: songsError })}</p>
 						) : !songs || !genres ? (
-							<p className="vm-songs__empty">Counting the records…</p>
+							<p className="vm-songs__empty">{t('office.counting')}</p>
 						) : (
 							<dl className="vm-shelf__list">
 								{byGenre.map(({ genre, songs: list }) => (
@@ -151,7 +153,7 @@ const CreateSongs = () => {
 											{genre.name} <span className="vm-shelf__count">{list.length}</span>
 										</dt>
 										{list.length === 0 ? (
-											<dd className="vm-shelf__none">No songs yet</dd>
+											<dd className="vm-shelf__none">{t('office.none')}</dd>
 										) : (
 											list.map(s => (
 												<dd key={s.id} className={s.id === newest ? 'is-new' : undefined}>
@@ -164,7 +166,7 @@ const CreateSongs = () => {
 							</dl>
 						)}
 						<p className="vm-shelf__next">
-							<Link to={PATHS.match}>Match music to a video</Link>
+							<Link to={PATHS.match}>{t('office.next')}</Link>
 						</p>
 					</section>
 				</div>

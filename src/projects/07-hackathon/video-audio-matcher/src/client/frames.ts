@@ -1,3 +1,6 @@
+import { getLocale, translator } from '../../../../../site/i18n';
+import { messages } from './i18n';
+
 const FRAME_COUNT = 6;
 const MAX_WIDTH = 768;
 
@@ -25,6 +28,8 @@ function once(target: HTMLVideoElement, event: string): Promise<void> {
  * base64 JPEG data URLs. Remote videos need CORS headers (crossOrigin=anonymous);
  * otherwise the canvas is tainted and we ask the user to upload the file instead.
  */
+const text = () => translator(messages, getLocale());
+
 export async function grabFrames(src: string): Promise<string[]> {
   const video = document.createElement('video');
   video.crossOrigin = 'anonymous';
@@ -36,9 +41,7 @@ export async function grabFrames(src: string): Promise<string[]> {
   try {
     await loaded;
   } catch {
-    throw new Error(
-      'Could not load the video. Check the link, or upload the video file instead (many hosts block frame access).',
-    );
+    throw new Error(text().t('errors.loadVideo'));
   }
   const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
   const scale = Math.min(1, MAX_WIDTH / (video.videoWidth || MAX_WIDTH));
@@ -46,7 +49,7 @@ export async function grabFrames(src: string): Promise<string[]> {
   canvas.width = Math.max(1, Math.round((video.videoWidth || MAX_WIDTH) * scale));
   canvas.height = Math.max(1, Math.round((video.videoHeight || MAX_WIDTH * 0.5625) * scale));
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas is not available in this browser.');
+  if (!ctx) throw new Error(text().t('errors.canvas'));
 
   const frames: string[] = [];
   for (let i = 0; i < FRAME_COUNT; i++) {
@@ -60,9 +63,7 @@ export async function grabFrames(src: string): Promise<string[]> {
     try {
       frames.push(canvas.toDataURL('image/jpeg', 0.8));
     } catch {
-      throw new Error(
-        'The video host does not allow reading frames (CORS). Upload the video file from your computer instead.',
-      );
+      throw new Error(text().t('errors.cors'));
     }
     if (!duration) break;
   }

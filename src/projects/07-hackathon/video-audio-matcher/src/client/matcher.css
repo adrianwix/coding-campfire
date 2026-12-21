@@ -438,9 +438,7 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	font: 700 15px/1.25 var(--ps-sans);
 	text-align: center;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	text-wrap: balance;
 }
 .vm-window__tiger {
 	position: absolute;
