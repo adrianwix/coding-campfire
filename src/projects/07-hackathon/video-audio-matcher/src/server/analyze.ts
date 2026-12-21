@@ -7,10 +7,14 @@ import type { AnalyzeResponse } from '../shared/types';
 export const MODEL = 'claude-haiku-5-5';
 export const MAX_FRAMES = 8;
 
+/** What went wrong, so a client can say how to fix it: a bad key, a rate limit, no connection, or anything else. */
+export type AnalyzeErrorCode = 'input' | 'auth' | 'rate_limit' | 'network' | 'api';
+
 export class AnalyzeError extends Error {
   constructor(
     message: string,
     public status: number,
+    public code: AnalyzeErrorCode = 'api',
   ) {
     super(message);
   }
@@ -62,15 +66,15 @@ export async function analyzeFrames(rawFrames: unknown): Promise<AnalyzeResponse
 export async function analyzeFramesWith(anthropic: Anthropic, rawFrames: unknown): Promise<AnalyzeResponse> {
 
   if (!Array.isArray(rawFrames) || rawFrames.length === 0 || !rawFrames.every((f) => typeof f === 'string')) {
-    throw new AnalyzeError('Body must be {"frames": [<base64 JPEG>, ...]} with at least one frame.', 400);
+    throw new AnalyzeError('Body must be {"frames": [<base64 JPEG>, ...]} with at least one frame.', 400, 'input');
   }
   if (rawFrames.length > MAX_FRAMES) {
-    throw new AnalyzeError(`At most ${MAX_FRAMES} frames are accepted.`, 400);
+    throw new AnalyzeError(`At most ${MAX_FRAMES} frames are accepted.`, 400, 'input');
   }
   const frames = (rawFrames as string[]).map(stripDataUrl);
   // "/9j/" is the base64 prefix of every JPEG (FF D8 FF).
   if (!frames.every((f) => f.startsWith('/9j/'))) {
-    throw new AnalyzeError('Every frame must be a base64-encoded JPEG.', 400);
+    throw new AnalyzeError('Every frame must be a base64-encoded JPEG.', 400, 'input');
   }
 
   try {
@@ -109,10 +113,14 @@ export async function analyzeFramesWith(anthropic: Anthropic, rawFrames: unknown
   } catch (err) {
     if (err instanceof AnalyzeError) throw err;
     if (err instanceof Anthropic.AuthenticationError) {
-      throw new AnalyzeError('The Anthropic API rejected the API key (invalid key).', 502);
+      throw new AnalyzeError('The Anthropic API rejected the API key (invalid key).', 502, 'auth');
     }
     if (err instanceof Anthropic.RateLimitError) {
-      throw new AnalyzeError('Anthropic API rate limit reached; try again shortly.', 429);
+      throw new AnalyzeError('Anthropic API rate limit reached; try again shortly.', 429, 'rate_limit');
+    }
+    // Checked before APIError, which it extends: the request never got an answer.
+    if (err instanceof Anthropic.APIConnectionError) {
+      throw new AnalyzeError('Could not reach the Anthropic API.', 502, 'network');
     }
     if (err instanceof Anthropic.APIError) {
       throw new AnalyzeError(`Anthropic API error ${err.status ?? ''}: ${err.message}`, 502);
