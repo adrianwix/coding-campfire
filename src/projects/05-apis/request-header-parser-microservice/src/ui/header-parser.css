@@ -80,16 +80,13 @@
 	font: 700 19px/1.35 var(--ps-mono);
 	overflow-wrap: anywhere;
 }
-.hp-tag__line dd.is-missing {
-	color: var(--ps-link);
+.hp-tag__guess {
+	font-weight: 400;
+	font-size: 16px;
 }
 .hp-tag__line dd.hp-tag__ua {
 	font-size: 16px;
 	font-weight: 400;
-}
-.hp-tag__why {
-	margin: -4px 0 0;
-	font: 400 15px/1.4 var(--ps-sans);
 }
 @media (max-width: 640px) {
 	.hp-tag__face {

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { PressButton, RequestTicket } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
-import { IP_UNAVAILABLE } from './src/core';
+import { USE_NODE } from '../../../backend/client';
+import { guessFromBrowser } from './src/simulated-ip';
 import './src/ui/header-parser.css';
 
 const SLUG = 'request-header-parser-microservice';
@@ -37,7 +38,8 @@ export default function RequestHeaderParser() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
-	const noIp = !who || who.ipaddress === IP_UNAVAILABLE;
+	const simulated = !USE_NODE;
+	const guess = simulated ? guessFromBrowser() : undefined;
 
 	return (
 		<BackendPage
@@ -63,11 +65,15 @@ export default function RequestHeaderParser() {
 							Who am I?
 						</PressButton>
 					</div>
-					<p className="ps-be-note">
-						<strong>Your IP address is not visible here.</strong> In the browser there is no server to see it, so this
-						in-browser backend answers <code>“{IP_UNAVAILABLE}”</code>. Asking a third-party service would send it your
-						visit. The Node version of this project returns the real address.
-					</p>
+					{simulated ? (
+						<p className="ps-be-note">
+							<strong>Simulated.</strong> A browser can’t see its own public IP address, so this backend, running in your
+							browser, makes one up. The country is a guess from your browser’s language and time zone; nothing is looked
+							up or sent anywhere.
+						</p>
+					) : (
+						<p className="ps-be-note">This is the real address the Node server sees for your request.</p>
+					)}
 				</>
 			}
 			result={
@@ -86,11 +92,18 @@ export default function RequestHeaderParser() {
 									<dl className="hp-tag__lines">
 								<div className="hp-tag__line">
 									<dt>IP address</dt>
-									<dd className={noIp ? 'is-missing' : undefined}>{who?.ipaddress ?? '…'}</dd>
+									<dd>
+										{who?.ipaddress ?? '…'}
+										{who && guess && (
+											<span className="hp-tag__guess">
+												{/* A no-break space keeps the dot with the country when the line wraps. */}
+												{' ·\u00a0'}
+												{guess.country}
+												{guess.code ? ' (guessed)' : ''}
+											</span>
+										)}
+									</dd>
 								</div>
-								{noIp && who && (
-									<p className="hp-tag__why">A browser can’t see its own public IP address.</p>
-								)}
 								<div className="hp-tag__line">
 									<dt>Language</dt>
 									<dd>{who?.language ?? '…'}</dd>

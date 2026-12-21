@@ -1,15 +1,17 @@
 import { get, json, type Backend } from '../../../../backend/types';
 
-/** Shown instead of an address when the backend runs in the browser, which cannot see its public IP. */
-export const IP_UNAVAILABLE = 'unavailable in the browser';
-
-/** GET /api/whoami -> { ipaddress, language, software } */
-export function createBackend(): Backend {
+/**
+ * GET /api/whoami -> { ipaddress, language, software }
+ *
+ * The Node server sees the real `req.ip`. The browser host passes `fallbackIp`, which supplies a simulated address
+ * because a browser cannot see its own public IP (see simulated-ip.ts).
+ */
+export function createBackend(fallbackIp?: () => string): Backend {
   return {
     routes: [
       get('/api/whoami', req =>
         json({
-          ipaddress: req.ip ?? IP_UNAVAILABLE,
+          ipaddress: req.ip ?? fallbackIp?.() ?? '',
           language: req.headers['accept-language'],
           software: req.headers['user-agent'],
         }),
