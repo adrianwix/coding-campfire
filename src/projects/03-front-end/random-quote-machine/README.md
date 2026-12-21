@@ -1,6 +1,6 @@
 # Random Quote Machine
 
-A random quote machine that shows a random quote from freeCodeCamp's quotes list and lets you tweet it (React, Bootstrap, Font Awesome). A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
+A random quote machine that shows a random quote from freeCodeCamp's quotes list and lets you copy it or share it on X (React), styled as a postcard on a station counter. A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
 
 ## Run
 
