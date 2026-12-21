@@ -14,37 +14,41 @@ function frame(base: PixelArt, patches: readonly (readonly [number, number, stri
 	return { rows };
 }
 
-/** Option B: a stylised tiger sitting up by the fire, a size up from the cat. 25×20. */
+/**
+ * Option B: a stylised tiger sitting up by the fire, a size up from the cat. Seated big-cat build: tall
+ * straight forelegs, a deep white chest, one clean slope from the shoulder blades to a big rounded haunch,
+ * and the tail lying on the ground behind, its black tip curling up. 27×20.
+ */
 export const tigerSit: PixelArt = {
 	rows: [
-		'..kk......kk.............',
-		'.kwCkkkkkkCwk............',
-		'.kCckckkckcCkk...........',
-		'.kkcccccccckcck..........',
-		'.kCwwcCCcwwCkcck.........',
-		'.kCykCCCCkyCkCcck........',
-		'kwkwwCEECwwkwkkCck.......',
-		'kwwkwwkkwwkwwkCkCck......',
-		'.kwwwwwwwwwwkCkCCkck.....',
-		'..kkwwwwwwkCkCCCkCck.kk..',
-		'...kCwwwwCkCCCCkCCCk.kkkk',
-		'...kCkwwkCkCCCCkCkCk.kCCk',
-		'...kCCwwCCkCCkkkCkCk.kCCk',
-		'...kkCwwCkkCkCCCkCCk.kkkk',
-		'...kCCwwCCkkCCkCCkCk.kCCk',
-		'...kkCwwCkkkCCkCCkCk.kCCk',
-		'...kCCwwCCkkCCCkCCCk.kkCk',
-		'..kCCCkkCCCkkCCkCCCkkkCCk',
-		'..kwCwkkwCwkCCCCCCCCCCCk.',
-		'..kkkkkkkkkkkkkkkkkkkkkk.',
+		'..kk......kk...............',
+		'.kwCkkkkkkCwk..............',
+		'.kCckckkckcCk..............',
+		'.kkcccccccckk..............',
+		'.kCwwcCCcwwCk..............',
+		'.kCykCCCCkyCkk.............',
+		'kwkwwCEECwwkwkck...........',
+		'kwwkwwkkwwkwwkCck..........',
+		'.kwwwwwwwwwwkkCCck.........',
+		'..kkwwwwwwkkCkCCkck........',
+		'...kwwwwwwkCCkCCkCck.......',
+		'...kCwwwwCkCCCCCkCCck......',
+		'...kCwwwwCkCCCCCCkkkck.....',
+		'...kkCwwCkkCCCCCkCCCCck....',
+		'...kCCwwCCkCCCCkCCkkCCck.kk',
+		'...kkCwwCkkCCCkCCkCCCkCkkkk',
+		'...kCCwwCCkCCCkCCkCCkCCk.kC',
+		'..kCCCkkCCCkCCCkCCCCCCCkkCk',
+		'..kwCwkkwCwkwwCkCCCCCCCkCCk',
+		'..kkkkkkkkkkkkkkkkkkkkkkkk.',
 	],
 };
 
-/** Tail tip flicked out. */
-export const tigerSitTail2 = frame(tigerSit, [[21, 8, '..k.'], [21, 9, '.kkk']]);
+/** Tail tip flicked up. */
+export const tigerSitTail2 = frame(tigerSit, [[26, 13, 'k'], [25, 14, '.k']]);
 
-/** Tail tip curled in. */
-export const tigerSitTail3 = frame(tigerSit, [[20, 8, '.k'], [20, 9, 'kkk.']]);
+/** Tail tip curled back. */
+export const tigerSitTail3 = frame(tigerSit, [[24, 14, 'kk.']]);
 
 /** Eyes shut. */
 export const tigerSitBlink = frame(tigerSit, [[3, 5, 'kk'], [9, 5, 'kk']]);

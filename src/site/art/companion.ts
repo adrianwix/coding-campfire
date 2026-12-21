@@ -57,7 +57,7 @@ export const companions: Record<CompanionId, Companion> = {
 		sequence: [0, 1, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0],
 		dx: 11,
 		dy: 0,
-		campWidth: [72, 108],
+		campWidth: [74, 108],
 		tentX: 76,
 		label: 'a young tiger sits by a campfire, between a log and a tent',
 	},
