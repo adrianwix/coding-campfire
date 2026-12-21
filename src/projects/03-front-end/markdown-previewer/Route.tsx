@@ -1,10 +1,8 @@
-import indexCss from './src/index.css?inline'
-import css from './src/App.scss?inline'
-import highlight from 'highlight.js/styles/atom-one-dark.css?inline'
+import css from './src/notebook.css?inline'
 import { useInjectedCss } from '../../../site/useInjectedCss'
 import MarkdownPreviewer from './src/MarkdownPreviewer'
 
-const styles = [indexCss, css, highlight]
+const styles = [css]
 
 export default function MarkdownPreviewerRoute() {
     useInjectedCss(styles)

@@ -1,6 +1,6 @@
 # Markdown Previewer
 
-A live Markdown editor and previewer (marked + highlight.js for code blocks). A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
+A live Markdown editor and previewer (marked + highlight.js for code blocks), styled as an open travel notebook that keeps your text in this browser. A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
 
 ## Run
 
