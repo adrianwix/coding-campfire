@@ -42,7 +42,7 @@ describe('colour tokens', () => {
 /**
  * No colour literals outside the token and palette files. Stylesheets use `var(--ps-…)`; TypeScript imports
  * `colors`, `palette`, `scene` or `dusk`. Data scales (a chart's colour ramp) are named constants in the
- * files listed below. The legacy Node-mode pages (`views/`, `public/`) are standalone HTML outside the site.
+ * files listed below.
  */
 describe('colour literals', () => {
 	const allowed = [

@@ -16,7 +16,7 @@
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/exercise-tracker`), served by an in-browser service worker, at `_api/exercise-tracker/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/exercise-tracker.
-- **On Node** (Express, Mongoose): `npm run api -- exercise-tracker` (add `--watch` to reload) listens on http://localhost:3054. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express, Mongoose): `npm run api -- exercise-tracker` (add `--watch` to reload) listens on http://localhost:3054. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 Users and exercises are stored in this browser (IndexedDB); the page has a "Reset this project's data" button.
 

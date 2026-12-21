@@ -24,7 +24,7 @@ e.g. `{"unix": 1479663089000 ,"utc": "Sun, 20 Nov 2016 17:31:29 GMT"}`.
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/timestamp-microservice`), served by an in-browser service worker, at `_api/timestamp-microservice/...`: `npm run dev`, then http://localhost:5173/timestamp-microservice.
-- **On Node** (Express): `npm run api -- timestamp-microservice` (add `--watch` to reload) listens on http://localhost:3051. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express): `npm run api -- timestamp-microservice` (add `--watch` to reload) listens on http://localhost:3051. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 ```sh
 npm install                 # once, at the repo root

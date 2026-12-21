@@ -34,19 +34,6 @@ if (!server) {
   process.exit(1);
 }
 
-// Personal Library serves a browser client bundled with esbuild.
-if (name === 'personal-library') {
-  const esbuild = await import('esbuild');
-  await esbuild.build({
-    entryPoints: [path.join(server.dir, 'src/client/client.ts')],
-    bundle: true,
-    minify: !watch,
-    format: 'iife',
-    target: 'es2022',
-    outfile: path.join(server.dir, 'public/dist/client.js'),
-  });
-}
-
 const tsx = path.join(root, 'node_modules', '.bin', 'tsx');
 const child = spawn(tsx, [...(watch ? ['watch'] : []), server.entry], { cwd: server.dir, stdio: 'inherit' });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));

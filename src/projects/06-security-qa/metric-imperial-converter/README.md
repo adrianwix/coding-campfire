@@ -3,14 +3,14 @@
 
 # Metric/Imperial Converter
 
-The user stories are listed on the app's home page (`views/index.html`).
+The user stories are listed on the project's page in the site (the React UI).
 
 ## Run
 
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/metric-imperial-converter`), served by an in-browser service worker, at `_api/metric-imperial-converter/...`: `npm run dev`, then http://localhost:5173/metric-imperial-converter.
-- **On Node** (Express): `npm run api -- metric-imperial-converter` (add `--watch` to reload) listens on http://localhost:3061. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express): `npm run api -- metric-imperial-converter` (add `--watch` to reload) listens on http://localhost:3061. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 ```sh
 npm install                 # once, at the repo root

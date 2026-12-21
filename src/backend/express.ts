@@ -50,3 +50,16 @@ export function mountBackend(target: Express | Router, backend: Backend): void {
     });
   }
 }
+
+/** `GET /` on an API-only server: a tiny plain-text pointer to the project's React page. */
+export function mountApiIndex(target: Express | Router, slug: string): void {
+  const app = target as Router;
+  app.get('/', (_req: Request, res: Response) => {
+    res
+      .type('text')
+      .send(
+        `${slug} API. This server has no UI of its own.\n` +
+          `Run the site against the real Node servers with "npm run dev:node", then open http://localhost:5173/${slug}\n`,
+      );
+  });
+}

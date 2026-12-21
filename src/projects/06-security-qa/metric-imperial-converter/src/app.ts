@@ -1,14 +1,12 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import path from "node:path";
 import fs from "node:fs";
-import { mountBackend } from "../../../../backend/express.ts";
+import { mountApiIndex, mountBackend } from "../../../../backend/express.ts";
 import { createBackend } from "./core.ts";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
-const root = path.resolve(import.meta.dirname, "..");
 const app = express();
 
 app.use(
@@ -18,27 +16,15 @@ app.use(
       includeSubDomains: true,
       preload: true,
     },
-    // The page uses an inline script and jQuery from its CDN, as before.
-    contentSecurityPolicy: {
-      directives: {
-        "upgrade-insecure-requests": null,
-        "script-src": ["'self'", "'unsafe-inline'", "https://code.jquery.com"],
-      },
-    },
   }),
 );
-
-app.use("/public", express.static(path.join(root, "public")));
 
 app.use(cors({ origin: "*" })); //For FCC testing purposes only
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//Index page (static HTML)
-app.route("/").get((_req, res) => {
-  res.sendFile(path.join(root, "views/index.html"));
-});
+mountApiIndex(app, 'metric-imperial-converter');
 
 //Routing for API
 mountBackend(app, createBackend());

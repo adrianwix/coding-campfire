@@ -7,7 +7,7 @@ import helmet from 'helmet';
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const { connectDb } = await import('./db.js');
-const { mountBackend } = await import('../../../../backend/express');
+const { mountApiIndex, mountBackend } = await import('../../../../backend/express');
 const { createBackend } = await import('./core');
 const { Thread } = await import('./models/Thread');
 const { json, redirect } = await import('../../../../backend/types');
@@ -21,30 +21,15 @@ app.use(
     // Do not allow DNS prefetching
     dnsPrefetchControl: { allow: false },
     // Only send the referrer for the site's own pages
-    referrerPolicy: { policy: 'same-origin' },
-    // The views use inline scripts and a CDN-hosted jQuery (no CSP was set originally)
-    contentSecurityPolicy: false
+    referrerPolicy: { policy: 'same-origin' }
   })
 );
-app.use('/public', express.static(process.cwd() + '/public'));
-
 app.use(cors({ origin: '*' })); // For FCC testing purposes only
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Sample front-end
-app.route('/b/:board/').get((_req, res) => {
-  res.sendFile(process.cwd() + '/views/board.html');
-});
-app.route('/b/:board/:threadid').get((_req, res) => {
-  res.sendFile(process.cwd() + '/views/thread.html');
-});
-
-// Index page (static HTML)
-app.route('/').get((_req, res) => {
-  res.sendFile(process.cwd() + '/views/index.html');
-});
+mountApiIndex(app, 'anonymous-message-board');
 
 // Routing for API
 mountBackend(app, {

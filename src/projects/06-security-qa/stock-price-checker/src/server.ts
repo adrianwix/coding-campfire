@@ -6,24 +6,19 @@ import cors from 'cors';
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const { connectDb } = await import('./db.js');
-const { mountBackend } = await import('../../../../backend/express');
+const { mountApiIndex, mountBackend } = await import('../../../../backend/express');
 const { createBackend } = await import('./core');
 const { fetchPrice } = await import('./prices');
 const { Stock } = await import('./models/Stock');
 
 export const app = express();
 
-app.use('/public', express.static(process.cwd() + '/public'));
-
 app.use(cors({ origin: '*' })); // For FCC testing purposes only
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Index page (static HTML)
-app.route('/').get((_req, res) => {
-  res.sendFile(process.cwd() + '/views/index.html');
-});
+mountApiIndex(app, 'stock-price-checker');
 
 // Routing for API
 mountBackend(app, {

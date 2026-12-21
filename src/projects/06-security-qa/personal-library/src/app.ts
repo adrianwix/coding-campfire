@@ -1,27 +1,17 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import path from "node:path";
 import fs from "node:fs";
-import { mountBackend } from "../../../../backend/express.ts";
+import { mountApiIndex, mountBackend } from "../../../../backend/express.ts";
 import { createBackend } from "./core.ts";
 import Book from "./models/Book.ts";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
-const root = path.resolve(import.meta.dirname, "..");
 const app = express();
 
 app.use(
-  helmet({
-    // All scripts are served from this origin (client bundle built from src/client).
-    contentSecurityPolicy: {
-      directives: {
-        "upgrade-insecure-requests": null,
-        "script-src": ["'self'"],
-      },
-    },
-  }),
+  helmet(),
 );
 // helmet 3's hidePoweredBy({ setTo: "PHP 4.2.0" }): helmet now only removes the header, so set it here.
 app.use((_req, res, next) => {
@@ -37,17 +27,12 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use("/public", express.static(path.join(root, "public")));
-
 app.use(cors({ origin: "*" })); //USED FOR FCC TESTING PURPOSES ONLY!
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//Index page (static HTML)
-app.route("/").get((_req, res) => {
-  res.sendFile(path.join(root, "views/index.html"));
-});
+mountApiIndex(app, 'personal-library');
 
 //Routing for API
 mountBackend(app, {

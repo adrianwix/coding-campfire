@@ -14,7 +14,7 @@
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/request-header-parser-microservice`), served by an in-browser service worker, at `_api/request-header-parser-microservice/...`: `npm run dev`, then http://localhost:5173/request-header-parser-microservice.
-- **On Node** (Express): `npm run api -- request-header-parser-microservice` (add `--watch` to reload) listens on http://localhost:3052. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express): `npm run api -- request-header-parser-microservice` (add `--watch` to reload) listens on http://localhost:3052. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 In the browser the visitor's public IP isn't visible, so `ipaddress` says so (`unavailable in the browser`); `language` and `software` come from `navigator`. The Node server returns the real address.
 

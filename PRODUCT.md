@@ -49,7 +49,7 @@ Every project runs live in the browser, including the Express and MongoDB backen
 - URL Shortener: `node:dns` becomes DNS-over-HTTPS.
 - Stock Price Checker: the freeCodeCamp quote proxy allows cross-origin requests and is called directly.
 - File Metadata: multer is replaced by the browser's own `File` handling.
-- The `views/*.html` pages (some use jQuery from a CDN) are served as static files.
+- The old server-rendered `views/*.html` pages and jQuery are gone: the Node servers are API-only and every UI is the site's React page.
 
 **Hackathon app, two modes:** a recorded demo (the demo videos plus saved Claude analyses, labeled as recorded) and a live mode where visitors paste their own Anthropic API key. The site must show a clear declaration that the key stays in the browser, is sent only to Anthropic's API, and is never stored or logged.
 

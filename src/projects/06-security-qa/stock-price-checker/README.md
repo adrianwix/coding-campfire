@@ -11,7 +11,7 @@ Prices come from freeCodeCamp's proxy (`https://stock-price-checker-proxy.freeco
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/stock-price-checker`), served by an in-browser service worker, at `_api/stock-price-checker/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/stock-price-checker.
-- **On Node** (Express, Mongoose): `npm run api -- stock-price-checker` (add `--watch` to reload) listens on http://localhost:3064. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express, Mongoose): `npm run api -- stock-price-checker` (add `--watch` to reload) listens on http://localhost:3064. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 Prices come from the freeCodeCamp proxy, which the browser calls directly. Likes count once per client: per IP on the Node server, per browser on the site.
 

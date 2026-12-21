@@ -17,7 +17,7 @@
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/file-metadata-microservice`), served by an in-browser service worker, at `_api/file-metadata-microservice/...`: `npm run dev`, then http://localhost:5173/file-metadata-microservice.
-- **On Node** (Express): `npm run api -- file-metadata-microservice` (add `--watch` to reload) listens on http://localhost:3055. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express): `npm run api -- file-metadata-microservice` (add `--watch` to reload) listens on http://localhost:3055. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 In the browser the page hands the `File` to the in-browser backend; nothing is uploaded anywhere. The Node server uses multer (in memory).
 

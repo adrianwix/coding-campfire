@@ -26,7 +26,7 @@ and is a route of the site, e.g. `/drum-machine`. Requires Node 22 or newer.
 npm install                          # once, at the repo root
 npm run dev                          # the site: http://localhost:5173 (index of all projects)
 npm run dev:node                     # the same, with each backend project calling its real Node server
-npm run api -- url-shortener-microservice   # a Node/Express project (add --watch to reload)
+npm run api -- url-shortener-microservice   # a project's API-only Node/Express server (add --watch to reload)
 npm run dev:hackathon                # the hackathon's Express API + the site
 
 npm run typecheck
@@ -58,7 +58,8 @@ visitor's browser**: a service worker (`src/backend/sw.ts`, built to `sw.js`) an
   API key (kept in memory in the tab only, sent only to Anthropic).
 
 `npm run dev` serves the worker too (rebuilt on each request). With `VITE_BACKEND=node` (`npm run dev:node`)
-Vite proxies `<base>_api/<project>` to the project's Node server instead; start the servers with `npm run api`.
+Vite proxies `<base>_api/<project>` to the project's Node server instead; start the servers with `npm run api -- <project>`.
+The Node servers are API-only (`GET /` is a one-line pointer); the UI of every project is its React page in the site.
 
 Projects that use MongoDB on Node connect to `MONGO_URI` from their `.env` if it is set and otherwise start
 a temporary in-memory database, so they run with no setup. Each project's `.env.example` lists its

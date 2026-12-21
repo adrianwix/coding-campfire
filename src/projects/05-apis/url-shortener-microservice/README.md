@@ -25,7 +25,7 @@ http://forum.freecodecamp.com
 The route handlers live in `src/core.ts` and run in two places:
 
 - **On the site** (`/url-shortener-microservice`), served by an in-browser service worker, at `_api/url-shortener-microservice/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/url-shortener-microservice.
-- **On Node** (Express, Mongoose): `npm run api -- url-shortener-microservice` (add `--watch` to reload) listens on http://localhost:3053. To point the site's page at it, run `npm run dev:node` in another terminal.
+- **On Node** (Express, Mongoose): `npm run api -- url-shortener-microservice` (add `--watch` to reload) listens on http://localhost:3053. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
 In the browser the host name is checked with DNS-over-HTTPS (Cloudflare) instead of `node:dns`, so it is sent to `cloudflare-dns.com`. Short URLs are stored in this browser (IndexedDB).
 

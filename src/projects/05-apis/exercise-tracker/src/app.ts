@@ -1,11 +1,8 @@
-import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import cors from 'cors';
-import { mountBackend } from '../../../../backend/express';
+import { mountApiIndex, mountBackend } from '../../../../backend/express';
 import { createBackend } from './core';
 import { User } from './models/User';
-
-const root = path.join(import.meta.dirname, '..');
 
 export const app = express();
 
@@ -13,10 +10,7 @@ app.use(cors());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-app.use(express.static(path.join(root, 'public')));
-app.get('/', (_req, res) => {
-  res.sendFile(path.join(root, 'views', 'index.html'));
-});
+mountApiIndex(app, 'exercise-tracker');
 
 // The route handlers are shared with the in-browser backend (see core.ts).
 mountBackend(app, {
