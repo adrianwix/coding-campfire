@@ -1,4 +1,4 @@
-import css from './src/App.scss?inline'
+import css from './src/drum-machine.css?inline'
 import { useInjectedCss } from '../../../site/useInjectedCss'
 import DrumMachine from './src/DrumMachine'
 
