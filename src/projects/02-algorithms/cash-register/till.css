@@ -1,0 +1,174 @@
+/* 05 Cash Register: the ticket office's brass till, its drawer and a tray of change. */
+
+.cr-sale {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 16px;
+}
+.cr-drawer {
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+	margin: 6px 0 0;
+	padding: 16px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+}
+.cr-drawer__legend {
+	padding: 0 6px;
+	font: 700 16px/1.25 var(--ps-sans);
+}
+.cr-drawer__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+	gap: 14px 12px;
+}
+.cr-compartment .ps-k-field__hint {
+	order: 3;
+	font-size: 14px;
+}
+.cr-compartment .ps-k-field__label {
+	font-size: 15px;
+}
+
+/* The till: a brass head with a price flag, and a wooden drawer that slides out 8 px in two steps. */
+.cr-till {
+	display: grid;
+}
+.cr-till__head {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	gap: 12px;
+	justify-items: center;
+	padding: 18px 18px 20px;
+	/* palette y (brass) with Y shade */
+	background: var(--ps-active);
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-radius: 10px 10px 0 0;
+	box-shadow:
+		inset 0 -6px 0 #e9a33a,
+		var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+}
+.cr-till__flag {
+	min-width: 60%;
+	padding: 6px 16px 8px;
+	background: var(--ps-ink);
+	color: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	font: 400 48px/1 var(--ps-display);
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.cr-till__status {
+	padding: 8px 12px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	max-width: 100%;
+}
+.cr-status {
+	font-size: 17px;
+	letter-spacing: 0.02em;
+	overflow-wrap: anywhere;
+}
+.cr-till__drawer {
+	margin: 0 10px;
+	padding: 16px 16px 18px;
+	background: #c98a4b;
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-top: 0;
+	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	transition: transform 120ms steps(2, end);
+}
+.cr-till__drawer.is-open {
+	transform: translateY(8px);
+}
+.cr-till__title {
+	margin: 0 0 10px;
+	font: 700 14px/1.2 var(--ps-sans);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ps-ink);
+}
+.cr-tray {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.cr-tray__item {
+	display: grid;
+	grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 6px 10px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+}
+.cr-tray__art {
+	display: flex;
+	gap: 2px;
+}
+.cr-tray__art svg {
+	display: block;
+}
+.cr-tray__name {
+	font: 700 16px/1.25 var(--ps-sans);
+}
+.cr-tray__count {
+	font: 400 15px/1.2 var(--ps-mono);
+	color: var(--ps-ink-soft);
+	white-space: nowrap;
+}
+.cr-tray__amount {
+	font: 700 16px/1.2 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+.cr-tray__total {
+	grid-template-columns: minmax(0, 1fr) auto;
+	background: var(--ps-butter);
+}
+.cr-tray__empty {
+	margin: 0;
+	padding: 10px 12px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) dashed var(--ps-ink);
+	font: 400 16px/1.4 var(--ps-sans);
+}
+.cr-json {
+	margin-top: 10px;
+}
+.cr-json summary {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	font: 700 16px/1.3 var(--ps-sans);
+	color: var(--ps-link);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	cursor: pointer;
+}
+.cr-json summary:hover {
+	background: var(--ps-active);
+	color: var(--ps-ink);
+}
+
+@media (max-width: 640px) {
+	.cr-drawer {
+		padding: 12px;
+	}
+	.cr-drawer__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.cr-tray__item {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.cr-tray__art {
+		grid-column: 1 / -1;
+	}
+	.cr-till__flag {
+		font-size: 40px;
+	}
+}
