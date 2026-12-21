@@ -2,7 +2,7 @@
 
 Built on CodePen in 2018: https://codepen.io/adrianwix/pen/ZoVdJd
 
-Vite + TypeScript, Sass and [p5.js](https://p5js.org/) (instance mode), Bootstrap and normalize.css from npm.
+Rebuilt in React and TypeScript for Pixel Station: a carriage window with a sleeping cat beside a focus and break timer (25 + 5 minutes by default, adjustable while idle), counted from a deadline so a throttled tab stays on time. It keeps freeCodeCamp's 25 + 5 Clock ids. The bell (`media/bell.wav`) is rendered by `scripts/render-bell.mjs` and only rings with Sound on. The 2018 version drew two p5.js clocks; it lives on the `original-2018` branch.
 
 ## Run
 
