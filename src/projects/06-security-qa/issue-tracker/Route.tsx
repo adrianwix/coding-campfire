@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router';
+import { Route, Routes, useParams } from 'react-router';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { Tabs } from '../../../site/backend-page/Tabs';
 import { Field, PressButton, RequestTicket, Select, TextArea, TextInput } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
+import { Navigate, useNavigate, useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import './src/ui/issues.css';
 
 const SLUG = 'issue-tracker';
@@ -23,10 +25,6 @@ interface Issue {
 type Fields = Partial<Record<'_id' | 'issue_title' | 'issue_text' | 'created_by' | 'assigned_to' | 'status_text', string>>;
 
 const pathFor = (project: string) => `/api/issues/${encodeURIComponent(project)}`;
-const when = (iso: string) => {
-	const d = new Date(iso);
-	return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-};
 const read = (e: FormEvent<HTMLFormElement>) => {
 	e.preventDefault();
 	const out: Record<string, string> = {};
@@ -37,6 +35,7 @@ const read = (e: FormEvent<HTMLFormElement>) => {
 };
 
 function CopyId({ id }: { id: string }) {
+	const { t } = useT(messages);
 	const [done, setDone] = useState(false);
 	return (
 		<button
@@ -52,33 +51,38 @@ function CopyId({ id }: { id: string }) {
 				}
 			}}
 		>
-			{done ? 'Copied' : 'Copy id'}
+			{done ? t('copy.done') : t('copy.id')}
 		</button>
 	);
 }
 
 function Card({ issue, fresh, onClose, onEdit, onDelete }: { issue: Issue; fresh: boolean; onClose: () => void; onEdit: () => void; onDelete: () => void }) {
+	const { t, format } = useT(messages);
+	const when = (iso: string) => {
+		const d = new Date(iso);
+		return Number.isNaN(d.getTime()) ? iso : format.date(d, { dateStyle: 'medium', timeStyle: 'short' });
+	};
 	return (
 		<li className={`it-card issue ${issue.open ? 'open' : 'closed'}`} data-fresh={fresh || undefined}>
 			<span className="it-card__pin" aria-hidden="true" />
 			<h3 className="it-card__title">{issue.issue_title}</h3>
 			<p className="it-card__text">{issue.issue_text}</p>
-			{issue.status_text && <p className="it-card__status">Status: {issue.status_text}</p>}
+			{issue.status_text && <p className="it-card__status">{t('status', { text: issue.status_text })}</p>}
 			<dl className="it-card__meta">
 				<div>
-					<dt>Created by</dt>
+					<dt>{t('card.createdBy')}</dt>
 					<dd>{issue.created_by}</dd>
 				</div>
 				<div>
-					<dt>Assigned to</dt>
+					<dt>{t('card.assignedTo')}</dt>
 					<dd>{issue.assigned_to || '–'}</dd>
 				</div>
 				<div>
-					<dt>Created</dt>
+					<dt>{t('card.created')}</dt>
 					<dd>{when(issue.created_on)}</dd>
 				</div>
 				<div>
-					<dt>Updated</dt>
+					<dt>{t('card.updated')}</dt>
 					<dd>{when(issue.updated_on)}</dd>
 				</div>
 			</dl>
@@ -89,14 +93,14 @@ function Card({ issue, fresh, onClose, onEdit, onDelete }: { issue: Issue; fresh
 			<div className="it-card__actions">
 				{issue.open && (
 					<PressButton className="closeIssue" onClick={onClose}>
-						Close<span className="ps-visually-hidden"> {issue.issue_title}</span>
+						{t('close')}<span className="ps-visually-hidden"> {issue.issue_title}</span>
 					</PressButton>
 				)}
 				<PressButton variant="quiet" onClick={onEdit}>
-					Edit<span className="ps-visually-hidden"> {issue.issue_title}</span>
+					{t('edit')}<span className="ps-visually-hidden"> {issue.issue_title}</span>
 				</PressButton>
 				<PressButton variant="quiet" className="deleteIssue" onClick={onDelete}>
-					Delete<span className="ps-visually-hidden"> {issue.issue_title}</span>
+					{t('delete')}<span className="ps-visually-hidden"> {issue.issue_title}</span>
 				</PressButton>
 			</div>
 		</li>
@@ -104,6 +108,7 @@ function Card({ issue, fresh, onClose, onEdit, onDelete }: { issue: Issue; fresh
 }
 
 function Board() {
+	const { t } = useT(messages);
 	const { project = 'apitest' } = useParams();
 	const navigate = useNavigate();
 	const { last, call } = useApi(SLUG);
@@ -156,7 +161,7 @@ function Board() {
 
 	const column_ = (list: Issue[], empty: string, label: string) =>
 		issues === null ? (
-			<p className="it-empty">Reading the board…</p>
+			<p className="it-empty">{t('reading')}</p>
 		) : list.length === 0 ? (
 			<p className="it-empty">{empty}</p>
 		) : (
@@ -172,17 +177,17 @@ function Board() {
 			slug={SLUG}
 			consoleTitle={
 				<span id="it-console">
-					Maintenance board <span className="it-project">/{project}</span>
+					{t('console')} <span className="it-project">/{project}</span>
 				</span>
 			}
 			data
 			onReset={() => void load()}
 			flow={last ? { method: last.method, path: last.path, body: last.body, status: last.status } : { ...example, example: true }}
 			routes={[
-				{ method: 'GET', path: '/api/issues/:project', does: 'Every issue of the project; any field in the query filters, e.g. ?open=false&assigned_to=Joe.', example: '/api/issues/apitest?open=true' },
-				{ method: 'POST', path: '/api/issues/:project', does: 'Creates an issue. Required: issue_title, issue_text, created_by. Optional: assigned_to, status_text.', example: 'issue_title=Fix&issue_text=Slow&created_by=Ada' },
-				{ method: 'PUT', path: '/api/issues/:project', does: 'Updates the issue with _id; send any fields, and open=false to close it. Answers “successfully updated”, “no updated field sent” or “could not update …”.', example: '_id=…&open=false' },
-				{ method: 'DELETE', path: '/api/issues/:project', does: 'Deletes the issue with _id. Without one: “_id error”.', example: '_id=…' },
+				{ method: 'GET', path: '/api/issues/:project', does: t('routes.get'), example: '/api/issues/apitest?open=true' },
+				{ method: 'POST', path: '/api/issues/:project', does: t('routes.post'), example: 'issue_title=Fix&issue_text=Slow&created_by=Ada' },
+				{ method: 'PUT', path: '/api/issues/:project', does: t('routes.put'), example: '_id=…&open=false' },
+				{ method: 'DELETE', path: '/api/issues/:project', does: t('routes.delete'), example: '_id=…' },
 			]}
 			work={
 				<>
@@ -194,20 +199,20 @@ function Board() {
 							if (name) navigate(`/issue-tracker/${encodeURIComponent(name)}`);
 						}}
 					>
-						<Field id="it-project" label="Project" hint="Each project has its own board and its own address.">
+						<Field id="it-project" label={t('project.label')} hint={t('project.hint')}>
 							{p => <TextInput {...p} mono autoComplete="off" spellCheck={false} value={projectDraft} onChange={e => setProjectDraft(e.target.value)} />}
 						</Field>
-						<PressButton type="submit">Open board</PressButton>
+						<PressButton type="submit">{t('project.open')}</PressButton>
 					</form>
 					<Tabs
-						label="Forms"
+						label={t('forms')}
 						idPrefix="it"
 						value={form}
 						onChange={setForm}
 						tabs={[
 							{
 								id: 'new',
-								label: 'New issue',
+								label: t('new.tab'),
 								panel: (
 									<form
 										id="newIssue"
@@ -224,16 +229,16 @@ function Board() {
 											}
 										}}
 									>
-										<Field label="Title">{p => <TextInput {...p} name="issue_title" required />}</Field>
-										<Field label="Text">{p => <TextArea {...p} name="issue_text" rows={3} required />}</Field>
+										<Field label={t('new.title')}>{p => <TextInput {...p} name="issue_title" required />}</Field>
+										<Field label={t('new.text')}>{p => <TextArea {...p} name="issue_text" rows={3} required />}</Field>
 										<div className="ps-be-form__pair">
-											<Field label="Created by">{p => <TextInput {...p} name="created_by" required />}</Field>
-											<Field label="Assigned to (optional)">{p => <TextInput {...p} name="assigned_to" />}</Field>
+											<Field label={t('new.createdBy')}>{p => <TextInput {...p} name="created_by" required />}</Field>
+											<Field label={t('new.assignedTo')}>{p => <TextInput {...p} name="assigned_to" />}</Field>
 										</div>
-										<Field label="Status text (optional)">{p => <TextInput {...p} name="status_text" />}</Field>
+										<Field label={t('new.statusText')}>{p => <TextInput {...p} name="status_text" />}</Field>
 										<div className="ps-be-form__row">
 											<PressButton type="submit" variant="primary" busy={last?.pending}>
-												Pin the issue
+												{t('new.submit')}
 											</PressButton>
 										</div>
 									</form>
@@ -241,7 +246,7 @@ function Board() {
 							},
 							{
 								id: 'update',
-								label: 'Update',
+								label: t('update.tab'),
 								panel: (
 									<form
 										id="testForm2"
@@ -255,23 +260,23 @@ function Board() {
 											}
 										}}
 									>
-										<Field label="Issue id" hint="Edit on a card fills this in">
+										<Field label={t('update.id')} hint={t('update.idHint')}>
 											{p => <TextInput {...p} name="_id" mono required autoComplete="off" value={update._id ?? ''} onChange={e => setUpdate(u => ({ ...u, _id: e.target.value }))} />}
 										</Field>
-										<Field label="Title">{p => <TextInput {...p} name="issue_title" />}</Field>
-										<Field label="Text">{p => <TextArea {...p} name="issue_text" rows={2} />}</Field>
+										<Field label={t('update.title')}>{p => <TextInput {...p} name="issue_title" />}</Field>
+										<Field label={t('update.text')}>{p => <TextArea {...p} name="issue_text" rows={2} />}</Field>
 										<div className="ps-be-form__pair">
-											<Field label="Created by">{p => <TextInput {...p} name="created_by" />}</Field>
-											<Field label="Assigned to">{p => <TextInput {...p} name="assigned_to" />}</Field>
+											<Field label={t('update.createdBy')}>{p => <TextInput {...p} name="created_by" />}</Field>
+											<Field label={t('update.assignedTo')}>{p => <TextInput {...p} name="assigned_to" />}</Field>
 										</div>
-										<Field label="Status text">{p => <TextInput {...p} name="status_text" />}</Field>
+										<Field label={t('update.statusText')}>{p => <TextInput {...p} name="status_text" />}</Field>
 										<label className="ps-be-check">
-											<input type="checkbox" name="open" value="false" /> Close the issue
+											<input type="checkbox" name="open" value="false" /> {t('update.closeIt')}
 										</label>
-										<p className="ps-be-note">Only the fields you fill in change.</p>
+										<p className="ps-be-note">{t('update.note')}</p>
 										<div className="ps-be-form__row">
 											<PressButton type="submit" variant="primary" busy={last?.pending}>
-												Update issue
+												{t('update.submit')}
 											</PressButton>
 										</div>
 									</form>
@@ -279,7 +284,7 @@ function Board() {
 							},
 							{
 								id: 'delete',
-								label: 'Delete',
+								label: t('remove.tab'),
 								panel: (
 									<form
 										id="testForm3"
@@ -293,12 +298,12 @@ function Board() {
 											}
 										}}
 									>
-										<Field label="Issue id" hint="Delete on a card fills this in">
+										<Field label={t('remove.id')} hint={t('remove.idHint')}>
 											{p => <TextInput {...p} name="_id" mono autoComplete="off" value={deleteId} onChange={e => setDeleteId(e.target.value)} />}
 										</Field>
 										<div className="ps-be-form__row">
 											<PressButton type="submit" variant="primary" busy={last?.pending}>
-												Delete issue
+												{t('remove.submit')}
 											</PressButton>
 										</div>
 									</form>
@@ -313,23 +318,23 @@ function Board() {
 				<section className="ps-be-section it-board" aria-labelledby="it-board-title" id="issueDisplay">
 					<div className="ps-be-section__head">
 						<h2 className="ps-be-section__title" id="it-board-title">
-							Board for {project}
+							{t('board.title', { project })}
 						</h2>
 					</div>
-					<div className="it-filters" role="group" aria-label="Filter the board">
-						<Field id="it-f-open" label="Show">
+					<div className="it-filters" role="group" aria-label={t('board.filter')}>
+						<Field id="it-f-open" label={t('board.show')}>
 							{p => (
 								<Select {...p} value={filter.open} onChange={e => setFilter(f => ({ ...f, open: e.target.value }))}>
-									<option value="">Open and closed</option>
-									<option value="true">Open only</option>
-									<option value="false">Closed only</option>
+									<option value="">{t('board.both')}</option>
+									<option value="true">{t('board.openOnly')}</option>
+									<option value="false">{t('board.closedOnly')}</option>
 								</Select>
 							)}
 						</Field>
-						<Field id="it-f-by" label="Created by">
+						<Field id="it-f-by" label={t('board.createdBy')}>
 							{p => <TextInput {...p} value={filter.created_by} onChange={e => setFilter(f => ({ ...f, created_by: e.target.value }))} />}
 						</Field>
-						<Field id="it-f-to" label="Assigned to">
+						<Field id="it-f-to" label={t('board.assignedTo')}>
 							{p => <TextInput {...p} value={filter.assigned_to} onChange={e => setFilter(f => ({ ...f, assigned_to: e.target.value }))} />}
 						</Field>
 						<p className="it-query">
@@ -337,27 +342,27 @@ function Board() {
 						</p>
 					</div>
 					<div className="it-columns" data-show={column}>
-						<div className="it-switch" role="group" aria-label="Column">
+						<div className="it-switch" role="group" aria-label={t('board.column')}>
 							{(['open', 'closed'] as const).map(c => (
 								<button key={c} type="button" className="ps-be-tab" aria-pressed={column === c} onClick={() => setColumn(c)}>
 									<span className="ps-be-tab__badge" aria-hidden="true">
 										{c === 'open' ? open.length : closed.length}
 									</span>
-									{c === 'open' ? 'Open' : 'Closed'}
+									{c === 'open' ? t('board.open') : t('board.closed')}
 								</button>
 							))}
 						</div>
 						<div className="it-column it-column--open">
 							<h3 className="it-column__title">
-								Open <span className="it-column__count">{open.length}</span>
+								{t('board.open')} <span className="it-column__count">{open.length}</span>
 							</h3>
-							{column_(open, 'No open issues on this line.', 'Open issues')}
+							{column_(open, t('board.noOpen'), t('board.openIssues'))}
 						</div>
 						<div className="it-column it-column--closed">
 							<h3 className="it-column__title">
-								Closed <span className="it-column__count">{closed.length}</span>
+								{t('board.closed')} <span className="it-column__count">{closed.length}</span>
 							</h3>
-							{column_(closed, 'Nothing closed yet.', 'Closed issues')}
+							{column_(closed, t('board.noClosed'), t('board.closedIssues'))}
 						</div>
 					</div>
 				</section>
