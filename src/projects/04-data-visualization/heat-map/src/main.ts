@@ -1,7 +1,7 @@
 import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
-import { colors } from '../../../../site/tokens';
+import { vars } from '../../../../site/tokens';
 
 interface MonthlyVariance {
 	year: number;
@@ -20,8 +20,8 @@ const url = DATASETS.temperature;
 const RAMP = ['#255172', '#4788a0', '#8fc8c5', '#f8e6ab', '#ffb764', '#eb7344', '#a93631'];
 /** Bin edges on the difference from the base temperature, °C; symmetric, so the scale is centred. */
 const EDGES = [-3, -2, -1, -0.25, 0.25, 1, 2, 3];
-const INK = colors.ink;
-const PAPER = colors.paper;
+const INK = vars.ink;
+const PAPER = vars.paper;
 
 const signed = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : '±'}${Math.abs(v).toFixed(2)}`;
 
@@ -97,10 +97,10 @@ export function mount(root: HTMLElement): () => void {
 			.attr('width', STEP)
 			.attr('height', 18)
 			.attr('fill', c => c)
-			.attr('stroke', INK)
+			.style('stroke', INK)
 			.attr('stroke-width', 1.5);
 		const ticks = legend.selectAll('g.hm-tick').data(EDGES).enter().append('g').attr('class', 'hm-tick').attr('transform', (_e, i) => `translate(${(i + 1) * STEP},0)`);
-		ticks.append('line').attr('y1', 18).attr('y2', 24).attr('stroke', INK);
+		ticks.append('line').attr('y1', 18).attr('y2', 24).style('stroke', INK);
 		// Labels on every other edge, so they never touch: ±1 and ±3 °C.
 		const labelled = (e: number) => Math.abs(e) === 1 || Math.abs(e) === 3;
 		ticks
@@ -149,8 +149,8 @@ export function mount(root: HTMLElement): () => void {
 		const svg = d3.select(plot).append('svg').attr('aria-hidden', 'true');
 		const cellsG = svg.append('g').attr('class', 'map');
 		const outline = svg.append('g').attr('pointer-events', 'none');
-		const outlineOuter = outline.append('rect').attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 3);
-		const outlineInner = outline.append('rect').attr('fill', 'none').attr('stroke', PAPER).attr('stroke-width', 1);
+		const outlineOuter = outline.append('rect').attr('fill', 'none').style('stroke', INK).attr('stroke-width', 3);
+		const outlineInner = outline.append('rect').attr('fill', 'none').style('stroke', PAPER).attr('stroke-width', 1);
 		const xAxisG = svg.append('g').attr('id', 'x-axis');
 		const yAxisG = svg.append('g').attr('id', 'y-axis');
 

@@ -14,6 +14,8 @@
 }
 .cc-wheel__art,
 .cc-wheel__letters {
+	/* Brass and paper art: the letters keep their day ink at night. */
+	color-scheme: light;
 	position: absolute;
 	inset: 0;
 	display: block;

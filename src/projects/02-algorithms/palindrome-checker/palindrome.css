@@ -1,6 +1,8 @@
 /* 01 Palindrome Checker: a tall station mirror in a wooden frame. */
 
 .pal-mirror {
+	/* The mirror and its glass keep their day colours at night. */
+	color-scheme: light;
 	padding: 12px;
 	/* wood frame: palette n (wood) with an N (dark wood) inner line */
 	background: var(--ps-art-wood);

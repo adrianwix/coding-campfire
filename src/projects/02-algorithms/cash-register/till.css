@@ -33,6 +33,8 @@
 
 /* The till: a brass head with a price flag, and a wooden drawer that slides out 8 px in two steps. */
 .cr-till {
+	/* Brass, wood and paper: the till keeps its day colours at night, a lit object on the dark counter. */
+	color-scheme: light;
 	display: grid;
 }
 .cr-till__head {

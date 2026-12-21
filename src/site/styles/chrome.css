@@ -269,11 +269,11 @@
 	text-underline-offset: 3px;
 }
 
-/* Interface sprites drawn in ink or link red take the theme's ink and link, so they read at night too. */
-.ps-chrome [data-px='k'],
-.ps-scenery-toggle [data-px='k'] {
-	fill: var(--ps-ink);
+/* One-colour interface sprites are drawn in ink (speaker, play and pause, plus and minus) or link red
+   (arrows). At night ink glyphs take the colour of the text they sit in and red ones the night's link. */
+:root[data-theme='dark'] .ps-glyph [data-px='k'] {
+	fill: currentColor;
 }
-.ps-chrome [data-px='r'] {
+:root[data-theme='dark'] .ps-glyph [data-px='r'] {
 	fill: var(--ps-link);
 }

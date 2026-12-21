@@ -2,7 +2,7 @@ import { DATASETS, fetchJson } from '../../../../site/datasets';
 // The following Scatterplot chart is inspired by http://bl.ocks.org/weiglemc/6185069
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
-import { colors } from '../../../../site/tokens';
+import { vars } from '../../../../site/tokens';
 
 interface RawCyclist {
 	Time: string;
@@ -23,9 +23,9 @@ interface Cyclist extends Omit<RawCyclist, 'Time'> {
 
 const url = DATASETS.cyclists;
 
-const ALLEGED = colors.signal;
-const CLEAN = colors.forest;
-const INK = colors.ink;
+const ALLEGED = vars.signal;
+const CLEAN = vars.forest;
+const INK = vars.ink;
 const groups = { alleged: 'Doping allegations', clean: 'No doping allegations' } as const;
 
 // value accessors, as in the original: x is the year, y the climb time
@@ -45,8 +45,8 @@ const chipOf = (d: Cyclist) => (d.Doping ? HATCH_CSS : CLEAN);
 const legendMark = (alleged: boolean) =>
 	`<svg class="sp-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">` +
 	(alleged
-		? `<defs><pattern id="sp-hatch-key" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${ALLEGED}"/><rect width="2" height="5" fill="${INK}"/></pattern></defs><circle cx="10" cy="10" r="8" fill="url(#sp-hatch-key)" stroke="${INK}" stroke-width="1.5"/>`
-		: `<circle cx="10" cy="10" r="8" fill="${CLEAN}" stroke="${INK}" stroke-width="1.5"/>`) +
+		? `<defs><pattern id="sp-hatch-key" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:${ALLEGED}"/><rect width="2" height="5" style="fill:${INK}"/></pattern></defs><circle cx="10" cy="10" r="8" fill="url(#sp-hatch-key)" style="stroke:${INK}" stroke-width="1.5"/>`
+		: `<circle cx="10" cy="10" r="8" style="fill:${CLEAN};stroke:${INK}" stroke-width="1.5"/>`) +
 	`</svg>`;
 
 /**
@@ -140,14 +140,14 @@ export function mount(root: HTMLElement): () => void {
 			.attr('height', 5)
 			.attr('patternUnits', 'userSpaceOnUse')
 			.attr('patternTransform', 'rotate(45)');
-		hatch.append('rect').attr('width', 5).attr('height', 5).attr('fill', ALLEGED);
-		hatch.append('rect').attr('width', 2).attr('height', 5).attr('fill', INK);
+		hatch.append('rect').attr('width', 5).attr('height', 5).style('fill', ALLEGED);
+		hatch.append('rect').attr('width', 2).attr('height', 5).style('fill', INK);
 		const gridX = svg.append('g').attr('class', 'dv-grid');
 		const gridY = svg.append('g').attr('class', 'dv-grid');
 		const guides = svg.append('g').attr('pointer-events', 'none');
 		const guideX = guides.append('line');
 		const guideY = guides.append('line');
-		guides.selectAll('line').attr('stroke', INK).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 3');
+		guides.selectAll('line').style('stroke', INK).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 3');
 		const xAxisG = svg.append('g').attr('id', 'x-axis');
 		const yAxisG = svg.append('g').attr('id', 'y-axis');
 		const xTitle = svg.append('text').attr('class', 'dv-axis-title').text('Year');
@@ -162,9 +162,9 @@ export function mount(root: HTMLElement): () => void {
 			.attr('class', 'dot')
 			.attr('data-xvalue', xValue)
 			.attr('data-yvalue', d => yValue(d).toISOString())
-			.attr('fill', fillOf)
+			.style('fill', fillOf)
 			.attr('data-doping', d => (d.Doping ? 'alleged' : 'none'))
-			.attr('stroke', INK)
+			.style('stroke', INK)
 			.attr('stroke-width', 1.5)
 			.on('mouseover', function (event: MouseEvent, d) {
 				const [px, py] = d3.pointer(event, plot);

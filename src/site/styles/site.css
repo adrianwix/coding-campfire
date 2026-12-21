@@ -71,7 +71,7 @@
 	--ps-ink-lift-2: light-dark(#432638, #dcc9a9);
 	--ps-active: light-dark(#ffcf53, #7d5512);
 	--ps-active-pale: light-dark(#fff6d0, #33261c);
-	--ps-signal: light-dark(#ff7143, #a23e1a);
+	--ps-signal: light-dark(#ff7143, #b0441c);
 	--ps-link: light-dark(#b93412, #ff8f6e);
 	--ps-red-deep: var(--ps-art-red-shade);
 	--ps-forest: light-dark(#286052, #8fc7a8);
@@ -108,12 +108,25 @@
 	 * Moulded keys travel straight down by the same 4 px (`--ps-key`). Wells are inset, never offset out.
 	 */
 	--ps-shadow: 4px;
-	--ps-drop: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
-	--ps-key: 0 var(--ps-shadow) 0 var(--ps-ink);
+	--ps-drop: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-cast);
+	--ps-key: 0 var(--ps-shadow) 0 var(--ps-cast);
 	--ps-well: inset 3px 3px 0 var(--ps-ink-12);
 	--ps-max: 1280px;
 	--ps-gutter: clamp(16px, 3.2vw, 48px);
 	--ps-press: 90ms;
+}
+
+/*
+ * The colour shadows are cast in: the page's ink, resolved once on <html> (a registered colour computes
+ * where it is declared), so an object that keeps its day colours at night still casts the night's shadow.
+ */
+@property --ps-cast {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #30192a;
+}
+:root {
+	--ps-cast: var(--ps-ink);
 }
 
 :root[data-theme='light'],

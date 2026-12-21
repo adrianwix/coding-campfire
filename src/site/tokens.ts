@@ -63,7 +63,7 @@ export const nightColors: Record<ColorToken, string> = {
 	inkLift2: '#DCC9A9',
 	active: '#7D5512',
 	activePale: '#33261C',
-	signal: '#A23E1A',
+	signal: '#B0441C',
 	link: '#FF8F6E',
 	forest: '#8FC7A8',
 	forestLit: '#B0DCC2',
@@ -74,3 +74,12 @@ export const nightColors: Record<ColorToken, string> = {
 	butter: '#4F3E16',
 	focus: '#78AEF5',
 };
+
+/**
+ * The tokens as CSS variables (`vars.forest` is `var(--ps-forest)`), for chart marks that should follow the
+ * theme. SVG takes them through `style` (`.style('fill', vars.forest)`), not presentation attributes.
+ * Marks drawn on a data colour keep the fixed hex from `colors`.
+ */
+export const vars = Object.fromEntries(
+	Object.keys(colors).map(key => [key, `var(--ps-${key.replace(/[A-Z0-9]/g, c => `-${c.toLowerCase()}`)})`]),
+) as Record<ColorToken, string>;

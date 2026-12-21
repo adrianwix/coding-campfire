@@ -16,9 +16,11 @@ interface SpriteProps {
 /** Renders pixel art as crisp SVG at an integer scale. */
 export function Sprite({ art, scale = 1, className, style, label, flip }: SpriteProps) {
 	const { w, h, paths } = toPaths(art);
+	// A one-colour sprite in ink or link red is a glyph: at night it takes the colour of the text around it.
+	const glyph = paths.length === 1 && (paths[0].key === 'k' || paths[0].key === 'r');
 	return (
 		<svg
-			className={className}
+			className={glyph ? `ps-glyph ${className ?? ''}`.trim() : className}
 			style={style}
 			width={w * scale}
 			height={h * scale}

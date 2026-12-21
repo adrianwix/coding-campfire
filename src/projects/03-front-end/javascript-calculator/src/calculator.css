@@ -17,6 +17,8 @@
 /* ---------------------------------------------------------------- machine */
 
 .calc-machine {
+	/* The machine keeps its day paint at night: forest housing, cream keys, a lit LCD. */
+	color-scheme: light;
 	position: relative;
 	z-index: 1;
 	display: flex;
