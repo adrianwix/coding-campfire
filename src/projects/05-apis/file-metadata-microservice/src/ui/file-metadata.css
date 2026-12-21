@@ -43,6 +43,9 @@
 	color: var(--ps-paper);
 	border: var(--ps-rule) solid var(--ps-ink);
 	font: 400 26px/1 var(--ps-display);
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	hyphens: auto;
 }
 .fm-counter__text {
 	font: 400 18px/1.4 var(--ps-sans);

@@ -2,6 +2,8 @@ import { useRef, useState, type DragEvent } from 'react';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { PressButton, RequestTicket } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import './src/ui/file-metadata.css';
 
 const SLUG = 'file-metadata-microservice';
@@ -13,8 +15,7 @@ interface Meta {
 	size: number;
 }
 
-function humanSize(bytes: number): string {
-	if (bytes < 1024) return `${bytes} bytes`;
+function humanSize(bytes: number, number: (n: number, o?: Intl.NumberFormatOptions) => string): string {
 	const units = ['KB', 'MB', 'GB'];
 	let value = bytes / 1024;
 	let i = 0;
@@ -22,7 +23,7 @@ function humanSize(bytes: number): string {
 		value /= 1024;
 		i++;
 	}
-	return `${value.toFixed(value < 10 ? 1 : 0)} ${units[i]}`;
+	return `${number(value, { minimumFractionDigits: value < 10 ? 1 : 0, maximumFractionDigits: value < 10 ? 1 : 0 })} ${units[i]}`;
 }
 
 /** 20 File Metadata Microservice: the left-luggage counter. */
@@ -34,6 +35,7 @@ export default function FileMetadata() {
 	const [meta, setMeta] = useState<Meta>();
 	const [drops, setDrops] = useState(0);
 	const { play } = useSound();
+	const { t, format } = useT(messages);
 
 	const pick = (f: File | null) => {
 		setFile(f);
@@ -67,13 +69,13 @@ export default function FileMetadata() {
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Left luggage"
+			consoleTitle={t('counter')}
 			flow={last ? { method: last.method, path: last.path, body: last.body, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
 				{
 					method: 'POST',
 					path: '/api/fileanalyse',
-					does: 'Takes a multipart form with the file in the field upfile and answers with its name, type and size in bytes.',
+					does: t('does'),
 					example: 'upfile=@photo.jpg',
 				},
 			]}
@@ -98,10 +100,11 @@ export default function FileMetadata() {
 						onDrop={onDrop}
 					>
 						<span className="fm-counter__hatch" aria-hidden="true">
-							<span className="fm-counter__sign">Left luggage</span>
+							<span className="fm-counter__sign">{t('counter')}</span>
 						</span>
 						<span className="fm-counter__text">
-							<strong>Drop a file here</strong> or choose one
+							<strong>{t('drop.strong')}</strong>
+							{t('drop.rest')}
 						</span>
 						<input
 							ref={input}
@@ -112,17 +115,17 @@ export default function FileMetadata() {
 							onChange={e => pick(e.target.files?.[0] ?? null)}
 						/>
 						<span className="fm-counter__chosen" aria-live="polite">
-							{file ? `Chosen: ${file.name}` : 'No file chosen'}
+							{file ? t('chosen', { name: file.name }) : t('none')}
 						</span>
 					</label>
 					<div className="ps-be-form__row">
 						<PressButton id="button" type="submit" variant="primary" disabled={!file} busy={last?.pending}>
-							Check in file
+							{t('submit')}
 						</PressButton>
-						{!file && <span className="fm-hint">Choose a file first</span>}
+						{!file && <span className="fm-hint">{t('first')}</span>}
 					</div>
 					<p className="ps-be-note">
-						The file stays in this browser; the in-browser backend reads only its name, type and size.
+						{t('note')}
 					</p>
 				</form>
 			}
@@ -130,29 +133,29 @@ export default function FileMetadata() {
 				<>
 					<div className="fm-shelf">
 						{meta ? (
-							<article key={drops} className="fm-tag" id="output" aria-label="Luggage tag">
+							<article key={drops} className="fm-tag" id="output" aria-label={t('tag.label')}>
 								<span className="fm-tag__hole" aria-hidden="true" />
 								<dl>
 									<div>
-										<dt>Name</dt>
+										<dt>{t('tag.name')}</dt>
 										<dd>{meta.name}</dd>
 									</div>
 									<div>
-										<dt>Type</dt>
-										<dd>{meta.type || 'unknown (the browser gave no type)'}</dd>
+										<dt>{t('tag.type')}</dt>
+										<dd>{meta.type || t('tag.unknown')}</dd>
 									</div>
 									<div>
-										<dt>Size</dt>
+										<dt>{t('tag.size')}</dt>
 										<dd>
-											{meta.size.toLocaleString('en')} bytes
-											{meta.size >= 1024 && <span className="fm-tag__human"> ({humanSize(meta.size)})</span>}
+											{t('bytes', { count: meta.size })}
+											{meta.size >= 1024 && <span className="fm-tag__human"> ({humanSize(meta.size, format.number)})</span>}
 										</dd>
 									</div>
 								</dl>
 							</article>
 						) : (
 							<p className="fm-shelf__empty" id="output">
-								The tag for your file drops here.
+								{t('tag.empty')}
 							</p>
 						)}
 					</div>
