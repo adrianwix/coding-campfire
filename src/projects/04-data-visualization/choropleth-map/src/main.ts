@@ -1,187 +1,192 @@
 import * as d3 from 'd3';
-import 'd3-transition'; // side-effect import: adds selection.transition() (not retained by tree-shaking via the d3 namespace)
 import * as topojson from 'topojson-client';
-import type { GeometryCollection, Topology } from 'topojson-specification';
+import type { Feature, Geometry } from 'geojson';
+import { color, formatPct, MAP_HEIGHT, MAP_WIDTH, ramp, stepLabel, thresholds, type Dataset } from './data';
 
-interface Education {
-	fips: number;
-	state: string;
-	area_name: string;
-	bachelorsOrHigher: number;
+export type Direction = 'up' | 'down' | 'left' | 'right';
+
+export interface MapController {
+	/** Outlines a county (or clears the outline) without telling the page again. */
+	select(fips: number | null): void;
+	/** The county's centre in map units (0..975, 0..610). */
+	centroid(fips: number): [number, number] | null;
+	/** The nearest county in a direction, for arrow-key travel across the map. */
+	neighbor(fips: number | null, direction: Direction): number | null;
+	destroy(): void;
 }
 
-type UsTopology = Topology<{
-	counties: GeometryCollection;
-	states: GeometryCollection;
-	nation: GeometryCollection;
-}>;
-
-export function mount(root: HTMLElement): () => void {
-	let cancelled = false;
-	void (async function () {
-	const margin = { top: 50, right: 50, bottom: 100, left: 60 };
-	const innerWidth = window.innerWidth;
-	const width = innerWidth - margin.left - margin.right;
-	const height = Math.round(innerWidth / 1.9);
-	const legendWidth = 600;
-	const legendHeight = 10;
-	const legendCellWidth = legendWidth / 9;
-
-	const svg = d3
-		.select(root)
-		.select("#chart")
-		.append("svg")
-		.attr("width", width)
-		.attr("height", height)
-		.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-	// Define the div for the tooltip
-	const tooltip = d3
-		.select(root)
-		.select("#main")
-		.append("div")
-		.attr("class", "tooltip")
-		.attr("id", "tooltip")
-		.style("opacity", 0);
-
+/**
+ * Draws the freeCodeCamp choropleth into `root` (which holds #legend and #chart): the legend, one
+ * .county path per county with data-fips and data-education, state lines and the #tooltip. The
+ * topology comes pre-projected, so d3.geoPath() with no projection draws it in a 975×610 viewBox that
+ * scales with the page.
+ */
+export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) => void): MapController {
+	const { us, byFips } = data;
 	const path = d3.geoPath();
+	const features = topojson.feature(us, us.objects.counties).features as Feature<Geometry>[];
+	const centroids = new Map<number, [number, number]>();
+	const shapes = new Map<number, string>();
+	for (const f of features) {
+		const fips = Number(f.id);
+		centroids.set(fips, path.centroid(f) as [number, number]);
+		shapes.set(fips, path(f) ?? '');
+	}
 
-	const COUNTY_FILE =
-		"https://raw.githubusercontent.com/no-stack-dub-sack/testable-projects-fcc/master/src/data/choropleth_map/counties.json";
-	const EDUCATION_FILE =
-		"https://raw.githubusercontent.com/no-stack-dub-sack/testable-projects-fcc/master/src/data/choropleth_map/for_user_education.json";
-
-	const us = await d3.json<UsTopology>(COUNTY_FILE).catch(e => console.log(e));
-	const education = await d3.json<Education[]>(EDUCATION_FILE).catch(e => console.log(e));
-	if (cancelled || !us || !education) return;
-
-	const bachelorsOrHigher = education.map(obj => obj.bachelorsOrHigher);
-	const minBachelorOrHigher = d3.min(bachelorsOrHigher)!;
-	const maxBachelorOrHigher = d3.max(bachelorsOrHigher)!;
-
-	const thresholdDomain = d3.range(
-		minBachelorOrHigher,
-		maxBachelorOrHigher,
-		(maxBachelorOrHigher - minBachelorOrHigher) / 9
-	);
-	const color = d3
-		.scaleThreshold<number, string>()
-		.domain(thresholdDomain)
-		.range(d3.schemeBlues[9]);
-
-	console.log(us);
-	console.group("Bachelor");
-	console.log("Min: " + d3.min(bachelorsOrHigher));
-	console.log("Max: " + d3.max(bachelorsOrHigher));
-	console.log(bachelorsOrHigher);
-	console.groupEnd();
-
-	// Scale for x axis of the legend
-	const legendXScale = d3
-		.scaleLinear()
-		.domain([minBachelorOrHigher, maxBachelorOrHigher])
-		.range([0, legendWidth]);
-
-	// Legend x axis function
-	const legendXAxis = d3
-		.axisBottom(legendXScale)
-		.tickValues(thresholdDomain)
-		.tickFormat(d3.format(".1f"));
-
-	// Append g to svg to create legend
-	const legend = svg
-		.append("g")
-		.attr("class", "legend")
-		.attr("id", "legend")
-		.attr("transform", "translate(" + margin.left + "," + 0 + ")");
-
-	/**
-	 *	Apend rects to g#legend for each step
-	 *  Calculate color with the color threshold
-	 */
+	// Legend: nine steps with their bounds, readable at 12 px and up.
+	const legendSvg = d3
+		.select(root)
+		.select('#legend')
+		.append('svg')
+		.attr('viewBox', '0 0 540 50')
+		.attr('role', 'img')
+		.attr('aria-label', `Color key, ${ramp.map((_, i) => stepLabel(i)).join(', ')}`);
+	const cell = 60;
+	const legend = legendSvg.append('g').attr('transform', 'translate(0, 2)');
 	legend
-		.append("g")
-		.selectAll("rect")
-		.data(thresholdDomain)
+		.selectAll('rect')
+		.data(ramp)
 		.enter()
-		.append("rect")
-		.style("fill", d => color(d))
-		.attr("x", (_d, i) => legendCellWidth * i)
-		.attr("y", 0)
-		.attr("width", legendCellWidth)
-		.attr("height", legendHeight);
-
+		.append('rect')
+		.attr('class', 'legend-cell')
+		.attr('x', (_d, i) => i * cell)
+		.attr('y', 0)
+		.attr('width', cell)
+		.attr('height', 16)
+		.attr('fill', d => d);
 	legend
-		.append("g")
-		.attr("transform", "translate(" + 0 + "," + legendHeight + ")")
-		.call(legendXAxis);
+		.append('rect')
+		.attr('x', 0)
+		.attr('y', 0)
+		.attr('width', cell * ramp.length)
+		.attr('height', 16)
+		.attr('fill', 'none')
+		.attr('stroke', '#30192A')
+		.attr('stroke-width', 2);
+	legend
+		.selectAll('text')
+		.data(thresholds)
+		.enter()
+		.append('text')
+		.attr('x', (_d, i) => (i + 1) * cell)
+		.attr('y', 44)
+		.attr('text-anchor', 'middle')
+		.text(d => `${d}%`);
+	legend
+		.selectAll('line')
+		.data(thresholds)
+		.enter()
+		.append('line')
+		.attr('x1', (_d, i) => (i + 1) * cell)
+		.attr('x2', (_d, i) => (i + 1) * cell)
+		.attr('y1', 16)
+		.attr('y2', 22)
+		.attr('stroke', '#30192A')
+		.attr('stroke-width', 2);
 
-	/**
-	 * Country Map
-	 */
+	const board = root.querySelector<HTMLElement>('#chart')!;
+	const svg = d3
+		.select(board)
+		.append('svg')
+		.attr('viewBox', `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`)
+		.attr('aria-hidden', 'true')
+		.attr('focusable', 'false');
+
+	const tooltip = d3.select(board).append('div').attr('class', 'tooltip').attr('id', 'tooltip').style('opacity', 0);
+
 	svg
-		.append("g")
-		.attr("class", "counties")
-		.selectAll("path")
-		.data(topojson.feature(us, us.objects.counties).features)
+		.append('g')
+		.attr('class', 'counties')
+		.selectAll('path')
+		.data(features)
 		.enter()
-		.append("path")
-		.attr("class", "county")
-		.attr("data-fips", d => d.id as string | number)
-		.attr("data-education", d => {
-			const result = education.filter(obj => obj.fips == d.id);
-			if (result[0]) {
-				return result[0].bachelorsOrHigher;
-			}
-			//could not find a matching fips id in the data
-			console.log("could find data for: ", d.id);
-			return 0;
+		.append('path')
+		.attr('class', 'county')
+		.attr('data-fips', d => d.id as string | number)
+		.attr('data-education', d => byFips.get(Number(d.id))?.bachelorsOrHigher ?? 0)
+		.attr('fill', d => {
+			const row = byFips.get(Number(d.id));
+			return row ? color(row.bachelorsOrHigher) : '#D9CBB6';
 		})
-		.attr("fill", d => {
-			const result = education.filter(obj => obj.fips == d.id);
-			if (result[0]) {
-				return color(result[0].bachelorsOrHigher);
-			}
-			return color(0);
-		})
-		.attr("d", path)
-		.attr("transform", `translate(${0}, ${margin.top})`)
-		.on("mouseover", function (event: MouseEvent, d) {
-			console.log(d);
-			const result = education.filter(obj => obj.fips == d.id);
-
+		.attr('d', d => shapes.get(Number(d.id)) ?? '')
+		.on('mouseover', function (event: MouseEvent, d) {
+			const row = byFips.get(Number(d.id));
+			if (!row) return;
+			const box = board.getBoundingClientRect();
+			const x = event.clientX - box.left;
+			const y = event.clientY - box.top;
 			tooltip
-				.transition()
-				.duration(200)
-				.style("display", "block")
-				.style("opacity", 0.9);
-			tooltip
+				.style('display', 'block')
+				.style('opacity', 1)
+				.attr('data-education', row.bachelorsOrHigher)
 				.html(
-					`Area: ${result[0].area_name}<br/> State: ${result[0].state}<br/> 
-					People with bachelor or higher education: ${result[0].bachelorsOrHigher}%`
+					`<strong>${row.area_name}, ${row.state}</strong><span>${formatPct(row.bachelorsOrHigher)} with a bachelor’s or higher</span>`,
 				)
-				.style("left", event.pageX + 5 + "px")
-				.style("top", event.pageY - 28 + "px")
-				.attr("data-education", result[0] ? result[0].bachelorsOrHigher : 0);
+				.classed('tooltip--left', x > box.width * 0.6)
+				.style('left', `${x}px`)
+				.style('top', `${y}px`);
 		})
-		.on("mouseout", function () {
-			tooltip
-				.transition()
-				.duration(0)
-				.style("display", "none")
-				.style("opacity", 0);
-		});
+		.on('mouseout', () => {
+			tooltip.style('display', 'none').style('opacity', 0);
+		})
+		.on('click', (_event, d) => onPick(Number(d.id)));
 
 	svg
-		.append("path")
+		.append('path')
 		.datum(topojson.mesh(us, us.objects.states, (a, b) => a !== b))
-		.attr("class", "states")
-		.attr("d", path);
-	})();
+		.attr('class', 'states')
+		.attr('d', path);
+	svg
+		.append('path')
+		.datum(topojson.mesh(us, us.objects.nation))
+		.attr('class', 'nation')
+		.attr('d', path);
 
-	return () => {
-		cancelled = true;
-		d3.select(root).selectAll("*").interrupt();
-		root.replaceChildren();
+	// The chosen county's outline stays on top of every other line: paper halo, then ink.
+	const selection = svg.append('g').attr('class', 'selection');
+	const halo = selection.append('path').attr('class', 'selection__halo');
+	const outline = selection.append('path').attr('class', 'selection__line');
+
+	return {
+		select(fips) {
+			const d = fips === null ? '' : (shapes.get(fips) ?? '');
+			halo.attr('d', d);
+			outline.attr('d', d);
+		},
+		centroid(fips) {
+			return centroids.get(fips) ?? null;
+		},
+		neighbor(fips, direction) {
+			const from = (fips !== null && centroids.get(fips)) || [MAP_WIDTH / 2, MAP_HEIGHT / 2];
+			if (fips === null) {
+				let best: number | null = null;
+				let bestD = Infinity;
+				for (const [id, c] of centroids) {
+					const dd = (c[0] - from[0]) ** 2 + (c[1] - from[1]) ** 2;
+					if (dd < bestD && byFips.has(id)) [best, bestD] = [id, dd];
+				}
+				return best;
+			}
+			const [ux, uy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[direction];
+			let best: number | null = null;
+			let bestScore = Infinity;
+			for (const [id, c] of centroids) {
+				if (id === fips || !byFips.has(id)) continue;
+				const dx = c[0] - from[0];
+				const dy = c[1] - from[1];
+				const along = dx * ux + dy * uy;
+				if (along <= 0.5) continue;
+				const across = Math.abs(dx * uy - dy * ux);
+				// Prefer counties straight ahead; sideways drift costs double.
+				const score = along + across * 2;
+				if (score < bestScore) [best, bestScore] = [id, score];
+			}
+			return best;
+		},
+		destroy() {
+			d3.select(root).selectAll('*').interrupt();
+			d3.select(root).select('#legend').selectAll('*').remove();
+			board.replaceChildren();
+		},
 	};
 }
