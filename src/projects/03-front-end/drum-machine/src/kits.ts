@@ -8,8 +8,8 @@ export interface Pad {
 	key: string;
 	/** Unique id of the .drum-pad element. */
 	id: string;
-	/** Short name on the pad and in the display. */
-	label: string;
+	/** Piano pads: the note, e.g. A4 (drum names are translated in i18n.ts). */
+	note?: string;
 	/** Pixel icon key in padIcons. */
 	icon: string;
 	src: string;
@@ -18,23 +18,22 @@ export interface Pad {
 }
 
 export interface Kit {
-	id: string;
-	name: string;
+	id: 'station' | 'piano';
 	pads: Pad[];
 }
 
 const keys = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'] as const;
 
 const drums: [string, string][] = [
-	['kick', 'Kick'],
-	['snare', 'Snare'],
-	['clap', 'Clap'],
-	['hihat', 'Hi-hat'],
-	['tom', 'Tom'],
-	['rim', 'Rim'],
-	['crash', 'Crash'],
-	['bell', 'Bell'],
-	['ride', 'Ride'],
+	['kick', ''],
+	['snare', ''],
+	['clap', ''],
+	['hihat', ''],
+	['tom', ''],
+	['rim', ''],
+	['crash', ''],
+	['bell', ''],
+	['ride', ''],
 ];
 
 const notes: [string, string, number?][] = [
@@ -52,22 +51,19 @@ const notes: [string, string, number?][] = [
 export const kits: Kit[] = [
 	{
 		id: 'station',
-		name: 'Station beats',
 		pads: drums.map(([file, label], i) => ({
 			key: keys[i],
 			id: file,
-			label,
 			icon: file,
 			src: station[`../media/station/${file}.wav`],
 		})),
 	},
 	{
 		id: 'piano',
-		name: 'Platform piano',
 		pads: notes.map(([file, label, rate], i) => ({
 			key: keys[i],
 			id: `piano-${label.toLowerCase()}`,
-			label: `Piano ${label}`,
+			note: label,
 			icon: 'note',
 			src: piano[`../media/${file}`],
 			rate,
