@@ -35,6 +35,13 @@ describe('URL shortener', function () {
     expect(res.body).to.deep.equal({ error: 'invalid URL' });
   });
 
+  it('POST /api/shorturl/new rejects URLs that are not http(s)', async () => {
+    for (const url of ['javascript://localhost/%0aalert(1)', 'ftp://localhost/file']) {
+      const res = await request.execute(app).post('/api/shorturl/new').type('form').send({ url });
+      expect(res.body, url).to.deep.equal({ error: 'invalid URL' });
+    }
+  });
+
   it('GET /api/shorturl/:id redirects to the original URL', async () => {
     await request.execute(app).post('/api/shorturl/new').type('form').send({ url: 'http://localhost' });
     const res = await request.execute(app).get('/api/shorturl/1').redirects(0);

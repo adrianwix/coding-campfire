@@ -15,12 +15,14 @@ export function createBackend({ Url, resolves }: Deps): Backend {
         const original: unknown = req.body?.url;
         if (typeof original !== 'string') return json({ error: 'invalid URL' });
 
-        // With a protocol, look up the host; otherwise treat the input as a bare host name
+        // Only absolute http(s) URLs are accepted; their host is what gets looked up
         let lookupUrl: string;
         try {
-          lookupUrl = new URL(original).host;
+          const parsed = new URL(original);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return json({ error: 'invalid URL' });
+          lookupUrl = parsed.host;
         } catch {
-          lookupUrl = original.split(/[?#]/)[0];
+          return json({ error: 'invalid URL' });
         }
 
         if (!(await resolves(lookupUrl).catch(() => false))) return json({ error: 'invalid URL' });

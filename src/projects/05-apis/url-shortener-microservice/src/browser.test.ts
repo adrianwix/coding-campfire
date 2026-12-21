@@ -38,6 +38,13 @@ describe('URL Shortener in the browser host', () => {
     });
   });
 
+  it('rejects URLs that are not http(s), even when their host resolves', async () => {
+    for (const url of ['javascript://example.com/%0aalert(1)', 'ftp://example.com/file', 'data://example.com/x', 'example.com']) {
+      const res = await call(backend, 'POST', '/api/shorturl/new', { form: { url } });
+      expect(res.body, url).toEqual({ error: 'invalid URL' });
+    }
+  });
+
   it('answers 404 for an unknown short URL', async () => {
     expect((await call(backend, 'GET', '/api/shorturl/99')).status).toBe(404);
   });

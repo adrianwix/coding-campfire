@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react';
-import { apiBase, apiFetch, workerControls } from '../../../backend/client';
+import { apiBase, apiFetch, USE_NODE, workerControls } from '../../../backend/client';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { ExampleChips, Field, PressButton, RequestTicket, TextInput } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
@@ -18,11 +18,11 @@ const shortHref = (n: string) => `${apiBase(SLUG)}/api/shorturl/${n}`;
 /** Following a short link is a real navigation, answered by the worker with a redirect. Before the worker
  *  controls the page, read the redirect from the in-page backend instead. */
 async function visit(short: string, e: MouseEvent) {
-	if (workerControls()) return;
+	if (USE_NODE || workerControls()) return; // a plain navigation: the Node server or the worker answers with the redirect
 	e.preventDefault();
 	const res = await apiFetch(SLUG, `/api/shorturl/${short}`, { redirect: 'manual' });
 	const location = res.headers.get('location');
-	if (location) window.location.href = location;
+	if (location && /^https?:$/.test(new URL(location, window.location.href).protocol)) window.location.href = location;
 }
 
 function Plate({ link, flips }: { link: Created; flips: number }) {
