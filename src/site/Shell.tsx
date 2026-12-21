@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { nextStop, stopForPath, type Stop } from './catalog';
-import { indexHref, writeIndexMemory } from './indexMemory';
+import { countRoute, indexHref, writeIndexMemory } from './indexMemory';
 import { SoundProvider, useSound } from './sound';
 import { Sprite } from './art/Sprite';
 import { arrowRight, miniTrain, speakerOff, speakerOn } from './art/ui';
@@ -117,6 +117,7 @@ export function Shell() {
 	useEffect(() => {
 		if (lastPath.current === pathname) return;
 		lastPath.current = pathname;
+		countRoute();
 		if (stop) {
 			window.scrollTo(0, 0);
 			document.getElementById('ps-project-title')?.focus({ preventScroll: true });

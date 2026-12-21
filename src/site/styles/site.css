@@ -85,6 +85,10 @@
 		font: 400 17px/1.55 var(--ps-sans);
 		accent-color: var(--ps-forest);
 	}
+	pre {
+		max-width: 100%;
+		overflow-x: auto;
+	}
 	::selection {
 		background: var(--ps-active);
 		color: var(--ps-ink);
@@ -121,7 +125,8 @@
 	left: 8px;
 	top: -60px;
 	z-index: 100;
-	padding: 10px 14px;
+	min-height: 44px;
+	padding: 12px 14px;
 	background: var(--ps-active);
 	color: var(--ps-ink);
 	border: var(--ps-rule) solid var(--ps-ink);

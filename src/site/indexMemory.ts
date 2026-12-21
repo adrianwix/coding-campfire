@@ -32,3 +32,12 @@ export function writeIndexMemory(patch: Partial<IndexMemory>): void {
 export function indexHref(filter = readIndexMemory().filter): { pathname: string; search: string } {
 	return { pathname: '/', search: filter === 'all' ? '' : `?line=${filter}` };
 }
+
+/** In-app navigations so far; restoring focus on Back only applies after one (not on a fresh load). */
+let routes = 0;
+export function countRoute(): void {
+	routes++;
+}
+export function routesShown(): number {
+	return routes;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { isFilter, lines, stopsOnLine, type Line, type Stop } from './catalog';
-import { readIndexMemory, writeIndexMemory } from './indexMemory';
+import { readIndexMemory, routesShown, writeIndexMemory } from './indexMemory';
 import { useSound } from './sound';
 import { useDocumentTitle } from './useDocumentTitle';
 import { RailwayScene } from './art/RailwayScene';
@@ -83,7 +83,7 @@ export function Index() {
 	// Coming back from a project (header link, breadcrumb or Back): focus the ticket the visitor left from.
 	useLayoutEffect(() => {
 		const state = location.state as { focus?: string } | null;
-		const slug = state?.focus ?? (navType === 'POP' ? readIndexMemory().slug : null);
+		const slug = state?.focus ?? (navType === 'POP' && routesShown() > 0 ? readIndexMemory().slug : null);
 		const ticket = slug ? listRef.current?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`) : null;
 		if (ticket) {
 			ticket.focus({ preventScroll: true });
