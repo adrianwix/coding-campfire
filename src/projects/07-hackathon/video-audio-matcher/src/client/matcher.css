@@ -442,7 +442,7 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-.vm-window__cat {
+.vm-window__tiger {
 	position: absolute;
 	right: 28px;
 	bottom: calc(100% - 14px);
@@ -453,7 +453,7 @@
 	.vm-window__frame {
 		padding: 10px;
 	}
-	.vm-window__cat {
+	.vm-window__tiger {
 		display: none;
 	}
 	.vm-window__idle {

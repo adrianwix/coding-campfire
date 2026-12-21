@@ -33,7 +33,7 @@
 		inset 0 4px 0 var(--ps-white-20),
 		inset 0 -6px 0 var(--ps-ink-20);
 }
-.calc-cat {
+.calc-tiger {
 	position: absolute;
 	top: -46px;
 	right: 34px;
@@ -344,7 +344,7 @@
 	.calc-result[data-size='s'] {
 		font-size: 30px;
 	}
-	.calc-cat {
+	.calc-tiger {
 		right: 20px;
 	}
 }

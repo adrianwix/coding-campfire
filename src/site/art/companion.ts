@@ -1,4 +1,3 @@
-import { catFrames, catSitBlink } from './characters';
 import type { PixelArt } from './palette';
 import {
 	tigerLounge,
@@ -14,13 +13,12 @@ import {
 } from './tiger';
 
 /*
- * Who keeps the hero's campfire company. The sitting tiger ships; the ginger cat (still the station
- * cat everywhere else on the site) and the lounging tiger are the alternatives. Switch the scene with
- * `CAMP_COMPANION`; in development, `?companion=cat` (or `tiger-lounging`, `tiger-sitting`) on the
- * index overrides it for side-by-side looks.
+ * Who keeps the hero's campfire company. The sitting tiger ships; the lounging tiger is the
+ * alternative. Switch the scene with `CAMP_COMPANION`; in development, `?companion=tiger-lounging` (or
+ * `tiger-sitting`) on the index overrides it for side-by-side looks.
  */
 
-export type CompanionId = 'cat' | 'tiger-lounging' | 'tiger-sitting';
+export type CompanionId = 'tiger-lounging' | 'tiger-sitting';
 
 export const CAMP_COMPANION: CompanionId = 'tiger-sitting';
 
@@ -41,18 +39,9 @@ export interface Companion {
 	label: string;
 }
 
-// Each idle loop is 24 steps (5.8 s): a tail flick, a long rest, one blink and, for the tigers, an ear
+// Each idle loop is 24 steps (5.8 s): a tail flick, a long rest, one blink and an ear
 // twitch. Relaxed, never twitchy.
 export const companions: Record<CompanionId, Companion> = {
-	cat: {
-		frames: [...catFrames, catSitBlink],
-		sequence: [0, 1, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0],
-		dx: 11,
-		dy: 0,
-		campWidth: [64, 104],
-		tentX: 72,
-		label: 'a ginger cat sits by a campfire, between a log and a tent',
-	},
 	'tiger-sitting': {
 		frames: [tigerSit, tigerSitTail2, tigerSitTail3, tigerSitBlink, tigerSitEar],
 		sequence: [0, 1, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0],

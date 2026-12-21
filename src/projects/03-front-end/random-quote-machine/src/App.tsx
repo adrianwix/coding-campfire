@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Sprite } from '../../../../site/art/Sprite';
 import { artToDataUrl } from '../../../../site/art/dataUrl';
-import { catSit, catSitBlink } from '../../../../site/art/characters';
+import { tigerSmall, tigerSmallBlink } from '../../../../site/art/tiger';
 import { useSound } from '../../../../site/sound';
 import { airmailTile, cancelLines, postmark, stamp, woodTile } from './art';
 import type { Quote, QuotesResponse } from './types';
@@ -87,7 +87,7 @@ export default function App() {
 		<main className="rq">
 			<div className="rq-counter" style={counter}>
 				<div className="rq-spot">
-					<Sprite art={blink ? catSitBlink : catSit} scale={4} className="rq-cat" flip />
+					<Sprite art={blink ? tigerSmallBlink : tigerSmall} scale={4} className="rq-tiger" flip />
 					<article id="quote-box" className="rq-card" style={border} aria-labelledby="rq-card-label">
 						<h2 className="ps-visually-hidden" id="rq-card-label">
 							Postcard

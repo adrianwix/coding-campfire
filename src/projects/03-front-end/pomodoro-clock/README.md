@@ -2,7 +2,7 @@
 
 Built on CodePen in 2018: https://codepen.io/adrianwix/pen/ZoVdJd
 
-Rebuilt in React and TypeScript for Coding Campfire: a carriage window with a sleeping cat beside a focus and break timer (25 + 5 minutes by default, adjustable while idle), counted from a deadline so a throttled tab stays on time. It keeps freeCodeCamp's 25 + 5 Clock ids. The bell (`media/bell.wav`) is rendered by `scripts/render-bell.mjs` and only rings with Sound on. The 2018 version drew two p5.js clocks; it lives on the `original-2018` branch.
+Rebuilt in React and TypeScript for Coding Campfire: a carriage window with a sleeping tiger beside a focus and break timer (25 + 5 minutes by default, adjustable while idle), counted from a deadline so a throttled tab stays on time. It keeps freeCodeCamp's 25 + 5 Clock ids. The bell (`media/bell.wav`) is rendered by `scripts/render-bell.mjs` and only rings with Sound on. The 2018 version drew two p5.js clocks; it lives on the `original-2018` branch.
 
 ## Run
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Sprite } from '../../../../site/art/Sprite';
 import { SceneryToggle } from '../../../../site/art/SceneryToggle';
-import { catAwake, catSleep } from '../../../../site/art/characters';
+import { tigerAwake, tigerSleep } from '../../../../site/art/tiger';
 import { icons } from '../../../../site/art/icons';
 import { pauseIcon, playIcon } from '../../../../site/art/ui';
 import { useFrames, useScenery } from '../../../../site/art/useScenery';
@@ -29,7 +29,7 @@ function useMedia(query: string): boolean {
 	);
 }
 
-/** The carriage window: the valley outside, the cat asleep on the sill (awake on a break), steam from the mug. */
+/** The carriage window: the valley outside, the tiger asleep on the sill (awake on a break), steam from the mug. */
 function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean; split: boolean }) {
 	const box = useRef<HTMLDivElement>(null);
 	const canvas = useRef<HTMLCanvasElement>(null);
@@ -62,7 +62,7 @@ function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean;
 	}, [width, L.w, L.h, L.scale, compact]);
 
 	const s = L.scale;
-	const cat = awake ? catAwake : catSleep;
+	const tiger = awake ? tigerAwake : tigerSleep;
 	return (
 		<div ref={box} className="pm-window" style={split ? undefined : { height: L.h * s }}>
 			<div
@@ -70,16 +70,16 @@ function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean;
 				role="img"
 				aria-label={
 					awake
-						? 'Through a train window, a golden-hour valley. The ginger cat on the sill is awake for the break.'
-						: 'Through a train window, a golden-hour valley. The ginger cat sleeps on the sill beside a steaming mug.'
+						? 'Through a train window, a golden-hour valley. The young tiger on the sill is awake for the break.'
+						: 'Through a train window, a golden-hour valley. The young tiger sleeps on the sill beside a steaming mug.'
 				}
 			>
 				<canvas ref={canvas} className="pm-window__layer ps-pixelated" style={{ width: L.w * s, height: L.h * s }} />
 				<Sprite
-					art={cat}
+					art={tiger}
 					scale={s * NEAR}
 					className="pm-window__sprite"
-					style={{ left: (L.winX0 + 4) * s, top: (L.sillY - cat.rows.length * NEAR + 1) * s }}
+					style={{ left: (L.winX0 + 4) * s, top: (L.sillY - tiger.rows.length * NEAR + 1) * s }}
 				/>
 				<Sprite
 					art={steamFrames[reduced ? 0 : frame]}

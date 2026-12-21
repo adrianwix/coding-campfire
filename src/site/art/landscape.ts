@@ -140,7 +140,7 @@ export const firelight: Record<string, readonly [string, string]> = {
 	'#2F6A4E': ['#58704A', '#82784A'], // treeLit
 	'#2B5B50': ['#4E5C48', '#6E6446'], // treeBack
 	'#3E7360': ['#66784E', '#8C7E4E'], // treeBackLit
-	// Wood, canvas, the cat, the tiger and outlines (palette keys n, N, l, p, P, c, C, w, e, s, S, k).
+	// Wood, canvas, the tiger and outlines (palette keys n, N, l, p, P, c, C, w, e, s, S, k).
 	'#8A4B2A': ['#A35A2E', '#C06E34'],
 	'#5C3020': ['#73402A', '#8E5030'],
 	'#C98A4B': ['#DE9C4E', '#F0B256'],

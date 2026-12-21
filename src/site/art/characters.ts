@@ -1,8 +1,8 @@
 import type { PixelArt } from './palette';
 
 /*
- * Character and object sprites for Coding Campfire: the train, the ginger station cat (sitting, sleeping)
- * and a few platform props. Keys come from palette.ts; '.' is transparent. Light falls from the top-left.
+ * Character and object sprites for Coding Campfire: the train and a few platform props (the tigers live
+ * in tiger.ts and the drum machine's djTiger.ts). Keys come from palette.ts; '.' is transparent. Light falls from the top-left.
  * Frames of the same character share their size so they swap pixel for pixel.
  */
 
@@ -47,128 +47,6 @@ export const train: PixelArt = {
 		'....kKSsSKk...kKSsSKk..............................kKSsSKk...kKSsSKk..............kKSsSKk...kKSsSKk...........................kKSsSKk...kKSsSKk.......',
 		'....kKKKKKk...kKKKKKk..............................kKKKKKk...kKKKKKk..............kKKKKKk...kKKKKKk...........................kKKKKKk...kKKKKKk.......',
 		'.....kkkkk.....kkkkk................................kkkkk.....kkkkk................kkkkk.....kkkkk.............................kkkkk.....kkkkk........',
-	],
-};
-
-/** The station cat, a ginger tabby, sitting and facing left (towards the train). First of three tail frames. 16×16. */
-export const catSit: PixelArt = {
-	rows: [
-		'.k.....k........',
-		'kek...kek.......',
-		'kcekkkeck.......',
-		'kccCcCccck......',
-		'kckccckcck......',
-		'kckccckcckk.....',
-		'kcwwEwwcCcck....',
-		'kcwwkwwccCck.k..',
-		'.kkwwwkccccckCk.',
-		'..kwwwcccCcckkck',
-		'..kwwcccccCcckck',
-		'..kwccCcccccCkCk',
-		'..kcckcCccccckck',
-		'..kcckccCcccckCk',
-		'..kwwkccccCcckck',
-		'..kkkkkkkkkkkkk.',
-	],
-};
-
-/** Tail swish frame 2; identical to catSit except the tail tip. 16×16. */
-export const catSitTail2: PixelArt = {
-	rows: [
-		'.k.....k........',
-		'kek...kek.......',
-		'kcekkkeck.......',
-		'kccCcCccck......',
-		'kckccckcck......',
-		'kckccckcckk.....',
-		'kcwwEwwcCcck..k.',
-		'kcwwkwwccCck.kck',
-		'.kkwwwkccccckkCk',
-		'..kwwwcccCcckkck',
-		'..kwwcccccCcckck',
-		'..kwccCcccccCkCk',
-		'..kcckcCccccckck',
-		'..kcckccCcccckCk',
-		'..kwwkccccCcckck',
-		'..kkkkkkkkkkkkk.',
-	],
-};
-
-/** Tail swish frame 3; identical to catSit except the tail tip. 16×16. */
-export const catSitTail3: PixelArt = {
-	rows: [
-		'.k.....k........',
-		'kek...kek.......',
-		'kcekkkeck.......',
-		'kccCcCccck......',
-		'kckccckcck......',
-		'kckccckcckk.....',
-		'kcwwEwwcCcck.k..',
-		'kcwwkwwccCckkck.',
-		'.kkwwwkccccckkCk',
-		'..kwwwcccCcckkck',
-		'..kwwcccccCcckck',
-		'..kwccCcccccCkCk',
-		'..kcckcCccccckck',
-		'..kcckccCcccckCk',
-		'..kwwkccccCcckck',
-		'..kkkkkkkkkkkkk.',
-	],
-};
-
-/** catSit with its eyes closed, for an occasional blink. 16×16. */
-export const catSitBlink: PixelArt = {
-	rows: [
-		'.k.....k........',
-		'kek...kek.......',
-		'kcekkkeck.......',
-		'kccCcCccck......',
-		'kcccccccck......',
-		'kckkckkcckk.....',
-		'kcwwEwwcCcck....',
-		'kcwwkwwccCck.k..',
-		'.kkwwwkccccckCk.',
-		'..kwwwcccCcckkck',
-		'..kwwcccccCcckck',
-		'..kwccCcccccCkCk',
-		'..kcckcCccccckck',
-		'..kcckccCcccckCk',
-		'..kwwkccccCcckck',
-		'..kkkkkkkkkkkkk.',
-	],
-};
-
-/** The cat curled up asleep (head down, eyes closed). 22×11. */
-export const catSleep: PixelArt = {
-	rows: [
-		'......................',
-		'......................',
-		'..k.....k.............',
-		'.kek...kek..kkkkk.....',
-		'.kcekkkeckkkCccCckk...',
-		'.kccCcCccckcCcccCcCk..',
-		'.kcccccccckccccccccCk.',
-		'.kckkckkcckcccccccccCk',
-		'.kcwwEwwcCccccccccccCk',
-		'.kwwkwwkkCCCcCcCcCcCck',
-		'.kkkkkkkkkkkkkkkkkkkkk',
-	],
-};
-
-/** Same footprint as catSleep: head raised, eyes open, ears up (it wakes when a focus timer ends). 22×11. */
-export const catAwake: PixelArt = {
-	rows: [
-		'..k.....k.............',
-		'.kek...kek............',
-		'.kcekkkeck............',
-		'.kccCcCccck.kkkkk.....',
-		'.kckccckcckkCccCckk...',
-		'.kckccckcckcCcccCcCk..',
-		'.kcwwEwwcCcccccccccCk.',
-		'.kcwwkwwccCcccccccccCk',
-		'.kwwwwwkkcccccccccccCk',
-		'.kwkwwkwkCCCcCcCcCcCck',
-		'.kkkkkkkkkkkkkkkkkkkkk',
 	],
 };
 
@@ -253,9 +131,6 @@ export const bench: PixelArt = {
 		'..kkk................kkk..',
 	],
 };
-
-/** The sitting cat's tail swish, in order. */
-export const catFrames = [catSit, catSitTail2, catSitTail3] as const;
 
 /*
  * The camp beside the station: a campfire, a log to sit on and a canvas tent. The fire is the light
