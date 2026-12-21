@@ -8,6 +8,7 @@ import { useDocumentTitle } from './useDocumentTitle';
 import { RailwayScene } from './art/RailwayScene';
 import { Sprite } from './art/Sprite';
 import { icons } from './art/icons';
+import { arrowRight, campfire } from './art/ui';
 import './styles/index.css';
 
 function Ticket({ stop }: { stop: Stop }) {
@@ -141,6 +142,25 @@ export function Index() {
 				</div>
 				<RailwayScene className="ps-hero__scene" />
 			</section>
+
+			<aside className="ps-why" aria-labelledby="ps-why-title">
+				<div className="ps-why__inner">
+					<Sprite art={campfire} scale={3} className="ps-why__icon" />
+					<div className="ps-why__body">
+						<h2 className="ps-why__title" id="ps-why-title">
+							Why this exists
+						</h2>
+						<p className="ps-why__text">
+							In 2018 I started learning web development in Venezuela, through blackouts and painfully slow internet.
+							freeCodeCamp was free, and it changed my life.
+						</p>
+					</div>
+					<Link to="/thank-you" className="ps-why__link" {...intentHandlers('thank-you')}>
+						Read the note
+						<Sprite art={arrowRight} scale={2} />
+					</Link>
+				</div>
+			</aside>
 
 			<section className="ps-index" id="projects" aria-labelledby="ps-index-title">
 				<div className="ps-index__head">

@@ -70,3 +70,30 @@ export const pauseIcon: PixelArt = {
 export const playIcon: PixelArt = {
 	rows: ['k.....', 'kkk...', 'kkkkk.', 'kkkkkk', 'kkkkk.', 'kkk...', 'k.....'],
 };
+
+/** Beside a link that leaves the site: an arrow out of a corner, in link red. 7×7. */
+export const arrowOut: PixelArt = {
+	rows: ['...rrrr', '.....rr', '....r.r', 'r..r..r', 'r.r....', 'r......', 'rrrrr..'],
+};
+
+/** A small campfire: the thank-you note's mark on the index. 16×16. */
+export const campfire: PixelArt = {
+	rows: [
+		'.......o........',
+		'.......oo.......',
+		'......oyo.......',
+		'......oyyo..o...',
+		'.....oyyyo.oo...',
+		'....oyywyyooyo..',
+		'....oywwwyoyyo..',
+		'...ooywwwyyyyo..',
+		'...oyywwwwyyo...',
+		'...oyyywwyyyo...',
+		'....oyyyyyyo....',
+		'..kNNkoyyokNNk..',
+		'..knnnkkkknnnk..',
+		'...kNnnNNnnNk...',
+		'..kNNkkkkkkNNk..',
+		'..kkk......kkk..',
+	],
+};

@@ -104,6 +104,11 @@ function SiteFooter({ stop }: { stop?: Stop }) {
 						<a href={repo}>Source on GitHub</a>
 					)}
 				</p>
+				<p className="ps-footer__note">
+					<Link to="/thank-you" {...intentHandlers('thank-you')}>
+						A thank-you to freeCodeCamp
+					</Link>
+				</p>
 			</div>
 		</footer>
 	);

@@ -254,6 +254,9 @@
 	font: 400 15px/1.5 var(--ps-sans);
 	color: var(--ps-ink-soft);
 }
+.ps-footer .ps-footer__note {
+	margin-top: 6px;
+}
 .ps-footer a {
 	color: var(--ps-link);
 	text-decoration: underline;
