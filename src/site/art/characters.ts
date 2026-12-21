@@ -344,3 +344,133 @@ export const bench: PixelArt = {
 
 /** The sitting cat's tail swish, in order. */
 export const catFrames = [catSit, catSitTail2, catSitTail3] as const;
+
+/*
+ * The camp beside the station: a campfire, a log to sit on and a canvas tent. The fire is the light
+ * source, so props are drawn unlit here and the scene paints the firelight over them (see camp.ts).
+ */
+
+/** Flames, frame 1 of 3. The bottom rows tuck behind `fireLogs`. 15×19. */
+export const flame1: PixelArt = {
+	rows: [
+		'.......o.......',
+		'.......o.......',
+		'......oo.......',
+		'......oyo...o..',
+		'.....oyyo...o..',
+		'.....oyyo..oo..',
+		'....ooyyyo.oyo.',
+		'....oyyyyooyyo.',
+		'...ooyywyyoyyo.',
+		'...oyywwyyyyyo.',
+		'..ooyywwwyyyoo.',
+		'..oyywwwwwyyyo.',
+		'.ooyywwwwwyyyoo',
+		'.oyyywwwwwwyyyo',
+		'royyywwwwwwyyyo',
+		'royyyywwwwyyyyr',
+		'rooyyyyyyyyyyor',
+		'.roooyyyyyyooor',
+		'..rrooooooooor.',
+	],
+};
+
+/** Flames, frame 2: the tips lean left. 15×19. */
+export const flame2: PixelArt = {
+	rows: [
+		'...o...........',
+		'...o.......o...',
+		'..oo.......o...',
+		'..oyo.....oo...',
+		'..oyyo....oyo..',
+		'...oyyo..oyyo..',
+		'...oyyyooyyo...',
+		'....oyyyyyyo...',
+		'...ooyywyyyoo..',
+		'...oyywwyyyyo..',
+		'..ooyywwwyyyoo.',
+		'..oyywwwwwyyyo.',
+		'.ooyywwwwwyyyoo',
+		'.oyyywwwwwwyyyo',
+		'royyywwwwwwyyyo',
+		'royyyywwwwyyyyr',
+		'rooyyyyyyyyyyor',
+		'.roooyyyyyyooor',
+		'..rrooooooooor.',
+	],
+};
+
+/** Flames, frame 3: low and wide, between gusts. 15×19. */
+export const flame3: PixelArt = {
+	rows: [
+		'...............',
+		'...............',
+		'.........o.....',
+		'....o....o.....',
+		'....oo..oo.....',
+		'....oyo.oyo..o.',
+		'...oyyooyyo..o.',
+		'...oyyyoyyyooo.',
+		'..ooyyyyyyyoyo.',
+		'..oyyywwyyyyyo.',
+		'..oyywwwwyyyoo.',
+		'.ooyywwwwwyyyo.',
+		'.oyyywwwwwyyyoo',
+		'.oyyywwwwwwyyyo',
+		'royyywwwwwwyyyo',
+		'royyyywwwwyyyyr',
+		'rooyyyyyyyyyyor',
+		'.roooyyyyyyooor',
+		'..rrooooooooor.',
+	],
+};
+
+/** The flicker, in order: mostly the tall flame, a lean, a dip. */
+export const flameFrames = [flame1, flame2, flame1, flame3, flame2, flame1, flame3, flame1] as const;
+
+/** Split logs crossed in a ring of stones, drawn over the flames' base. 21×7. */
+export const fireLogs: PixelArt = {
+	rows: [
+		'...kkk.........kkk...',
+		'..knlNkk.....kkNlnk..',
+		'...kNnnNkk.kkNnnNk...',
+		'...kkNNnnNkNnnNNkk...',
+		'..kkkkkNNnnnNNkkkkk..',
+		'.ksSskkkkkkkkkkksSsk.',
+		'ksssSskSssksSsskSsssk',
+	],
+};
+
+/** A felled log to sit on, its cut end towards the fire. 22×6. */
+export const logSeat: PixelArt = {
+	rows: [
+		'.kkkkkkkkkkkkkkkkkkkk.',
+		'knlllnnnnlllnnnnnnkPPk',
+		'knnnnnnNnnnnnnnNnnkPlk',
+		'kNnnNnnnnnnNnnnnnnklPk',
+		'kNNNNNNNNNNNNNNNNNkPPk',
+		'kkkkkkkkkkkkkkkkkkkkkk',
+	],
+};
+
+/** A small canvas ridge tent, door open towards the fire. 27×16. */
+export const tent: PixelArt = {
+	rows: [
+		'.............k.............',
+		'............kNk............',
+		'............kPk............',
+		'...........kPPPk...........',
+		'..........kPPpPPk..........',
+		'.........kPPpkpPPk.........',
+		'........kPPppkppPPk........',
+		'.......kPPppkKkppPPk.......',
+		'......kPPpppkKkpppPPk......',
+		'.....kPPpppkKKKkpppPPk.....',
+		'....kPPppppkKKKkppppPPk....',
+		'...kPPppppkKKKKKkppppPPk...',
+		'..kPPpppppkKKKKKkpppppPPk..',
+		'.kPPpppppkKKKKKKKkpppppPPk.',
+		'kPPppppppkKKKKKKKkppppppPPk',
+		'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
+	],
+};

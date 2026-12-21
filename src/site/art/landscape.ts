@@ -69,6 +69,11 @@ export const scene = {
 	flowerO: '#FF7143',
 	flowerP: '#FFB89A',
 	pampas: '#F4DDB0',
+	/** The index hero's sky, a little later in the evening so the campfire reads; it ends on the same horizon. */
+	lateSkyBands: ['#DE8A86', '#E8968A', '#F0A48E', '#F6B494', '#FAC39B', '#FDD2A2', '#FFE0AC', '#FFEDBF'],
+	/** Bare earth round the fire. */
+	soil: '#7A5A3E',
+	soilLit: '#9C7446',
 	/** Light on window glass, drawn over the view. */
 	glint: 'rgba(255, 252, 242, 0.35)',
 	glintFaint: 'rgba(255, 252, 242, 0.2)',
@@ -87,6 +92,43 @@ export const dusk = {
 	star: '#FFF6AE',
 } as const;
 
+/**
+ * Firelight: what each colour near the campfire turns into, softly lit (`[0]`) and close to the flames
+ * (`[1]`). Colours not listed (the sky, mostly) are out of the fire's reach and stay as they are.
+ */
+export const firelight: Record<string, readonly [string, string]> = {
+	// The meadow and the camp ground.
+	'#6FA35A': ['#9EA652', '#D2AE56'], // grass
+	'#9BCB7A': ['#C8C66A', '#F0C862'], // grassLit, leaf-light
+	'#4F8A4E': ['#7A8A48', '#B0944E'], // grassDark
+	'#7A5A3E': ['#A07246', '#D0904E'], // soil
+	'#9C7446': ['#C88E4C', '#EEAE5A'], // soilLit
+	// The platform's end.
+	'#B7A79F': ['#CDAE98', '#E3BC94'], // stone
+	'#D4C6BA': ['#E6C9A8', '#F4D3A2'], // stoneLit
+	'#7E6E72': ['#977668', '#AE8064'], // mortar
+	'#E6CFA8': ['#F0D29C', '#FAD893'], // paving
+	// Forest behind the camp.
+	'#1C4038': ['#3A4436', '#5A4E36'], // tree
+	'#2F6A4E': ['#58704A', '#82784A'], // treeLit
+	'#2B5B50': ['#4E5C48', '#6E6446'], // treeBack
+	'#3E7360': ['#66784E', '#8C7E4E'], // treeBackLit
+	// Wood, canvas, the cat and outlines (palette keys n, N, l, p, P, c, C, w, e, s, S, k).
+	'#8A4B2A': ['#A35A2E', '#C06E34'],
+	'#5C3020': ['#73402A', '#8E5030'],
+	'#C98A4B': ['#DE9C4E', '#F0B256'],
+	'#FFF3D6': ['#FFEBB8', '#FFE29A'],
+	'#FFE3A8': ['#FFD88A', '#FFCB6E'],
+	'#F2A35E': ['#F8B060', '#FFC062'],
+	'#D06A2C': ['#E07C30', '#EC8C34'],
+	'#FFFCF2': ['#FFF4D4', '#FFECB6'],
+	'#FFB89A': ['#FFC08C', '#FFC87E'],
+	'#A396A4': ['#BC9C92', '#D4A684'],
+	'#665869': ['#7E5E5E', '#985F52'],
+	'#4A2B3F': ['#5E3238', '#763A32'],
+	'#30192A': ['#3F2128', '#552A28'],
+};
+
 export interface SceneLayout {
 	/** Art pixels. */
 	w: number;
@@ -95,6 +137,8 @@ export interface SceneLayout {
 	railY: number;
 	/** Left edge of the platform. */
 	platformX: number;
+	/** Column just past the platform's right end: the scene's right edge, or where the camp starts. */
+	platformEnd: number;
 	/** Top surface of the platform. */
 	platformY: number;
 	/** Row of the overhead wire. */
@@ -103,14 +147,17 @@ export interface SceneLayout {
 	trainX: number;
 }
 
-export function layoutScene(w: number, h: number, trainW: number, trainH: number, platformW: number): SceneLayout {
+/** `campW` leaves room for a camp to the right of the platform (the index hero's campfire). */
+export function layoutScene(w: number, h: number, trainW: number, trainH: number, platformW: number, campW = 0): SceneLayout {
 	const railY = h - 15;
-	const platformX = w - platformW;
+	const platformEnd = w - campW;
+	const platformX = platformEnd - platformW;
 	return {
 		w,
 		h,
 		railY,
 		platformX,
+		platformEnd,
 		platformY: railY - 13,
 		wireY: railY - trainH,
 		trainX: platformX - trainW - 2,
@@ -169,7 +216,7 @@ function ditherBand(ctx: CanvasRenderingContext2D, color: string, y: number, w: 
 	}
 }
 
-function conifer(ctx: CanvasRenderingContext2D, x: number, base: number, height: number, body: string, lit: string) {
+export function conifer(ctx: CanvasRenderingContext2D, x: number, base: number, height: number, body: string, lit: string) {
 	px(ctx, scene.wallDark, x, base - 2, 1, 2);
 	for (let i = 0; i < height; i++) {
 		const tier = i % 4;
@@ -287,7 +334,7 @@ export function paintLand(ctx: CanvasRenderingContext2D, layout: SceneLayout, se
 export function paintCatenary(ctx: CanvasRenderingContext2D, layout: SceneLayout): void {
 	const { w, railY, wireY, platformX } = layout;
 	px(ctx, scene.wire, 0, wireY - 3, platformX + 4, 1);
-	for (let x = 0; x < w; x++) if (x % 2 === 0) px(ctx, scene.wire, x, wireY - 3 + (x % 24 < 12 ? 0 : 1), 1, 1);
+	for (let x = 0; x < platformX + 4; x++) if (x % 2 === 0) px(ctx, scene.wire, x, wireY - 3 + (x % 24 < 12 ? 0 : 1), 1, 1);
 	px(ctx, scene.wire, 0, wireY, platformX + 6, 1);
 	// Droppers between the catenary and the contact wire.
 	for (let x = 6; x < platformX; x += 12) px(ctx, scene.wire, x, wireY - 2, 1, 2);
@@ -303,7 +350,10 @@ export function paintCatenary(ctx: CanvasRenderingContext2D, layout: SceneLayout
 
 /** The station: back wall with a lit window, canopy, posts and the stone platform. */
 export function paintStation(ctx: CanvasRenderingContext2D, layout: SceneLayout): void {
-	const { w, h, platformX, platformY } = layout;
+	const { h, platformX, platformY } = layout;
+	// The station stops at the platform's end, which is the scene's right edge unless a camp sits beyond it.
+	const w = layout.platformEnd;
+	const open = w < layout.w;
 	const roofY = platformY - 42;
 	const wallTop = roofY + 6;
 
@@ -346,6 +396,12 @@ export function paintStation(ctx: CanvasRenderingContext2D, layout: SceneLayout)
 		for (let x = platformX + (row % 2 ? 1 : 6); x < w; x += 10) px(ctx, scene.stoneLit, x, y, 4, 1);
 	}
 	px(ctx, scene.ink, platformX, platformY, 1, h - platformY);
+	if (open) {
+		// The open end: the wall, the roof and the platform each get a closing edge.
+		px(ctx, scene.ink, w - 1, wallTop, 1, platformY - wallTop);
+		px(ctx, scene.ink, w, roofY, 1, 11);
+		px(ctx, scene.ink, w - 1, platformY, 1, h - platformY);
+	}
 }
 
 /** Pixel cumulus for the drifting cloud layer, which is twice the scene width and tiles seamlessly. */
