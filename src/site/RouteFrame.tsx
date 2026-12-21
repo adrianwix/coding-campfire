@@ -1,9 +1,16 @@
 import { Component, Suspense, use, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { stopBySlug } from './catalog';
-import { forgetProject, loadProject } from './prefetch';
+import { forgetProject, loadProject, sitePages } from './prefetch';
 import { Sprite } from './art/Sprite';
 import { miniTrain } from './art/ui';
 import './styles/route.css';
+
+/** What the wait and error messages call a route: the ticket number and title, or the page's title. */
+function routeName(slug: string, fallback: string): string {
+	const stop = stopBySlug.get(slug);
+	if (stop) return `${stop.number} ${stop.project.title}`;
+	return sitePages[slug]?.title ?? fallback;
+}
 
 /** Renders a project's lazy page; suspends only while its chunk is still on its way. */
 function ProjectPage({ slug }: { slug: string }) {
@@ -22,7 +29,6 @@ export function RouteLoading({ slug }: { slug: string }) {
 		const id = window.setTimeout(() => setLate(true), 300);
 		return () => window.clearTimeout(id);
 	}, []);
-	const stop = stopBySlug.get(slug);
 	return (
 		<div className="ps-route-wait" aria-busy="true">
 			<div className="ps-route-wait__inner" role="status" data-late={late || undefined}>
@@ -32,7 +38,7 @@ export function RouteLoading({ slug }: { slug: string }) {
 							<Sprite art={miniTrain} scale={3} className="ps-route-wait__train" />
 						</div>
 						<p>
-							Loading {stop ? `${stop.number} ${stop.project.title}` : 'the project'}…
+							Loading {routeName(slug, 'the project')}…
 						</p>
 					</>
 				)}
@@ -70,13 +76,12 @@ class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
 	render() {
 		if (!this.state.error) return this.props.children;
-		const stop = stopBySlug.get(this.props.slug);
 		return (
 			<div className="ps-route-wait">
 				<div className="ps-route-error" role="alert">
 					<h2>This train didn’t arrive</h2>
 					<p>
-						{stop ? `${stop.number} ${stop.project.title}` : 'This project'} couldn’t load. Check your connection,
+						{routeName(this.props.slug, 'This project')} couldn’t load. Check your connection,
 						then try again.
 					</p>
 					<button type="button" className="ps-route-error__retry" onClick={this.retry}>

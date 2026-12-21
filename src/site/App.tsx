@@ -24,6 +24,7 @@ export function App() {
 							element={element(project)}
 						/>
 					))}
+					<Route path="thank-you" element={<ProjectRoute slug="thank-you" />} />
 					<Route path="*" element={<NotFound />} />
 				</Route>
 			</Routes>

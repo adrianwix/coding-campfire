@@ -13,17 +13,25 @@ type PageModule = { default: ComponentType };
 export type Tracked<T> = Promise<T> & { status?: 'pending' | 'fulfilled' | 'rejected'; value?: T; reason?: unknown };
 
 const pages = new Map<string, Tracked<PageModule>>();
-const bySlug = new Map(projects.map(p => [p.slug, p]));
+
+/** Lazy pages that are not projects, by route slug. */
+export const sitePages: Record<string, { title: string; load: () => Promise<PageModule> }> = {
+	'thank-you': { title: 'A thank-you to freeCodeCamp', load: () => import('./thank-you/ThankYou') },
+};
+const loaders = new Map<string, () => Promise<PageModule>>([
+	...projects.map(p => [p.slug, p.load] as const),
+	...Object.entries(sitePages).map(([slug, page]) => [slug, page.load] as const),
+]);
 
 /**
- * The project's route module, loading it once. Returns null for projects without a lazy page.
+ * A route's module (a project or a site page), loading it once. Returns null for slugs without a lazy page.
  * A failed load stays failed for the router (so the page can show its error) until Retry calls
  * forgetProject; a prefetch (`retryFailed`) tries again instead.
  */
 export function loadProject(slug: string, { retryFailed = false }: { retryFailed?: boolean } = {}): Tracked<PageModule> | null {
 	const existing = pages.get(slug);
 	if (existing && !(retryFailed && existing.status === 'rejected')) return existing;
-	const load = bySlug.get(slug)?.load;
+	const load = loaders.get(slug);
 	if (!load) return null;
 	const pending: Tracked<PageModule> = load();
 	pending.status = 'pending';
