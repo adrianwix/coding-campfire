@@ -10,3 +10,12 @@ You'll need to remove all non-alphanumeric characters (punctuation, spaces and s
 We'll pass strings with varying formats, such as `"racecar"`, `"RaceCar"`, and `"race CAR"` among others.
 
 We'll also pass strings with special symbols, such as `"2A3*3a2"`, `"2A3 3a2"`, and `"2_A3*3#A2"`.
+
+## Run the tests
+
+```
+npm install
+npm test -w palindrome-checker
+```
+
+The tests (Node's built-in test runner via `tsx`) cover the freeCodeCamp test cases above.

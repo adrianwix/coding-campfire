@@ -1,8 +1,21 @@
-function checkCashRegister(price, cash, cid) {
+declare global {
+	interface Math {
+		round10(value: number, exp?: number): number;
+	}
+}
 
-	let change = parseFloat(cash) - parseFloat(price),
-		start,
-		cashValue = [
+export type CashInDrawer = [string, number][];
+
+export interface ChangeResult {
+	status: string;
+	change: [string, number][];
+}
+
+export function checkCashRegister(price: number | string, cash: number | string, cid: CashInDrawer): ChangeResult {
+
+	let change = parseFloat(String(cash)) - parseFloat(String(price)),
+		start = 0,
+		cashValue: [string, number][] = [
 			["PENNY", 0.01],
 			["NICKEL", 0.05],
 			["DIME", 0.1],
@@ -14,7 +27,7 @@ function checkCashRegister(price, cash, cid) {
 			["ONE HUNDRED", 100]
 		];
 
-	var changeObj = {
+	const changeObj: ChangeResult = {
 		status: "",
 		change: []
 	};
@@ -22,7 +35,7 @@ function checkCashRegister(price, cash, cid) {
 	/*
 	*Let see beforehand if we have enough cid to return 
 	*/
-	let cidReduce = Math.round10(cid.map((x) => x[1]).reduce((a, b) => a + b), -2);
+	let cidReduce = Math.round10(cid.map((x) => x[1]).reduce((a: number, b: number) => a + b), -2);
 
 	if (cidReduce < change) {
 
@@ -43,7 +56,7 @@ function checkCashRegister(price, cash, cid) {
 	*How many of each type of cash we have
 	*/
 
-	let totalCash = cid.map(function (value, index) {
+	let totalCash = cid.map(function (value: [string, number], index: number) {
 		if (value[1] == 0) {
 			return 0;
 		} else {
@@ -137,7 +150,7 @@ function checkCashRegister(price, cash, cid) {
      * @param {Integer} exp   El exponente (El logaritmo de ajuste en base 10).
      * @returns {Number} El valor ajustado.
      */
-	function decimalAdjust(type, value, exp) {
+	function decimalAdjust(type: "round", value: number, exp?: number): number {
 		// Si exp es undefined o cero...
 		if (typeof exp === 'undefined' || +exp === 0) {
 			return Math[type](value);
@@ -149,11 +162,11 @@ function checkCashRegister(price, cash, cid) {
 			return NaN;
 		}
 		// Shift
-		value = value.toString().split('e');
-		value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
+		let parts = value.toString().split('e');
+		const shifted = Math[type](+(parts[0] + 'e' + (parts[1] ? (+parts[1] - exp) : -exp)));
 		// Shift back
-		value = value.toString().split('e');
-		return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
+		parts = shifted.toString().split('e');
+		return +(parts[0] + 'e' + (parts[1] ? (+parts[1] + exp) : exp));
 	}
 
 	// Decimal round
@@ -164,4 +177,4 @@ function checkCashRegister(price, cash, cid) {
 	}
 })();
 
-checkCashRegister(19.5, 20, [["PENNY", 0.05], ["NICKEL", 0], ["DIME", 0], ["QUARTER", 0], ["ONE", 1], ["FIVE", 0], ["TEN", 0], ["TWENTY", 0], ["ONE HUNDRED", 0]]);
+// checkCashRegister(19.5, 20, [["PENNY", 0.05], ["NICKEL", 0], ["DIME", 0], ["QUARTER", 0], ["ONE", 1], ["FIVE", 0], ["TEN", 0], ["TWENTY", 0], ["ONE HUNDRED", 0]]);

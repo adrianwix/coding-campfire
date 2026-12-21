@@ -7,3 +7,12 @@ A common modern use is the [ROT13](https://en.wikipedia.org/wiki/ROT13) cipher, 
 Write a function which takes a [ROT13](https://en.wikipedia.org/wiki/ROT13) encoded string as input and returns a decoded string.
 
 All letters will be uppercase. Do not transform any non-alphabetic character (i.e. spaces, punctuation), but do pass them on.
+
+## Run the tests
+
+```
+npm install
+npm test -w caesars-cipher
+```
+
+The tests (Node's built-in test runner via `tsx`) cover the freeCodeCamp test cases above.

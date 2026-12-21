@@ -1,6 +1,6 @@
 // Using a regex works to
 
-function telephoneCheck(str) {
+export function telephoneCheck(str: string): boolean {
 	// Good luck!
 
 	/*This create a String without chracters regex \W*/
@@ -11,10 +11,12 @@ function telephoneCheck(str) {
 
 	let regex = /[?]/;
 	/*We check is there are letters in the str*/
+	// @ts-expect-error original check is always false (NaN != NaN); kept as-is
 	if (parseInt(splitStr) == NaN) {
 		return false;
 	}
 	/*We check is it begins with a number or parenthesis*/
+	// @ts-expect-error original check is always false (NaN != NaN); kept as-is
 	if (parseInt(str[0]) == NaN && str[0] != "(") {
 		return false;
 	}
@@ -32,7 +34,7 @@ function telephoneCheck(str) {
 		console.log(`${str} No son 10 ni 11 numeros`);
 		return false;
 	} else if (strLen == 11) {
-		if (splitStr[0] != 1) {
+		if (splitStr[0] != "1") {
 			console.log(`${str} comienza por ${splitStr[0]} no es de EEUU`);
 			return false;
 		}
@@ -83,4 +85,4 @@ function telephoneCheck(str) {
 	return true;
 }
 
-telephoneCheck("555-555-5555");
+// telephoneCheck("555-555-5555");
