@@ -7,6 +7,11 @@ import SongQuery from '../components/Query';
 import { getGenres } from '../api';
 import type { Genre } from '../../shared/types';
 
+// Demo clips from the 2018 hackathon, served by this app so their frames can be read.
+const DEMO_VIDEOS = ['Dunes1.mp4', 'Istanbul.mp4', 'coffe.mp4', 'traffic.mp4'].map(
+  (file) => new URL(`${import.meta.env.BASE_URL}demo-videos/${file}`, window.location.href).href,
+);
+
 const Match = () => {
   const [searchGenre, setSearchGenre] = useState('');
   const [audioUrl, setAudioUrl] = useState('');
@@ -43,21 +48,14 @@ const Match = () => {
               <p className="fw-bold">
                 Submit a url finishing with .mp4, or upload a video file. Wait till it loads,
                 choose a song, play the video! <br />
-                Don't have your video online yet? try with the following links for demo (if the
-                host blocks access to the frames, download the video and upload the file instead):
+                Don't have your video online yet? Try one of these demo videos (if another host blocks
+                access to the frames, download the video and upload the file instead):
               </p>
-              <li className="list-group-item">
-                https://s3.us-east-2.amazonaws.com/freecodecamp-hackaton/videos-for-testing/Dunes1.mp4
-              </li>
-              <li className="list-group-item">
-                https://s3.us-east-2.amazonaws.com/freecodecamp-hackaton/videos-for-testing/Istanbul.mp4
-              </li>
-              <li className="list-group-item">
-                https://s3.us-east-2.amazonaws.com/freecodecamp-hackaton/videos-for-testing/coffe.mp4
-              </li>
-              <li className="list-group-item">
-                https://s3.us-east-2.amazonaws.com/freecodecamp-hackaton/videos-for-testing/traffic.mp4
-              </li>
+              {DEMO_VIDEOS.map((url) => (
+                <li className="list-group-item" key={url}>
+                  {url}
+                </li>
+              ))}
             </ul>
             <Input
               upDateSearchGenre={setSearchGenre}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>coding-campfire: how a backend project handles a request</title>
+<style>
+  :root { --bg:#0f1220; --panel:#181c2f; --line:#2c3252; --text:#e6e8f2; --muted:#8a90ad;
+          --req:#ffb347; --res:#5ee3a1; --accent:#8b7bff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif;
+         display:flex; flex-direction:column; align-items:center; padding:28px; }
+  h1 { font-size:22px; margin:0 0 4px; font-weight:650; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  .stage { position:relative; width:1280px; height:560px; }
+  .node { position:absolute; width:230px; background:var(--panel); border:1px solid var(--line);
+          border-radius:14px; padding:14px 16px; transition:border-color .3s, box-shadow .3s; }
+  .node.active { border-color:var(--accent); box-shadow:0 0 0 4px rgba(139,123,255,.18); }
+  .node h3 { margin:0 0 6px; font-size:14px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  .node .title { font-weight:600; font-size:16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { font:12px ui-monospace, monospace; padding:3px 8px; border-radius:999px; background:#232845; color:#c9cdf0; }
+  .svc { width:200px; }
+  .svc.dim { opacity:.35; transition:opacity .3s; }
+  .svc:not(.dim) { opacity:1; }
+  svg { position:absolute; inset:0; pointer-events:none; }
+  .wire { stroke:var(--line); stroke-width:2; fill:none; stroke-dasharray:6 6; }
+  .packet { position:absolute; transform:translate(-50%,-50%); padding:6px 10px; border-radius:10px;
+            font:12px ui-monospace, monospace; white-space:pre; color:#111; pointer-events:none;
+            transition:left .9s cubic-bezier(.6,0,.3,1), top .9s cubic-bezier(.6,0,.3,1), opacity .3s; }
+  .packet.req { background:var(--req); }
+  .packet.res { background:var(--res); }
+  .legend { display:flex; gap:22px; color:var(--muted); margin-top:10px; font-size:13px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .caption { position:absolute; left:0; right:0; bottom:0; text-align:center; font:14px ui-monospace, monospace; color:var(--muted); }
+  .caption b { color:var(--text); }
+</style>
+</head>
+<body>
+<h1>How the backend projects handle a request</h1>
+<p class="sub">Express + TypeScript services from the APIs &amp; Microservices and InfoSec &amp; QA certifications</p>
+
+<div class="stage" id="stage">
+  <svg width="1280" height="560">
+    <path class="wire" d="M250 230 H380"/>
+    <path class="wire" d="M610 230 H740"/>
+    <path class="wire" d="M970 230 C1010 230 1010 80 1050 80"/>
+    <path class="wire" d="M970 230 H1050"/>
+    <path class="wire" d="M970 230 C1010 230 1010 380 1050 380"/>
+  </svg>
+
+  <div class="node" id="client" style="left:20px; top:170px">
+    <h3>Client</h3><div class="title">Browser / curl</div>
+    <div class="chips"><span class="chip">fetch</span><span class="chip">HTML form</span></div>
+  </div>
+  <div class="node" id="express" style="left:380px; top:150px">
+    <h3>Express 5 app</h3><div class="title">Middleware</div>
+    <div class="chips"><span class="chip">helmet</span><span class="chip">cors</span><span class="chip">express.json()</span><span class="chip">static</span></div>
+  </div>
+  <div class="node" id="route" style="left:740px; top:170px">
+    <h3>Route handler</h3><div class="title" id="routeName">/api/…</div>
+    <div class="chips"><span class="chip">async/await</span><span class="chip">validation</span></div>
+  </div>
+  <div class="node svc dim" id="mongo" style="left:1050px; top:20px">
+    <h3>Database</h3><div class="title">MongoDB</div>
+    <div class="chips"><span class="chip">Mongoose</span><span class="chip">in-memory in dev</span></div>
+  </div>
+  <div class="node svc dim" id="dns" style="left:1050px; top:180px">
+    <h3>Node built-in</h3><div class="title">dns.lookup</div>
+    <div class="chips"><span class="chip">URL check</span></div>
+  </div>
+  <div class="node svc dim" id="ext" style="left:1050px; top:320px">
+    <h3>External API</h3><div class="title">Stock price proxy</div>
+    <div class="chips"><span class="chip">global fetch</span></div>
+  </div>
+
+  <div class="packet req" id="packet" style="left:135px; top:230px; opacity:0"></div>
+  <div class="caption" id="caption"></div>
+</div>
+<div class="legend">
+  <span><span class="dot" style="background:var(--req)"></span>request</span>
+  <span><span class="dot" style="background:var(--res)"></span>response</span>
+</div>
+
+<script>
+const P = { client:[135,230], express:[495,230], route:[855,230], mongo:[1150,80], dns:[1150,230], ext:[1150,380] };
+const flows = [
+  { project:'timestamp-microservice', route:'GET /api/timestamp/:date',
+    req:'GET /api/timestamp/2015-12-25', via:[],
+    res:'{ "unix": 1451001600000,\n  "utc": "Fri, 25 Dec 2015 …" }' },
+  { project:'url-shortener-microservice', route:'POST /api/shorturl/new',
+    req:'POST /api/shorturl/new\nurl=https://freecodecamp.org', via:['dns','mongo'],
+    res:'{ "original_url": "https://freecodecamp.org",\n  "short_url": "1" }' },
+  { project:'stock-price-checker', route:'GET /api/stock-prices',
+    req:'GET /api/stock-prices?stock=tsla&like=true', via:['ext','mongo'],
+    res:'{ "stockData": { "stock": "tsla",\n  "price": 393.33, "likes": 1 } }' },
+];
+const $ = id => document.getElementById(id);
+const pk = $('packet');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function activate(...ids) { document.querySelectorAll('.node').forEach(n => n.classList.toggle('active', ids.includes(n.id))); }
+async function move(to, ms = 1000) { pk.style.left = P[to][0] + 'px'; pk.style.top = P[to][1] + 'px'; activate(to); await wait(ms); }
+async function run() {
+  for (;;) for (const f of flows) {
+    $('routeName').textContent = f.route;
+    $('caption').innerHTML = `project: <b>${f.project}</b>`;
+    ['mongo','dns','ext'].forEach(id => $(id).classList.toggle('dim', !f.via.includes(id)));
+    pk.className = 'packet req'; pk.textContent = f.req;
+    pk.style.transition = 'none'; pk.style.left = P.client[0]+'px'; pk.style.top = P.client[1]+'px';
+    pk.offsetWidth; pk.style.transition = ''; pk.style.opacity = 1; activate('client');
+    await wait(900);
+    await move('express'); await move('route');
+    for (const s of f.via) { await move(s, 1100); await move('route', 900); }
+    pk.className = 'packet res'; pk.textContent = f.res; await wait(500);
+    await move('express'); await move('client', 1800);
+    pk.style.opacity = 0; await wait(500);
+  }
+}
+run();
+</script>
+</body>
+</html>
