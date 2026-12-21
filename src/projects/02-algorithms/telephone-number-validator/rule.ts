@@ -1,20 +1,22 @@
 /**
- * The rule that decided telephoneCheck()'s answer, in words. It walks the same checks in the same order
+ * The rule that decided telephoneCheck()'s answer, as a key into the page's messages (rule.*). It walks the same checks in the same order
  * as the function (characters kept after dropping separators, the country code, then the parentheses),
  * so the explanation always agrees with the result; the result itself always comes from the function.
  */
-export function rule(str: string, valid: boolean): string {
+export type RuleKey = 'withCode' | 'noCode' | 'question' | 'length' | 'code' | 'balanced' | 'areaDigits' | 'areaAfterCode' | 'areaFirst' | 'format';
+
+export function rule(str: string, valid: boolean): RuleKey {
 	const kept = str.split(/\W+/).join('');
-	if (valid) return kept.length === 11 ? 'Country code 1, then 10 digits' : '10 digits, no country code';
-	if (/[?]/.test(str)) return 'Question marks aren’t allowed';
-	if (kept.length !== 10 && kept.length !== 11) return 'A US number has 10 digits after the country code';
-	if (kept.length === 11 && kept[0] !== '1') return 'The country code must be 1';
+	if (valid) return kept.length === 11 ? 'withCode' : 'noCode';
+	if (/[?]/.test(str)) return 'question';
+	if (kept.length !== 10 && kept.length !== 11) return 'length';
+	if (kept.length === 11 && kept[0] !== '1') return 'code';
 	const left = str.indexOf('(');
 	const right = str.indexOf(')');
-	if ((left === -1) !== (right === -1)) return 'Parentheses must be balanced';
-	if (left !== -1 && right !== left + 4) return 'Parentheses must hold exactly the 3-digit area code';
-	if (left !== -1) return kept.length === 11 ? 'The area code in parentheses must come right after the country code' : 'The area code in parentheses must come first';
-	return 'It doesn’t match a US number format';
+	if ((left === -1) !== (right === -1)) return 'balanced';
+	if (left !== -1 && right !== left + 4) return 'areaDigits';
+	if (left !== -1) return kept.length === 11 ? 'areaAfterCode' : 'areaFirst';
+	return 'format';
 }
 
 /** The digits as the payphone's display reads them: grouped 1 555 555 5555, or dashes when empty. */

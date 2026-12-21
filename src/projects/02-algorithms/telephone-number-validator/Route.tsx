@@ -3,9 +3,11 @@ import { AlgorithmPage } from '../../../site/AlgorithmPage';
 import { DepartureBoard, ExampleChips, Field, PressButton, TextInput, type BoardRow } from '../../../site/kit';
 import { Sprite } from '../../../site/art/Sprite';
 import { useSound } from '../../../site/sound';
+import { useT } from '../../../site/i18n';
 import { telephoneCheck } from './telephoneNumberValidator';
 import { lcd, rule } from './rule';
 import { handset } from './art';
+import { messages } from './i18n';
 import './payphone.css';
 
 const EXAMPLES = ['555-555-5555', '1 (555) 555-5555', '(555)555-5555', '5555555555', '1 555)555-5555', '2 (757) 622-7382', '555-5555'];
@@ -21,14 +23,15 @@ export default function TelephoneNumberValidator() {
 	const [text, setText] = useState('1 (555) 555-5555');
 	const [history, setHistory] = useState<Check[]>([]);
 	const { play } = useSound();
+	const { t } = useT(messages);
 
 	const empty = text.trim() === '';
 	const valid = !empty && telephoneCheck(text);
 	const rows: BoardRow[] = empty
 		? []
 		: [
-				{ label: 'Verdict', value: valid ? 'Valid US number' : 'Not a valid US number', tone: valid ? 'ok' : 'error' },
-				{ label: 'Rule', value: rule(text, valid) },
+				{ label: t('board.verdict'), value: valid ? t('board.valid') : t('board.invalid'), tone: valid ? 'ok' : 'error' },
+				{ label: t('board.rule'), value: t(`rule.${rule(text, valid)}`) },
 			];
 
 	/** Enter, Check or an example: logs a torn ticket and dials the cue. */
@@ -42,16 +45,13 @@ export default function TelephoneNumberValidator() {
 	return (
 		<AlgorithmPage
 			slug="telephone-number-validator"
-			object="The station payphone"
+			object={t('object')}
 			signature="telephoneCheck(str)"
 			about={
 				<>
-					<p>A US number has 10 digits, optionally after the country code 1.</p>
-					<p>
-						Spaces, dashes and a pair of parentheses around the 3-digit area code are allowed; letters, odd
-						brackets and other country codes are not.
-					</p>
-					<p>The board names the rule that decided the answer, checked in the same order the function checks them.</p>
+					<p>{t('about.digits')}</p>
+					<p>{t('about.allowed')}</p>
+					<p>{t('about.board')}</p>
 				</>
 			}
 			examples={
@@ -71,19 +71,19 @@ export default function TelephoneNumberValidator() {
 					check(text);
 				}}
 			>
-				<Field label="Phone number" hint="Any US format, e.g. 1 (555) 555-5555." id="user-input">
+				<Field label={t('field.label')} hint={t('field.hint')} id="user-input">
 					{p => <TextInput {...p} mono type="text" inputMode="tel" autoComplete="off" value={text} onChange={e => setText(e.target.value)} />}
 				</Field>
 				<div className="ps-algo__actions">
 					<PressButton id="check-btn" type="submit" variant="primary">
-						Check
+						{t('check')}
 					</PressButton>
 					<PressButton id="clear-btn" onClick={() => setText('')}>
-						Clear
+						{t('clear')}
 					</PressButton>
 				</div>
 				<div id="results-div">
-					<DepartureBoard title="Result" rows={rows} empty="Type a number to check" flipKey={`${valid}|${rule(text, valid)}`} />
+					<DepartureBoard title={t('board.title')} rows={rows} empty={t('board.empty')} flipKey={`${valid}|${rule(text, valid)}`} />
 				</div>
 			</form>
 			<div className="ps-algo__result tel-side">
@@ -93,7 +93,7 @@ export default function TelephoneNumberValidator() {
 						<span className="tel-cord" />
 					</div>
 					<div className="tel-body">
-						<span className="tel-sign">Telephone</span>
+						<span className="tel-sign">{t('phone')}</span>
 						<span className={`tel-lcd ${empty ? 'is-empty' : ''}`}>{lcd(text)}</span>
 						<span className="tel-keys">
 							{Array.from({ length: 12 }, (_, i) => (
@@ -105,10 +105,10 @@ export default function TelephoneNumberValidator() {
 				</div>
 				<section className="tel-history" aria-labelledby="tel-history-title">
 					<h3 className="tel-history__title" id="tel-history-title">
-						Last checks
+						{t('history.title')}
 					</h3>
 					{history.length === 0 ? (
-						<p className="ps-algo__note">Press Check or Enter, or pick an example, and the number is torn off here.</p>
+						<p className="ps-algo__note">{t('history.empty')}</p>
 					) : (
 						<ol className="tel-tickets">
 							{history.map(h => (
@@ -122,8 +122,8 @@ export default function TelephoneNumberValidator() {
 										}}
 									>
 										<span className="tel-ticket__number">{h.text}</span>
-										<span className="tel-ticket__verdict">{h.valid ? 'Valid' : 'Not valid'}</span>
-										<span className="ps-visually-hidden">: check again</span>
+										<span className="tel-ticket__verdict">{h.valid ? t('history.valid') : t('history.invalid')}</span>
+										<span className="ps-visually-hidden">{t('history.again')}</span>
 									</button>
 								</li>
 							))}
