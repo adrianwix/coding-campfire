@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Sprite } from '../../../../site/art/Sprite';
 import { tigerSmall, tigerSmallBlink } from '../../../../site/art/tiger';
 import { useSound } from '../../../../site/sound';
+import { useT } from '../../../../site/i18n';
+import { messages } from './i18n';
 import { expression, initial, press, shown, type CalcState, type Key } from './calc';
 
 interface KeyDef {
@@ -16,24 +18,24 @@ interface KeyDef {
 }
 
 const pad: KeyDef[] = [
-	{ key: 'AC', id: 'clear', label: 'AC', name: 'All clear', kind: 'clear', keys: ['Escape', 'Delete'] },
-	{ key: 'CE', id: 'clear-entry', label: 'CE', name: 'Clear entry', kind: 'clear', keys: ['Backspace'] },
-	{ key: '/', id: 'divide', label: '÷', name: 'Divide', kind: 'op', keys: ['/'] },
-	{ key: '*', id: 'multiply', label: '×', name: 'Multiply', kind: 'op', keys: ['*', 'x', 'X'] },
+	{ key: 'AC', id: 'clear', label: 'AC', name: 'keys.clear', kind: 'clear', keys: ['Escape', 'Delete'] },
+	{ key: 'CE', id: 'clear-entry', label: 'CE', name: 'keys.clearEntry', kind: 'clear', keys: ['Backspace'] },
+	{ key: '/', id: 'divide', label: '÷', name: 'keys.divide', kind: 'op', keys: ['/'] },
+	{ key: '*', id: 'multiply', label: '×', name: 'keys.multiply', kind: 'op', keys: ['*', 'x', 'X'] },
 	{ key: '7', id: 'seven', label: '7', kind: 'digit', keys: ['7'] },
 	{ key: '8', id: 'eight', label: '8', kind: 'digit', keys: ['8'] },
 	{ key: '9', id: 'nine', label: '9', kind: 'digit', keys: ['9'] },
-	{ key: '-', id: 'subtract', label: '−', name: 'Subtract', kind: 'op', keys: ['-'] },
+	{ key: '-', id: 'subtract', label: '−', name: 'keys.subtract', kind: 'op', keys: ['-'] },
 	{ key: '4', id: 'four', label: '4', kind: 'digit', keys: ['4'] },
 	{ key: '5', id: 'five', label: '5', kind: 'digit', keys: ['5'] },
 	{ key: '6', id: 'six', label: '6', kind: 'digit', keys: ['6'] },
-	{ key: '+', id: 'add', label: '+', name: 'Add', kind: 'op', keys: ['+'] },
+	{ key: '+', id: 'add', label: '+', name: 'keys.add', kind: 'op', keys: ['+'] },
 	{ key: '1', id: 'one', label: '1', kind: 'digit', keys: ['1'] },
 	{ key: '2', id: 'two', label: '2', kind: 'digit', keys: ['2'] },
 	{ key: '3', id: 'three', label: '3', kind: 'digit', keys: ['3'] },
-	{ key: '=', id: 'equals', label: '=', name: 'Equals', kind: 'equals', keys: ['=', 'Enter'] },
+	{ key: '=', id: 'equals', label: '=', name: 'keys.equals', kind: 'equals', keys: ['=', 'Enter'] },
 	{ key: '0', id: 'zero', label: '0', kind: 'digit', keys: ['0'] },
-	{ key: '.', id: 'decimal', label: '.', name: 'Decimal point', kind: 'digit', keys: ['.', ','] },
+	{ key: '.', id: 'decimal', label: '.', name: 'keys.decimal', kind: 'digit', keys: ['.', ','] },
 ];
 
 const RECEIPT_LINES = 12;
@@ -57,10 +59,11 @@ interface Line {
 }
 
 function Receipt({ lines, onClear }: { lines: Line[]; onClear: () => void }) {
+	const { t } = useT(messages);
 	const list = (
 		<>
 			{lines.length === 0 ? (
-				<p className="calc-receipt__empty">Calculations print here when you press =.</p>
+				<p className="calc-receipt__empty">{t('receipt.empty')}</p>
 			) : (
 				<div className="calc-receipt__feed">
 					<ol className="calc-receipt__lines" key={lines[0].id}>
@@ -75,7 +78,7 @@ function Receipt({ lines, onClear }: { lines: Line[]; onClear: () => void }) {
 			)}
 			{lines.length > 0 && (
 				<button type="button" className="calc-receipt__clear" onClick={onClear}>
-					Tear off receipt
+					{t('receipt.tear')}
 				</button>
 			)}
 		</>
@@ -96,6 +99,7 @@ export default function Calculator() {
 	const current = useRef(state);
 	const compact = useMedia('(max-width: 760px)');
 	const { play } = useSound();
+	const { t, rich } = useT(messages);
 
 	const hit = useCallback(
 		(key: Key) => {
@@ -133,7 +137,7 @@ export default function Calculator() {
 		return () => document.removeEventListener('keydown', onKey);
 	}, [hit]);
 
-	const value = shown(state);
+	const value = state.error ? t('error.divideByZero') : shown(state);
 	const size = state.error ? 'error' : value.length > 13 ? 's' : value.length > 9 ? 'm' : 'l';
 
 	return (
@@ -152,7 +156,7 @@ export default function Calculator() {
 					</div>
 					{state.error && (
 						<p className="calc-hint" role="alert">
-							Press any key to start again.
+							{t('error.restart')}
 						</p>
 					)}
 					<div className="calc-keys">
@@ -164,7 +168,7 @@ export default function Calculator() {
 								className="calc-key"
 								data-kind={def.kind}
 								data-pressed={pressed === def.id || undefined}
-								aria-label={def.name}
+								aria-label={def.name && t(def.name as 'keys.clear')}
 								onClick={() => hit(def.key)}
 							>
 								{def.label}
@@ -176,23 +180,20 @@ export default function Calculator() {
 				{compact ? (
 					<details className="calc-receipt calc-receipt--folded">
 						<summary>
-							Receipt <span className="calc-receipt__count">({lines.length})</span>
+							{t('receipt.title')} <span className="calc-receipt__count">({lines.length})</span>
 						</summary>
 						<Receipt lines={lines} onClear={() => setLines([])} />
 					</details>
 				) : (
 					<section className="calc-receipt" aria-labelledby="calc-receipt-title">
 						<h2 id="calc-receipt-title" className="calc-receipt__title">
-							Receipt
+							{t('receipt.title')}
 						</h2>
 						<Receipt lines={lines} onClear={() => setLines([])} />
 					</section>
 				)}
 			</div>
-			<p className="calc-help">
-				Keyboard works too: digits, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>, <kbd>Enter</kbd> for equals,{' '}
-				<kbd>Backspace</kbd> clears the entry and <kbd>Esc</kbd> clears everything.
-			</p>
+			<p className="calc-help">{rich('help', { kbd: chunks => <kbd>{chunks}</kbd> })}</p>
 		</main>
 	);
 }
