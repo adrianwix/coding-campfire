@@ -6,7 +6,6 @@ import { icons } from '../../../../site/art/icons';
 import { pauseIcon, playIcon } from '../../../../site/art/ui';
 import { useFrames, useScenery } from '../../../../site/art/useScenery';
 import type { PixelArt } from '../../../../site/art/palette';
-import { useSound } from '../../../../site/sound';
 import { carriageLayout, hollow, NEAR, paintCarriage, steamFrames } from './art';
 import { clampLength, DEFAULT_BREAK, DEFAULT_FOCUS, format, secondsLeft, type Phase } from './timer';
 import bellUrl from '../media/bell.wav?url';
@@ -99,7 +98,6 @@ function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean;
  * their -increment/-decrement buttons, #timer-label, #time-left, #start_stop, #reset and #beep.
  */
 export default function Pomodoro() {
-	const { enabled: soundOn } = useSound();
 	const compact = useMedia('(max-width: 640px)');
 	const split = useMedia('(min-width: 901px)');
 	const [focusLen, setFocusLen] = useState(DEFAULT_FOCUS);
@@ -130,7 +128,9 @@ export default function Pomodoro() {
 	// At 00:00: ring, hold the zero for a second, then start the other phase from its full length.
 	useEffect(() => {
 		if (!running || timeLeft > 0 || switchTimer.current !== undefined) return;
-		if (soundOn && beep.current) {
+		// The bell is the clock's own sound, like a drum pad: it rings whatever the header's Sound switch says
+		// (that switch covers interface sounds only).
+		if (beep.current) {
 			beep.current.currentTime = 0;
 			void beep.current.play().catch(() => {});
 		}
@@ -148,7 +148,7 @@ export default function Pomodoro() {
 			setDeadline(at + minutes * 60_000);
 			setAnnounce(ended === 'focus' ? `Focus finished. ${minutes} minute break started.` : `Break over. ${minutes} minute focus started.`);
 		}, 1000);
-	}, [running, timeLeft, phase, soundOn]);
+	}, [running, timeLeft, phase]);
 
 	useEffect(() => () => window.clearTimeout(switchTimer.current), []);
 
@@ -274,7 +274,7 @@ export default function Pomodoro() {
 						</li>
 					))}
 				</ol>
-				{!soundOn && <span className="pm-sessions__hint">Turn Sound on in the header to hear the bell.</span>}
+				<span className="pm-sessions__hint">A two-note bell rings at 00:00, even with Sound off.</span>
 			</div>
 			<p className="ps-visually-hidden" role="status">
 				{announce}
