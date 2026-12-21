@@ -172,3 +172,11 @@
 		font-size: 40px;
 	}
 }
+
+/* The lamp's sentences are prose; only the returned status word is set in mono. */
+.cr-till__status .ps-k-lamp {
+	font-family: var(--ps-sans);
+}
+.cr-till__status .cr-status {
+	font-family: var(--ps-mono);
+}
