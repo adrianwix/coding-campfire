@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { canPrefetchIdle, intentHandlers, preloadProject, whenIdle } from './prefetch';
 import { Link, Outlet, useLocation } from 'react-router';
 import { nextStop, stopForPath, type Stop } from './catalog';
 import { countRoute, indexHref, writeIndexMemory } from './indexMemory';
@@ -53,6 +54,11 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 function ProjectBar({ stop }: { stop: Stop }) {
 	const next = nextStop(stop.project.slug);
 	const back = indexHref();
+	// The Next project link's page is the likeliest next stop: fetch its chunk when the browser is idle.
+	useEffect(() => {
+		if (!canPrefetchIdle()) return;
+		return whenIdle(() => preloadProject(next.project.slug, { data: false }));
+	}, [next.project.slug]);
 	return (
 		<div className="ps-chrome ps-projectbar">
 			<div className="ps-projectbar__inner">
@@ -73,7 +79,7 @@ function ProjectBar({ stop }: { stop: Stop }) {
 					<h1 className="ps-projectbar__title" id="ps-project-title" tabIndex={-1}>
 						{stop.project.title}
 					</h1>
-					<Link className="ps-next" to={`/${next.project.slug}`}>
+					<Link className="ps-next" to={`/${next.project.slug}`} {...intentHandlers(next.project.slug)}>
 						<span>
 							Next project<span className="ps-visually-hidden">: {next.number} {next.project.title}</span>
 						</span>

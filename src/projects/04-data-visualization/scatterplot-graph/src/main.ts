@@ -1,3 +1,4 @@
+import { DATASETS, fetchJson } from '../../../../site/datasets';
 // The following Scatterplot chart is inspired by http://bl.ocks.org/weiglemc/6185069
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
@@ -19,7 +20,7 @@ interface Cyclist extends Omit<RawCyclist, 'Time'> {
 	Clock: string;
 }
 
-const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json';
+const url = DATASETS.cyclists;
 
 const ALLEGED = '#FF7143';
 const CLEAN = '#286052';
@@ -77,7 +78,7 @@ export function mount(root: HTMLElement): () => void {
 
 	function load() {
 		state.loading();
-		d3.json<RawCyclist[]>(url)
+		fetchJson<RawCyclist[]>(url)
 			.then(raw => {
 				if (cancelled || !raw) return;
 				state.clear();
