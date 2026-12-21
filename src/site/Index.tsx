@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigationType, useSearchParams } from 'react-rou
 import { isFilter, lines, stopsOnLine, type Line, type Stop } from './catalog';
 import { readIndexMemory, routesShown, writeIndexMemory } from './indexMemory';
 import { useSound } from './sound';
+import { canPrefetchIdle, intentHandlers, preloadProject, whenIdle } from './prefetch';
 import { useDocumentTitle } from './useDocumentTitle';
 import { RailwayScene } from './art/RailwayScene';
 import { Sprite } from './art/Sprite';
@@ -19,6 +20,7 @@ function Ticket({ stop }: { stop: Stop }) {
 				className="ps-ticket"
 				data-slug={stop.project.slug}
 				style={style}
+				{...intentHandlers(stop.project.slug)}
 				onClick={() => {
 					writeIndexMemory({ slug: stop.project.slug });
 					play('open');
@@ -79,6 +81,34 @@ export function Index() {
 	const filter = isFilter(requested) ? requested : 'all';
 
 	useEffect(() => writeIndexMemory({ filter }), [filter]);
+
+	// At idle time, fetch the route chunks of tickets in view (not their datasets: those wait for intent).
+	// Skipped when the visitor saves data or is on a 2G-slow connection.
+	useEffect(() => {
+		const list = listRef.current;
+		if (!list || !canPrefetchIdle() || !('IntersectionObserver' in window)) return;
+		const queue: string[] = [];
+		let cancelIdle: (() => void) | null = null;
+		const drain = () => {
+			cancelIdle = null;
+			const slug = queue.shift();
+			if (slug) preloadProject(slug, { data: false });
+			if (queue.length) cancelIdle = whenIdle(drain);
+		};
+		const io = new IntersectionObserver(entries => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				io.unobserve(entry.target);
+				queue.push((entry.target as HTMLElement).dataset.slug!);
+			}
+			if (queue.length && !cancelIdle) cancelIdle = whenIdle(drain);
+		});
+		list.querySelectorAll('[data-slug]').forEach(el => io.observe(el));
+		return () => {
+			io.disconnect();
+			cancelIdle?.();
+		};
+	}, [filter]);
 
 	// Coming back from a project (header link, breadcrumb or Back): focus the ticket the visitor left from.
 	useLayoutEffect(() => {

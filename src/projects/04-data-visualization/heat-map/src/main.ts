@@ -1,3 +1,4 @@
+import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
 
@@ -12,7 +13,7 @@ interface GlobalTemperature {
 	monthlyVariance: MonthlyVariance[];
 }
 
-const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json';
+const url = DATASETS.temperature;
 
 /** The study's diverging ramp: cold blues, a pale straw at the base temperature, warm reds. */
 const RAMP = ['#255172', '#4788a0', '#8fc8c5', '#f8e6ab', '#ffb764', '#eb7344', '#a93631'];
@@ -51,7 +52,7 @@ export function mount(root: HTMLElement): () => void {
 
 	function load() {
 		state.loading();
-		d3.json<GlobalTemperature>(url)
+		fetchJson<GlobalTemperature>(url)
 			.then(loaded => {
 				if (cancelled || !loaded) return;
 				state.clear();

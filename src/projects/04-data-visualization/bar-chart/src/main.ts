@@ -1,4 +1,4 @@
-import $ from 'jquery';
+import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
 
@@ -14,7 +14,7 @@ interface Quarter {
 	label: string;
 }
 
-const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/GDP-data.json';
+const url = DATASETS.gdp;
 
 const BAR = '#286052';
 const BAR_HOVER = '#3f7f6a';
@@ -44,7 +44,7 @@ export function mount(root: HTMLElement): () => void {
 	plot.setAttribute('aria-label', 'GDP by quarter. Use the left and right arrow keys to move between quarters, Page Up and Page Down to move by a year.');
 	chart.append(plot);
 	const state = loadState(plot);
-	let request: JQuery.jqXHR | null = null;
+	let cancelled = false;
 	let unwatch = () => {};
 	let data: Quarter[] = [];
 	let selected = -1;
@@ -64,14 +64,15 @@ export function mount(root: HTMLElement): () => void {
 
 	function load() {
 		state.loading();
-		request = $.get({ url, dataType: 'json' })
-			.done((json: GdpData) => {
+		fetchJson<GdpData>(url)
+			.then(json => {
+				if (cancelled) return;
 				state.clear();
 				data = json.data.map(([date, gdp]) => ({ date, gdp, time: new Date(date + 'T00:00:00'), label: quarterOf(date) }));
 				createChart();
 			})
-			.fail((_xhr, status) => {
-				if (status !== 'abort') state.failed(load);
+			.catch(() => {
+				if (!cancelled) state.failed(load);
 			});
 	}
 
@@ -207,7 +208,7 @@ export function mount(root: HTMLElement): () => void {
 	load();
 
 	return () => {
-		request?.abort();
+		cancelled = true;
 		unwatch();
 		d3.select(root).selectAll('*').interrupt();
 		root.replaceChildren();

@@ -1,3 +1,4 @@
+import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 
@@ -15,10 +16,8 @@ export type UsTopology = Topology<{
 }>;
 
 /** freeCodeCamp's project data: county geometry already projected (Albers USA, Alaska and Hawaii inset). */
-export const COUNTY_FILE =
-	'https://raw.githubusercontent.com/no-stack-dub-sack/testable-projects-fcc/master/src/data/choropleth_map/counties.json';
-export const EDUCATION_FILE =
-	'https://raw.githubusercontent.com/no-stack-dub-sack/testable-projects-fcc/master/src/data/choropleth_map/for_user_education.json';
+export const COUNTY_FILE = DATASETS.counties;
+export const EDUCATION_FILE = DATASETS.education;
 export const SOURCE_URL = 'https://www.ers.usda.gov/data-products/county-level-data-sets/download-data.aspx';
 
 /** The topology's own coordinate space. */
@@ -38,7 +37,7 @@ let pending: Promise<Dataset> | null = null;
 
 /** Loads both files once per visit; a failed load can be retried. */
 export function loadDataset(): Promise<Dataset> {
-	pending ??= Promise.all([d3.json<UsTopology>(COUNTY_FILE), d3.json<Education[]>(EDUCATION_FILE)])
+	pending ??= Promise.all([fetchJson<UsTopology>(COUNTY_FILE), fetchJson<Education[]>(EDUCATION_FILE)])
 		.then(([us, education]) => {
 			if (!us || !education) throw new Error('Empty response');
 			const ranked = [...education].sort((a, b) => b.bachelorsOrHigher - a.bachelorsOrHigher);

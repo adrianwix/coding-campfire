@@ -1,3 +1,4 @@
+import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 
 export interface GameNode {
@@ -20,9 +21,7 @@ export interface Game {
 	platformTotal: number;
 }
 
-// The original cdn.rawgit.com URL (a80ce8f9 of testable-projects-fcc) is dead; same commit on raw.githubusercontent.com
-export const VIDEO_GAMES =
-	'https://raw.githubusercontent.com/freeCodeCamp/testable-projects-fcc/a80ce8f9/src/data/tree_map/video-game-sales-data.json';
+export const VIDEO_GAMES = DATASETS.videoGames;
 
 export interface Platform {
 	id: string;
@@ -75,8 +74,7 @@ export const gameKey = (platform: string, name: string) => `${platform}/${name}`
 let pending: Promise<Dataset> | null = null;
 
 export function loadDataset(): Promise<Dataset> {
-	pending ??= d3
-		.json<GameNode>(VIDEO_GAMES)
+	pending ??= fetchJson<GameNode>(VIDEO_GAMES)
 		.then(root => {
 			if (!root?.children) throw new Error('Empty response');
 			const flat = root.children.flatMap(p =>

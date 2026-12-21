@@ -59,3 +59,28 @@ describe('pixel art', () => {
 		expect(paths[0].d).toBe('M0 0h2v1h-2zM1 1h1v1h-1z');
 	});
 });
+
+describe('dataset cache', () => {
+	it('shares one request per URL and forgets failures', async () => {
+		const { fetchJson, clearDatasetCache } = await import('./datasets');
+		clearDatasetCache();
+		let calls = 0;
+		let fail = true;
+		const original = globalThis.fetch;
+		globalThis.fetch = (async () => {
+			calls++;
+			if (fail) return new Response('nope', { status: 503 });
+			return new Response('{"ok":true}', { status: 200 });
+		}) as typeof fetch;
+		try {
+			await expect(fetchJson('https://example.test/a.json')).rejects.toThrow('503');
+			fail = false;
+			const [a, b] = await Promise.all([fetchJson('https://example.test/a.json'), fetchJson('https://example.test/a.json')]);
+			expect(a).toEqual({ ok: true });
+			expect(b).toBe(a);
+			expect(calls).toBe(2);
+		} finally {
+			globalThis.fetch = original;
+		}
+	});
+});

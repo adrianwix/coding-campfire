@@ -1,13 +1,13 @@
-import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Index } from './Index';
 import { Shell } from './Shell';
 import { NotFound } from './NotFound';
 import { projects, type Project } from './projects';
+import { ProjectRoute } from './RouteFrame';
 
 function element(project: Project) {
-	const Page = lazy(project.load);
-	return <Page />;
+	// Lazy pages share prefetch's one load per project; the header and project bar stay on screen.
+	return <ProjectRoute slug={project.slug} />;
 }
 
 export function App() {
@@ -21,7 +21,7 @@ export function App() {
 							key={project.slug}
 							// Some projects have their own nested routes.
 							path={project.nested ? `${project.slug}/*` : project.slug}
-							element={<Suspense fallback={<p>Loading…</p>}>{element(project)}</Suspense>}
+							element={element(project)}
 						/>
 					))}
 					<Route path="*" element={<NotFound />} />
