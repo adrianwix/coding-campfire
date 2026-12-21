@@ -10,7 +10,6 @@ const { connectDb } = await import('./db.js');
 const { mountApiIndex, mountBackend } = await import('../../../../backend/express');
 const { createBackend } = await import('./core');
 const { Thread } = await import('./models/Thread');
-const { json, redirect } = await import('../../../../backend/types');
 
 export const app = express();
 
@@ -33,11 +32,7 @@ mountApiIndex(app, 'anonymous-message-board');
 
 // Routing for API
 mountBackend(app, {
-  ...createBackend({
-    Thread,
-    // With NODE_ENV=test the thread is returned as JSON (the functional tests read it).
-    created: (_board, thread) => (process.env.NODE_ENV === 'test' ? json(thread) : redirect('/b/general/')),
-  }),
+  ...createBackend({ Thread }),
   reset: async () => void (await Thread.deleteMany({})),
 });
 

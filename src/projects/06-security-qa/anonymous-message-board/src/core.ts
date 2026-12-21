@@ -14,17 +14,24 @@ const hidden = {
 const stored = async (password: unknown): Promise<string | undefined> =>
   typeof password === 'string' && password !== '' ? hashPassword(password) : undefined;
 
+/** A thread as the API shows it: no delete_password nor reported flag, on the thread or any reply. */
+function visible(thread: Doc<IThread>) {
+  const { delete_password: _p, reported: _r, ...rest } = thread.toObject() as unknown as IThread & Record<string, unknown>;
+  return {
+    ...rest,
+    replies: rest.replies.map(({ delete_password: _rp, reported: _rr, ...reply }) => reply),
+  };
+}
+
 function fail(error: unknown): ApiResponse {
   return json({ error: error instanceof Error ? error.message : String(error) }, 404);
 }
 
 export interface Deps {
   Thread: ModelLike<IThread>;
-  /** What POST /api/threads/:board answers after creating a thread. */
-  created: (board: string, thread: Doc<IThread>) => ApiResponse;
 }
 
-export function createBackend({ Thread, created }: Deps): Backend {
+export function createBackend({ Thread }: Deps): Backend {
   return {
     routes: [
       get('/api/threads/:board', async req => {
@@ -51,7 +58,7 @@ export function createBackend({ Thread, created }: Deps): Backend {
         } catch (err) {
           return fail(err);
         }
-        return created(board, thread);
+        return json(visible(thread));
       }),
 
       put('/api/threads/:board', async req => {
@@ -88,7 +95,7 @@ export function createBackend({ Thread, created }: Deps): Backend {
           if (!thread) return json({ error: 'Thread not found' }, 404);
           thread.replies.unshift({ text, delete_password: await stored(delete_password) } as IReply);
           thread.bumped_on = new Date();
-          return json(await thread.save());
+          return json(visible(await thread.save()));
         } catch (err) {
           return fail(err);
         }
@@ -102,7 +109,7 @@ export function createBackend({ Thread, created }: Deps): Backend {
           const reply = thread.replies.find(r => String(r._id) === reply_id);
           if (!reply) return json({ error: 'Reply not found' }, 404);
           reply.reported = true;
-          return json(await thread.save());
+          return json(visible(await thread.save()));
         } catch (err) {
           return fail(err);
         }
@@ -117,7 +124,7 @@ export function createBackend({ Thread, created }: Deps): Backend {
           if (!reply) return json({ error: 'Reply not found' }, 404);
           if (await verifyPassword(delete_password, reply.delete_password)) {
             reply.text = '[deleted]';
-            return json(await thread.save());
+            return json(visible(await thread.save()));
           }
           return json({ error: 'Invalid Password' }, 404);
         } catch (err) {

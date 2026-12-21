@@ -3,7 +3,7 @@
 
 Project Anon Message Board
 
-1) Set `NODE_ENV` to `test` when running tests (the test file does this itself): `POST /api/threads/:board` then returns the new thread as JSON instead of redirecting to `/b/general/`. `MONGO_URI` points to your database (in `.env`).
+1) `MONGO_URI` points to your database (in `.env`). `POST /api/threads/:board` answers the new thread as JSON (without `delete_password` or `reported`), on the Node server and in the browser alike.
 2) Routing lives in `src/core.ts`, shared by the Express server and the in-browser backend (`src/browser.ts`).
 3) Security features (helmet: same-origin frames, no DNS prefetching, same-origin referrer) are in `src/server.ts`.
 4) Functional tests are in `tests/2_functional-tests.ts`.
