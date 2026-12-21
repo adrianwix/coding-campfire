@@ -19,3 +19,17 @@
 		width: 100%;
 	}
 }
+
+/* Bootstrap 5 dropped .jumbotron; same look as Bootstrap 4.1 */
+.jumbotron {
+	padding: 2rem 1rem;
+	margin-bottom: 2rem;
+	background-color: #e9ecef;
+	border-radius: 0.3rem;
+}
+
+@media (min-width: 576px) {
+	.jumbotron {
+		padding: 4rem 2rem;
+	}
+}
