@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { JsonView } from './JsonView';
 import { SourceTag, type Source } from './SourceTag';
 import { StatusLamp } from './StatusLamp';
+import { useT } from '../i18n';
+import { kitMessages } from './i18n';
 import './kit.css';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -36,6 +38,7 @@ function statusState(status: number | undefined, pending: boolean | undefined, e
  */
 export function RequestTicket({ method, path, body, status, response, pending, error, source = 'live' }: RequestTicketProps) {
 	const [copied, setCopied] = useState(false);
+	const { t } = useT(kitMessages);
 	const lamp = statusState(status, pending, error);
 	const copy = async () => {
 		try {
@@ -48,12 +51,12 @@ export function RequestTicket({ method, path, body, status, response, pending, e
 	};
 	const sent = body ? Object.entries(body).filter(([, v]) => v !== undefined && v !== '') : [];
 	return (
-		<article className="ps-k-ticket" aria-label="Request and response">
+		<article className="ps-k-ticket" aria-label={t('ticket.label')}>
 			<div className="ps-k-ticket__top">
 				<div className="ps-k-ticket__head">
 					<SourceTag source={source} />
 					<button type="button" className="ps-k-ticket__copy" onClick={copy}>
-						{copied ? 'Copied' : 'Copy path'}
+						{copied ? t('ticket.copied') : t('ticket.copy')}
 					</button>
 				</div>
 				<p className="ps-k-ticket__line">
@@ -74,13 +77,13 @@ export function RequestTicket({ method, path, body, status, response, pending, e
 			<div className="ps-k-ticket__bottom" aria-live="polite">
 				<p className="ps-k-ticket__status">
 					<StatusLamp state={lamp}>
-						{pending ? 'Sending…' : error ? 'Failed' : status === undefined ? 'Not sent yet' : `${status}`}
+						{pending ? t('ticket.sending') : error ? t('ticket.failed') : status === undefined ? t('ticket.notSent') : `${status}`}
 					</StatusLamp>
 				</p>
 				{error ? (
 					<p className="ps-k-ticket__error">{error}</p>
 				) : response !== undefined && !pending ? (
-					<JsonView value={response} label="Response body" />
+					<JsonView value={response} label={t('ticket.body')} />
 				) : null}
 			</div>
 		</article>

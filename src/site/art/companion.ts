@@ -35,7 +35,7 @@ export interface Companion {
 	campWidth: readonly [number, number];
 	/** Columns from the camp's left edge to the tent. */
 	tentX: number;
-	/** How the scene's description names it. */
+	/** How the scene's description names it, in English (translations: `companion.<id>` in site.i18n.ts). */
 	label: string;
 }
 
@@ -70,4 +70,6 @@ function pick(): CompanionId {
 	return CAMP_COMPANION;
 }
 
-export const companion: Companion = companions[pick()];
+/** The companion in the scene; its description in each language is `companion.<id>` in site.i18n.ts. */
+export const companionId: CompanionId = pick();
+export const companion: Companion = companions[companionId];

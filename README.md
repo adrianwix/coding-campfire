@@ -65,13 +65,19 @@ Projects that use MongoDB on Node connect to `MONGO_URI` from their `.env` if it
 a temporary in-memory database, so they run with no setup. Each project's `.env.example` lists its
 variables; the hackathon's Node API needs `ANTHROPIC_API_KEY` for its `/api/analyze` route.
 
+## Languages
+
+The site is in English (at the root), Spanish (`/es/…`) and German (`/de/…`), with a switcher in the header.
+Messages live next to the code in `i18n.ts` files, typed against English. **Translating a project:** see
+[docs/i18n.md](docs/i18n.md#translating-a-project).
+
 ## Deploy
 
 The site is hosted on GitHub Pages at <https://adrianwix.github.io/coding-campfire/>.
 
 - `.github/workflows/deploy.yml` runs on every push to `main` (and by hand via *Run workflow*): `npm ci`, typecheck, tests, then `BASE_URL=/coding-campfire/ npm run build`, and publishes `dist/` with `actions/deploy-pages`.
 - `.github/workflows/ci.yml` runs the same typecheck, tests and build on pull requests, without deploying.
-- The build writes `404.html` (a copy of `index.html`, so a hard reload of a deep link such as `/coding-campfire/drum-machine` still renders the route), `sw.js` (the in-browser backends, scoped to `/coding-campfire/`) and `.nojekyll`.
+- The build writes `404.html` (a copy of `index.html`, so a hard reload of a nested link such as `/coding-campfire/issue-tracker/apitest` still renders the route), `<slug>.html` for every page so direct links answer 200, the same under `es/` and `de/` (plus `es.html`, `de.html`) with each language's `<html lang>`, title, description and `hreflang` alternates, `sw.js` (the in-browser backends, scoped to `/coding-campfire/`) and `.nojekyll`.
 
 One-time manual step: in the repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 

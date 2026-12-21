@@ -109,3 +109,11 @@ describe('dataset cache', () => {
 		}
 	});
 });
+
+describe('companion descriptions', () => {
+	it('match the English companion labels in site.i18n.ts', async () => {
+		const { companions } = await import('./art/companion');
+		const { siteMessages } = await import('./site.i18n');
+		for (const [id, c] of Object.entries(companions)) expect(siteMessages.en.companion[id as keyof typeof siteMessages.en.companion]).toBe(c.label);
+	});
+});

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, ViewTransition } from 'react';
 import { intentHandlers } from './prefetch';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { stopForPath, type Stop } from './catalog';
 import { navDirection, pageKey } from './navDirection';
 import { ProjectHead, ProjectStrip } from './ProjectNav';
@@ -9,6 +9,10 @@ import { SoundProvider, useSound } from './sound';
 import { Sprite } from './art/Sprite';
 import { campfire, speakerOff, speakerOn } from './art/ui';
 import { useDocumentTitle } from './useDocumentTitle';
+import { Link, splitLocale, useT } from './i18n';
+import { LanguageSwitcher } from './i18n/LanguageSwitcher';
+import { applyHead, pageHead } from './i18n/head';
+import { siteMessages } from './site.i18n';
 import { ThemeToggle } from './ThemeToggle';
 import './styles/site.css';
 import './styles/palette.css';
@@ -20,12 +24,13 @@ const repo = 'https://github.com/adrianwix/coding-campfire';
 
 function SoundToggle() {
 	const { enabled, toggle } = useSound();
+	const { t } = useT(siteMessages);
 	return (
 		<button type="button" className="ps-sound" aria-pressed={enabled} onClick={toggle}>
 			<Sprite art={enabled ? speakerOn : speakerOff} scale={2} className="ps-sound__icon" />
-			<span className="ps-visually-hidden">Sound</span>
+			<span className="ps-visually-hidden">{t('header.sound')}</span>
 			<span aria-hidden="true" className="ps-sound__state">
-				Sound {enabled ? 'on' : 'off'}
+				{t(enabled ? 'header.soundOn' : 'header.soundOff')}
 			</span>
 		</button>
 	);
@@ -33,6 +38,7 @@ function SoundToggle() {
 
 function SiteHeader({ stop }: { stop?: Stop }) {
 	const back = indexHref();
+	const { t } = useT(siteMessages);
 	return (
 		<header className="ps-chrome ps-header">
 			<div className="ps-header__inner">
@@ -40,15 +46,16 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 					<Sprite art={campfire} scale={2} className="ps-brand__mark" />
 					<span className="ps-brand__name">Coding Campfire</span>
 				</Link>
-				<span className="ps-header__tag">A freeCodeCamp project collection</span>
-				<nav aria-label="Site" className="ps-header__nav">
+				<span className="ps-header__tag">{t('header.tag')}</span>
+				<nav aria-label={t('header.nav')} className="ps-header__nav">
 					<Link
 						to={{ ...back, hash: '#projects' }}
 						state={stop ? { focus: stop.project.slug } : undefined}
 						className="ps-header__link"
 					>
-						Projects
+						{t('header.projects')}
 					</Link>
+					<LanguageSwitcher />
 					<ThemeToggle />
 					<SoundToggle />
 				</nav>
@@ -58,20 +65,23 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 }
 
 function SiteFooter({ stop }: { stop?: Stop }) {
+	const { t, tree } = useT(siteMessages);
 	return (
 		<footer className="ps-chrome ps-footer">
 			<div className="ps-footer__inner">
 				<p>
-					freeCodeCamp certification projects, 2018–2019, rebuilt in TypeScript.{' '}
+					{t('footer.about')}{' '}
 					{stop ? (
-						<a href={`${repo}/tree/main/${stop.project.dir}`}>Source for {stop.project.title}</a>
+						<a href={`${repo}/tree/main/${stop.project.dir}`}>
+							{t('footer.sourceFor', { title: tree.projects[stop.project.slug as ProjectSlug].title })}
+						</a>
 					) : (
-						<a href={repo}>Source on GitHub</a>
+						<a href={repo}>{t('footer.source')}</a>
 					)}
 				</p>
 				<p className="ps-footer__note">
 					<Link to="/thank-you" {...intentHandlers('thank-you')}>
-						A thank-you to freeCodeCamp
+						{t('footer.thanks')}
 					</Link>
 				</p>
 			</div>
@@ -79,13 +89,18 @@ function SiteFooter({ stop }: { stop?: Stop }) {
 	);
 }
 
+type ProjectSlug = keyof typeof siteMessages.en.projects;
+
 function ProjectTitle({ stop }: { stop: Stop }) {
-	useDocumentTitle(`${stop.number} ${stop.project.title} · Coding Campfire`);
+	const { t, tree } = useT(siteMessages);
+	useDocumentTitle(t('meta.projectTitle', { number: stop.number, title: tree.projects[stop.project.slug as ProjectSlug].title }));
 	return null;
 }
 
 export function Shell() {
-	const { pathname } = useLocation();
+	// Pages are the same in every language: the locale prefix (/es, /de) is not part of the page.
+	const { path: pathname } = splitLocale(useLocation().pathname);
+	const { t, locale } = useT(siteMessages);
 	const stop = stopForPath(pathname);
 	const page = pageKey(pathname);
 	const lastPath = useRef(pathname);
@@ -113,11 +128,18 @@ export function Shell() {
 		if (stop) writeIndexMemory({ slug: stop.project.slug });
 	}, [stop]);
 
+	// Description, canonical and hreflang alternates for this page and language (the build writes the
+	// same into each page's HTML file; this keeps them right after in-app navigation).
+	useEffect(() => {
+		const slug = page === 'index' ? null : page;
+		applyHead(pageHead(slug, locale, import.meta.env.BASE_URL, window.location.origin));
+	}, [page, locale]);
+
 	return (
 		<SoundProvider>
 			<div className="ps-app">
 				<a className="ps-chrome ps-skip" href="#content">
-					Skip to content
+					{t('header.skip')}
 				</a>
 				<SiteHeader stop={stop} />
 				{stop && <ProjectStrip stop={stop} />}

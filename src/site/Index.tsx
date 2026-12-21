@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, ViewTransition, type CSSProperties } from 'react';
-import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
-import { isFilter, lines, stopsOnLine, type Line, type Stop } from './catalog';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router';
+import { isFilter, lines, stops, stopsOnLine, type Line, type Stop } from './catalog';
 import { readIndexMemory, routesShown, writeIndexMemory } from './indexMemory';
 import { useSound } from './sound';
 import { canPrefetchIdle, intentHandlers, preloadProject, whenIdle } from './prefetch';
@@ -9,10 +9,14 @@ import { RailwayScene } from './art/RailwayScene';
 import { Sprite } from './art/Sprite';
 import { icons } from './art/icons';
 import { arrowRight, campfire } from './art/ui';
+import { Link, useT } from './i18n';
+import { useNames } from './names';
+import { siteMessages } from './site.i18n';
 import './styles/index.css';
 
 function Ticket({ stop }: { stop: Stop }) {
 	const { play } = useSound();
+	const names = useNames();
 	const style = { '--line': stop.line.color, '--line-text': stop.line.text } as CSSProperties;
 	return (
 		<li className="ps-ticket-slot">
@@ -35,10 +39,10 @@ function Ticket({ stop }: { stop: Stop }) {
 							<Sprite art={icons[stop.project.slug]} scale={4} />
 						</ViewTransition>
 					</span>
-					<span className="ps-ticket__name">{stop.short}</span>
+					<span className="ps-ticket__name">{names.short(stop.project.slug)}</span>
 				</span>
 				<span className="ps-ticket__stub" aria-hidden="true">
-					<span>{stop.line.name}</span>
+					<span>{names.line(stop.line.id)}</span>
 				</span>
 			</Link>
 		</li>
@@ -50,15 +54,17 @@ function LineRow({ line }: { line: Line }) {
 	const first = stops[0].number;
 	const last = stops[stops.length - 1].number;
 	const style = { '--line': line.color, '--line-text': line.text } as CSSProperties;
+	const { t } = useT(siteMessages);
+	const names = useNames();
 	return (
 		<section className="ps-line" aria-labelledby={`line-${line.id}`} style={style}>
 			<div className="ps-line__head">
 				<span className="ps-line__marker" aria-hidden="true" />
 				<h3 className="ps-line__name" id={`line-${line.id}`}>
-					{line.name}
+					{names.line(line.id)}
 				</h3>
 				<span className="ps-line__range">
-					<span className="ps-visually-hidden">Tickets </span>
+					<span className="ps-visually-hidden">{t('index.tickets')} </span>
 					{first === last ? first : `${first}–${last}`}
 				</span>
 				<span className="ps-line__track" aria-hidden="true" />
@@ -72,10 +78,12 @@ function LineRow({ line }: { line: Line }) {
 	);
 }
 
-const filters = [{ id: 'all', name: 'All' }, ...lines.map(l => ({ id: l.id, name: l.name }))];
+const filters = ['all', ...lines.map(l => l.id)];
 
 export function Index() {
-	useDocumentTitle('Coding Campfire · freeCodeCamp projects by Adrian Wix');
+	const { t } = useT(siteMessages);
+	const names = useNames();
+	useDocumentTitle(t('meta.title'));
 	const [params, setParams] = useSearchParams();
 	const location = useLocation();
 	const navType = useNavigationType();
@@ -182,7 +190,7 @@ export function Index() {
 			<section className="ps-hero" aria-labelledby="ps-hero-title">
 				<div className="ps-hero__copy">
 					<h1 className="ps-hero__title" id="ps-hero-title">
-						The start of my developer journey from 2018, with a new coat of paint.
+						{t('index.hero')}
 					</h1>
 				</div>
 				<RailwayScene className="ps-hero__scene" />
@@ -193,15 +201,14 @@ export function Index() {
 					<Sprite art={campfire} scale={3} className="ps-why__icon" />
 					<div className="ps-why__body">
 						<h2 className="ps-why__title" id="ps-why-title">
-							Why this exists
+							{t('index.whyTitle')}
 						</h2>
 						<p className="ps-why__text">
-							In 2018 I started learning web development in Venezuela, through blackouts and painfully slow internet.
-							freeCodeCamp was free, and it changed my life.
+							{t('index.whyText')}
 						</p>
 					</div>
 					<Link to="/thank-you" className="ps-why__link" {...intentHandlers('thank-you')}>
-						Read the note
+						{t('index.readNote')}
 						<Sprite art={arrowRight} scale={2} />
 					</Link>
 				</div>
@@ -210,26 +217,26 @@ export function Index() {
 			<section className="ps-index" id="projects" aria-labelledby="ps-index-title">
 				<div className="ps-index__head">
 					<h2 className="ps-index__title" id="ps-index-title">
-						Project index
+						{t('index.title')}
 					</h2>
-					<div className="ps-filters" role="group" aria-label="Show line">
-						{filters.map(f => (
+					<div className="ps-filters" role="group" aria-label={t('index.filters')}>
+						{filters.map(id => (
 							<button
-								key={f.id}
+								key={id}
 								type="button"
 								className="ps-filter"
-								aria-pressed={filter === f.id}
-								onClick={() => choose(f.id)}
+								aria-pressed={filter === id}
+								onClick={() => choose(id)}
 							>
-								{f.name}
+								{id === 'all' ? t('index.all') : names.line(id)}
 							</button>
 						))}
 					</div>
 				</div>
 				<p className="ps-visually-hidden" role="status">
 					{filter === 'all'
-						? 'Showing all 26 projects.'
-						: `Showing the ${lines.find(l => l.id === filter)!.name} line: ${stopsOnLine(filter).length} ${stopsOnLine(filter).length === 1 ? 'project' : 'projects'}.`}
+						? t('index.showingAll', { count: stops.length })
+						: t('index.showingLine', { line: names.line(filter), count: stopsOnLine(filter).length })}
 				</p>
 				<div ref={listRef} className="ps-index__lines">
 					{lines

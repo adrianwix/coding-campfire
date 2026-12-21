@@ -15,7 +15,17 @@
  * - `watchWidth(el, onChange)`: calls `onChange(width)` now and after every width change (debounced to a
  *   frame); returns a disconnect function.
  * - `prefersReducedMotion()`.
+ * - `chartText(catalog)`: a translator for the page's language (`t`, `format`), for text a chart draws
+ *   outside React (axis labels, tooltips, table headings).
  */
+
+import { getLocale, translator, type Catalog, type MessageTree, type Translator } from '../i18n';
+import { dataViewMessages } from './i18n';
+
+/** A translator for `catalog` in the current page's language, for charts mounted outside React. */
+export function chartText<E extends MessageTree>(catalog: Catalog<E>): Translator<E> {
+	return translator(catalog, getLocale());
+}
 
 export interface StripPart {
 	text: string;
@@ -141,17 +151,20 @@ export function loadState(parent: HTMLElement) {
 	const el = document.createElement('p');
 	el.className = 'dv-state';
 	return {
-		loading(text = 'Loading the dataset…') {
+		loading(text = chartText(dataViewMessages).t('loading')) {
 			el.replaceChildren(text);
 			parent.append(el);
 		},
 		failed(retry: () => void) {
+			// The message's <retry>…</retry> span becomes the button.
+			const text = chartText(dataViewMessages).t('failed');
+			const [, before = text, label = '', after = ''] = /^([\s\S]*?)<retry>([\s\S]*?)<\/retry>([\s\S]*)$/.exec(text) ?? [];
 			const button = document.createElement('button');
 			button.type = 'button';
 			button.className = 'dv-button';
-			button.textContent = 'Try again';
+			button.textContent = label;
 			button.addEventListener('click', retry);
-			el.replaceChildren("The dataset didn't load. Check your connection, then ", button);
+			el.replaceChildren(before, button, after);
 			parent.append(el);
 		},
 		clear() {

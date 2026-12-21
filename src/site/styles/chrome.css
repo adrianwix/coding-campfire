@@ -137,7 +137,8 @@
 		clip-path: inset(50%);
 	}
 }
-/* "Coding Campfire" plus Projects and the day/night and sound switches fit a 360 px phone at this size. */
+/* Phones: the campfire mark stands for the brand (its name stays for screen readers), so Projects,
+   the language switcher and the header's toggles fit from 320 px in every language. */
 @media (max-width: 420px) {
 	.ps-header__inner {
 		gap: 2px;
@@ -146,7 +147,12 @@
 		gap: 6px;
 	}
 	.ps-brand__name {
-		font-size: 21px;
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.ps-header__nav {
 		gap: 0;
@@ -157,11 +163,6 @@
 	.ps-sound {
 		justify-content: center;
 		padding: 0 6px;
-	}
-}
-@media (max-width: 359px) {
-	.ps-brand__mark {
-		display: none;
 	}
 }
 

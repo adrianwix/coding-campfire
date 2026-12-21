@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { lantern, stationSign, train, bench } from './characters';
-import { companion } from './companion';
+import { companion, companionId } from './companion';
 import { bakeFirelight, campWidth, dayLight, layoutCamp, nightLight, paintCamp, paintFireFrame, type CampLight, type Firelight } from './camp';
 import { layoutScene, night, paintCatenary, paintClouds, paintLand, paintSky, paintStation, scene } from './landscape';
 import { distant, isLit, lampGlow, paintNightSky, paintTwinkles, relightCanvas, twinkleStars, type Lit } from './night';
@@ -10,6 +10,8 @@ import { useTheme } from '../theme';
 import { SceneryToggle } from './SceneryToggle';
 import { useFrames, useScenery } from './useScenery';
 import type { PixelArt } from './palette';
+import { useT } from '../i18n';
+import { siteMessages } from '../site.i18n';
 
 
 const size = (art: PixelArt) => ({ w: Math.max(...art.rows.map(r => r.length)), h: art.rows.length });
@@ -42,6 +44,7 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 	const dark = useTheme() === 'dark';
 	const [width, setWidth] = useState(0);
 	const { moving, paused, reduced, togglePaused } = useScenery();
+	const { t: tr } = useT(siteMessages);
 	const tick = useFrames(SEQUENCE.length * 2 * 4, TICK_MS, moving);
 
 	useLayoutEffect(() => {
@@ -139,11 +142,11 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 
 	return (
 		<div ref={box} className={`ps-scene ${className}`} style={style} data-moving={moving || undefined}>
-			<div className="ps-scene__art" role="img" aria-label={
-					dark
-						? `A red and cream local train waits at a small mountain station under the moon; past the platform's end, ${companion.label}.`
-						: `A red and cream local train waits at a small mountain station at sunset; past the platform's end, ${companion.label}.`
-				}>
+			<div
+				className="ps-scene__art"
+				role="img"
+				aria-label={tr(dark ? 'scene.heroNight' : 'scene.hero', { companion: tr(`companion.${companionId}`) })}
+			>
 				<canvas ref={sky} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
 				<canvas ref={stars} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
 				<div

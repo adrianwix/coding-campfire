@@ -1,15 +1,19 @@
 import { Component, Suspense, use, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { stopBySlug } from './catalog';
-import { forgetProject, loadProject, sitePages } from './prefetch';
+import { forgetProject, loadProject } from './prefetch';
+import { useT, type Translator } from './i18n';
+import { siteMessages } from './site.i18n';
 import { Sprite } from './art/Sprite';
 import { miniTrain } from './art/ui';
 import './styles/route.css';
 
 /** What the wait and error messages call a route: the ticket number and title, or the page's title. */
-function routeName(slug: string, fallback: string): string {
+function routeName(slug: string, fallback: 'route.theProject' | 'route.thisProject', tr: Translator<typeof siteMessages.en>): string {
+	const names = tr.tree.projects as Record<string, { title: string } | undefined>;
 	const stop = stopBySlug.get(slug);
-	if (stop) return `${stop.number} ${stop.project.title}`;
-	return sitePages[slug]?.title ?? fallback;
+	const title = names[slug]?.title;
+	if (stop && title) return `${stop.number} ${title}`;
+	return title ?? tr.t(fallback);
 }
 
 /** Renders a project's lazy page; suspends only while its chunk is still on its way. */
@@ -25,6 +29,7 @@ function ProjectPage({ slug }: { slug: string }) {
  */
 export function RouteLoading({ slug }: { slug: string }) {
 	const [late, setLate] = useState(false);
+	const tr = useT(siteMessages);
 	useEffect(() => {
 		const id = window.setTimeout(() => setLate(true), 300);
 		return () => window.clearTimeout(id);
@@ -37,9 +42,7 @@ export function RouteLoading({ slug }: { slug: string }) {
 						<div className="ps-route-wait__track" aria-hidden="true">
 							<Sprite art={miniTrain} scale={3} className="ps-route-wait__train" />
 						</div>
-						<p>
-							Loading {routeName(slug, 'the project')}…
-						</p>
+						<p>{tr.t('route.loading', { name: routeName(slug, 'route.theProject', tr) })}</p>
 					</>
 				)}
 			</div>
@@ -76,21 +79,24 @@ class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
 	render() {
 		if (!this.state.error) return this.props.children;
-		return (
-			<div className="ps-route-wait">
-				<div className="ps-route-error" role="alert">
-					<h2>This train didn’t arrive</h2>
-					<p>
-						{routeName(this.props.slug, 'This project')} couldn’t load. Check your connection,
-						then try again.
-					</p>
-					<button type="button" className="ps-route-error__retry" onClick={this.retry}>
-						{this.state.attempts >= 1 ? 'Reload the page' : 'Retry'}
-					</button>
-				</div>
-			</div>
-		);
+		return <RouteError slug={this.props.slug} again={this.state.attempts >= 1} retry={this.retry} />;
 	}
+}
+
+function RouteError({ slug, again, retry }: { slug: string; again: boolean; retry: () => void }) {
+	const tr = useT(siteMessages);
+	const { t } = tr;
+	return (
+		<div className="ps-route-wait">
+			<div className="ps-route-error" role="alert">
+				<h2>{t('route.failedTitle')}</h2>
+				<p>{t('route.failed', { name: routeName(slug, 'route.thisProject', tr) })}</p>
+				<button type="button" className="ps-route-error__retry" onClick={retry}>
+					{again ? t('route.reload') : t('route.retry')}
+				</button>
+			</div>
+		</div>
+	);
 }
 
 /** One project's content area: error boundary, then a Suspense boundary with the in-world wait. */

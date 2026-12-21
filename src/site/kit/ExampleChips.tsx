@@ -1,3 +1,5 @@
+import { useT } from '../i18n';
+import { kitMessages } from './i18n';
 import './kit.css';
 
 export interface Example {
@@ -15,7 +17,9 @@ export interface ExampleChipsProps {
 }
 
 /** A labeled row of example inputs (usually the freeCodeCamp test cases). One click fills and runs. */
-export function ExampleChips({ examples, onPick, label = 'Examples' }: ExampleChipsProps) {
+export function ExampleChips({ examples, onPick, label: given }: ExampleChipsProps) {
+	const { t } = useT(kitMessages);
+	const label = given ?? t('examples');
 	return (
 		<div className="ps-k-chips" role="group" aria-label={label}>
 			<span className="ps-k-chips__label" aria-hidden="true">

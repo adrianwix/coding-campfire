@@ -356,6 +356,8 @@
 .ps-ticket__name {
 	font: 700 18px/1.2 var(--ps-sans);
 	text-align: center;
+	/* Long German compounds hyphenate (the page sets <html lang>); anywhere is the last resort. */
+	hyphens: auto;
 	overflow-wrap: anywhere;
 	text-wrap: balance;
 }
