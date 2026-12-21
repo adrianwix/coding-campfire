@@ -11,6 +11,26 @@ branches to see what changed.
 The **Spec** links point to the project's user stories in the freeCodeCamp curriculum as it was in
 late 2018.
 
+## Running the projects
+
+Everything is TypeScript, and every project is an npm workspace named after its folder.
+Requires Node 22 or newer.
+
+```sh
+npm install                          # once, at the repo root
+npm run dev -w pomodoro-clock        # browser projects: Vite dev server
+npm run dev -w url-shortener-microservice   # Node projects: API server with reload
+npm test -w issue-tracker            # a single project's tests
+
+npm run typecheck                    # all projects
+npm run build
+npm test
+```
+
+Projects that use MongoDB connect to `MONGO_URI` from their `.env` if it is set and otherwise start
+a temporary in-memory database, so they run with no setup. Each project's `.env.example` lists its
+variables; the hackathon app needs `ANTHROPIC_API_KEY` for its video analysis.
+
 ## JavaScript Algorithms and Data Structures
 
 | Project | Spec |
@@ -23,8 +43,7 @@ late 2018.
 
 ## Front End Libraries
 
-The first four are React apps (Create React App): run with `yarn && yarn start` inside the project folder.
-The Pomodoro Clock was built on CodePen with p5.js: open its `index.html` in a browser.
+React + Vite apps; the Pomodoro Clock (originally on CodePen) uses p5.js.
 
 | Project | Spec |
 |---|---|
@@ -36,7 +55,7 @@ The Pomodoro Clock was built on CodePen with p5.js: open its `index.html` in a b
 
 ## Data Visualization
 
-Plain HTML + D3 loaded from a CDN. Open `index.html` in a browser.
+D3 7 + Vite.
 
 | Project | Spec |
 |---|---|
@@ -48,7 +67,7 @@ Plain HTML + D3 loaded from a CDN. Open `index.html` in a browser.
 
 ## APIs and Microservices
 
-Node + Express apps, originally hosted on Glitch. Run with `npm install && npm start`.
+Express 5 APIs, originally hosted on Glitch.
 
 | Project | Spec |
 |---|---|
@@ -60,8 +79,7 @@ Node + Express apps, originally hosted on Glitch. Run with `npm install && npm s
 
 ## Information Security and Quality Assurance
 
-Node + Express + MongoDB apps with Chai tests, originally hosted on Glitch. Each needs a `.env`
-(see the project's README or `.env.example`).
+Express 5 + MongoDB apps with mocha/chai tests, originally hosted on Glitch.
 
 | Project | Spec |
 |---|---|
