@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import { layoutScene, paintClouds, paintLand, paintSky } from '../../../../../../site/art/landscape';
 import { Sprite } from '../../../../../../site/art/Sprite';
-import { catSit } from '../../../../../../site/art/characters';
+import { tigerSmall } from '../../../../../../site/art/tiger';
 
 /** The view out of the window before a film is loaded: the branch line's own golden-hour country. */
 function Countryside() {
@@ -41,7 +41,7 @@ interface ObservationWindowProps {
 	onAudioError?: () => void;
 	/** The song: loading (asked to play, still buffering), playing, or stopped. */
 	onAudioState?: (state: AudioState) => void;
-	/** Sits on the sill at the bottom right (the cat). */
+	/** Sits on the sill at the bottom right (the tiger). */
 	sill?: boolean;
 	ref?: Ref<WindowHandle>;
 }
@@ -112,7 +112,7 @@ export function ObservationWindow({ video, videoLabel, audio, autoPlay, playRequ
 						</>
 					)}
 				</div>
-				{sill && <Sprite art={catSit} scale={3} className="vm-window__cat" />}
+				{sill && <Sprite art={tigerSmall} scale={3} className="vm-window__tiger" />}
 			</div>
 			<audio ref={audioRef} id="audio-element" src={audio || undefined} preload="none"
 				loop

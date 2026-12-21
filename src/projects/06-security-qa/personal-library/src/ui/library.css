@@ -46,7 +46,7 @@
 	color: var(--ps-link);
 }
 
-/* The shelf: a wooden board under the books, the cat asleep on the top-right corner. */
+/* The shelf: a wooden board under the books, the tiger asleep on the top-right corner. */
 .lb-shelf {
 	position: relative;
 	min-height: 240px;
@@ -58,7 +58,7 @@
 		inset 0 -6px 0 var(--ps-art-wood),
 		var(--ps-drop);
 }
-.lb-shelf__cat {
+.lb-shelf__tiger {
 	position: absolute;
 	top: 12px;
 	right: 20px;

@@ -1,6 +1,6 @@
 import { palette, type PaletteKey } from '../art/palette';
 import { dusk, rng, scene } from '../art/landscape';
-import { catFrames, catSitBlink, catSleep } from '../art/characters';
+import { tigerSleep, tigerSmallFrames, tigerSmallIdle } from '../art/tiger';
 import { paint } from '../art/pixels';
 
 /*
@@ -159,11 +159,9 @@ function seatedFigure(ctx: Ctx, x: number, y: number, body: string, edge: string
 	rect(ctx, edge, x + 2, y - 12, 9, 1);
 }
 
-function catSit(ctx: Ctx, x: number, y: number, frame: number, flip = false) {
-	// Tail swish, then a long rest with one blink (as on the index).
-	const seq = [0, 1, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0];
-	const art = [...catFrames, catSitBlink][seq[frame % seq.length]];
-	paint(ctx, art, x, y, flip);
+function tigerSit(ctx: Ctx, x: number, y: number, frame: number, flip = false) {
+	// Tail flick, then a long rest with a blink and an ear twitch (as on the index).
+	paint(ctx, tigerSmallFrames[tigerSmallIdle[frame % tigerSmallIdle.length]], x, y, flip);
 }
 
 /** Flame for candles and campfires: three shapes that alternate. */
@@ -187,7 +185,7 @@ function flame(ctx: Ctx, x: number, base: number, size: number, frame: number) {
 /**
  * 2018: a blackout night in Venezuela. Over a young learner's shoulder: an old laptop with a slow loading
  * bar and a campfire on screen, a candle, a dark city with no lights in the window, a water bucket on the
- * floor and the ginger cat asleep on the desk.
+ * floor and the tiger asleep on the desk.
  */
 export function paintBlackout(ctx: Ctx, frame: number) {
 	const W = VIGNETTE_W;
@@ -287,8 +285,8 @@ export function paintBlackout(ctx: Ctx, frame: number) {
 	rect(ctx, k('k'), cx, 51, 1, 2);
 	flame(ctx, cx, 50, 6, frame + 1);
 
-	// The cat, asleep at the far end of the desk.
-	paint(ctx, catSleep, 135, 55);
+	// The tiger, asleep at the far end of the desk.
+	paint(ctx, tigerSleep, 134, 55);
 
 	// Over the shoulder: the learner, lit from the screen and candle on the right.
 	personBack(ctx, 38, 58, { hair: k('k'), hairLit: k('N'), skin: k('l'), shirt: k('B'), shirtLit: k('b') }, false);
@@ -296,7 +294,7 @@ export function paintBlackout(ctx: Ctx, frame: number) {
 
 /**
  * The work years, golden hour: the same person, grown up, at a startup desk with headphones; a neural
- * network on the monitor with a signal passing through it, a GPU on the desk, a plant, and the cat on
+ * network on the monitor with a signal passing through it, a GPU on the desk, a plant, and the tiger on
  * the windowsill.
  */
 export function paintWorkYears(ctx: Ctx, frame: number) {
@@ -338,8 +336,8 @@ export function paintWorkYears(ctx: Ctx, frame: number) {
 	rect(ctx, k('s'), wx - 2, wy + wh + 1, ww + 4, 3);
 	rect(ctx, k('S'), wx - 2, wy + wh + 4, ww + 4, 1);
 
-	// The cat on the sill, against the sunset.
-	catSit(ctx, wx + 34, wy + wh + 1 - 16, frame);
+	// The tiger on the sill, against the sunset.
+	tigerSit(ctx, wx + 33, wy + wh + 1 - 16, frame);
 
 	// A shelf with books and the plant.
 	rect(ctx, k('n'), 112, 30, 40, 2);
@@ -428,7 +426,7 @@ export function paintWorkYears(ctx: Ctx, frame: number) {
 }
 
 /**
- * To the young reader: a night hill, someone at a telescope with the cat beside them, and the Moon with a
+ * To the young reader: a night hill, someone at a telescope with the tiger beside them, and the Moon with a
  * tiny base being built on its rim, a crane light blinking.
  */
 export function paintMoon(ctx: Ctx, frame: number) {
@@ -495,8 +493,8 @@ export function paintMoon(ctx: Ctx, frame: number) {
 	rect(ctx, k('k'), px0 + 2, 66, 8, 2);
 	rect(ctx, k('k'), px0 - 2, 75, 2, 7);
 	rect(ctx, k('k'), px0 + 1, 75, 2, 7);
-	// The cat sits beside them, looking up the same way.
-	catSit(ctx, 8, 69, frame, true);
+	// The tiger sits beside them, looking up the same way.
+	tigerSit(ctx, 5, 69, frame, true);
 }
 
 /**
@@ -605,7 +603,7 @@ export function paintComputers(ctx: Ctx, frame: number) {
 	rect(ctx, k('S'), gx + 52, gy + 24, 4, 6);
 }
 
-/** Signature: night, a small campfire, and the cat sitting by it, warm. */
+/** Signature: night, a small campfire, and the tiger sitting by it, warm. */
 export function paintCampfire(ctx: Ctx, frame: number) {
 	const W = VIGNETTE_W;
 	const H = VIGNETTE_H;
@@ -651,6 +649,6 @@ export function paintCampfire(ctx: Ctx, frame: number) {
 		rect(ctx, i % 2 ? k('y') : k('o'), fx + [-2, 3, 0][i] + (t % 4 < 2 ? 0 : 1), fy - 16 - t * 2, 1, 1);
 	}
 
-	// The cat, warm on one side, watching the fire.
-	catSit(ctx, fx + 20, fy - 13, frame);
+	// The tiger, warm on one side, watching the fire.
+	tigerSit(ctx, fx + 19, fy - 13, frame);
 }

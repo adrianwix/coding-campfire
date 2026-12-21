@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { Sprite } from '../../../../site/art/Sprite';
-import { catSit } from '../../../../site/art/characters';
+import { tigerSmall } from '../../../../site/art/tiger';
 import { useSound } from '../../../../site/sound';
 import {
 	color,
@@ -151,7 +151,7 @@ function Detail({ data, row, onClear }: { data: Dataset; row: Education | null; 
 	if (!row) {
 		return (
 			<div className="cm-detail cm-detail--empty" aria-live="polite">
-				<Sprite art={catSit} scale={4} className="cm-detail__cat" />
+				<Sprite art={tigerSmall} scale={4} className="cm-detail__tiger" />
 				<p>
 					Pick a county on the map, or find one by name. With a keyboard, focus the map and travel with the arrow keys.
 				</p>

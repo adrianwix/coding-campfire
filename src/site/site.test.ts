@@ -57,7 +57,7 @@ describe('pixel art', () => {
 	});
 	it('draws characters and pad icons with palette keys only', () => {
 		for (const [name, art] of Object.entries(characters)) if ('rows' in art) check(name, art as PixelArt);
-		for (const [name, art] of Object.entries(tiger)) check(name, art);
+		for (const [name, art] of Object.entries(tiger)) if ('rows' in art) check(name, art as PixelArt);
 		for (const [name, art] of Object.entries(padIcons)) check(name, art);
 		for (const [name, art] of Object.entries(ui)) check(name, art);
 	});
@@ -68,6 +68,12 @@ describe('pixel art', () => {
 			for (const f of frames) for (const row of f.rows) expect(row.length, id).toBe(f.rows[0].length);
 			expect(sequence.every(i => i >= 0 && i < frames.length), id).toBe(true);
 		}
+	});
+	it('keeps the small tiger\'s frames one size, with a valid idle loop, and its sleeping and awake poses one footprint', () => {
+		const sizes = new Set(tiger.tigerSmallFrames.map(f => `${f.rows[0].length}×${f.rows.length}`));
+		expect([...sizes]).toEqual(['20×16']);
+		expect(tiger.tigerSmallIdle.every(i => i < tiger.tigerSmallFrames.length)).toBe(true);
+		expect(`${tiger.tigerSleep.rows[0].length}×${tiger.tigerSleep.rows.length}`).toBe(`${tiger.tigerAwake.rows[0].length}×${tiger.tigerAwake.rows.length}`);
 	});
 	it('merges runs into one path per colour', () => {
 		const { w, h, paths } = toPaths({ rows: ['kk.', '.kp'] });

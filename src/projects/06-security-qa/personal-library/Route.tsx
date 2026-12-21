@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { Field, PressButton, RequestTicket, TextInput } from '../../../site/kit';
 import { Sprite } from '../../../site/art/Sprite';
-import { catSleep } from '../../../site/art/characters';
+import { tigerSleep } from '../../../site/art/tiger';
 import { useSound } from '../../../site/sound';
 import './src/ui/library.css';
 
@@ -202,7 +202,7 @@ export default function PersonalLibrary() {
 						</div>
 					</div>
 					<div className="lb-shelf" id="display">
-						<Sprite art={catSleep} scale={3} className="lb-shelf__cat" />
+						<Sprite art={tigerSleep} scale={3} className="lb-shelf__tiger" />
 						{books === null ? (
 							<p className="lb-shelf__empty">Reading the shelf…</p>
 						) : books.length === 0 ? (

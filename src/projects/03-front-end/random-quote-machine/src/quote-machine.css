@@ -22,10 +22,10 @@
 	position: relative;
 	width: min(100%, 860px);
 }
-/* The station cat, sitting on the counter beside the card. */
-.rq-cat {
+/* The tiger, sitting on the counter beside the card. */
+.rq-tiger {
 	position: absolute;
-	left: -78px;
+	left: -94px;
 	bottom: -6px;
 	display: block;
 }
@@ -215,7 +215,7 @@
 	.rq-counter {
 		padding: 76px 24px 56px;
 	}
-	.rq-cat {
+	.rq-tiger {
 		left: auto;
 		right: 20px;
 		bottom: 100%;
@@ -229,7 +229,7 @@
 		padding: 28px 12px 36px;
 		background-size: 96px 36px;
 	}
-	.rq-cat {
+	.rq-tiger {
 		display: none;
 	}
 	.rq-card {

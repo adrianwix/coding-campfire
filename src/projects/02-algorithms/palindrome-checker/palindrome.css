@@ -73,11 +73,11 @@
 	background: transparent;
 }
 
-/* The cat sits in front of the mirror, facing it; its reflection is in the glass. */
+/* The tiger sits in front of the mirror, facing it; its reflection is in the glass. */
 .pal-mirror {
 	position: relative;
 }
-.pal-cat {
+.pal-tiger {
 	position: absolute;
 	left: -14px;
 	bottom: -10px;
@@ -113,9 +113,9 @@
 }
 
 @media (max-width: 640px) {
-	/* The mirror becomes a band under the field; the cat stays home. */
+	/* The mirror becomes a band under the field; the tiger stays home. */
 	.pal-floor,
-	.pal-cat {
+	.pal-tiger {
 		display: none;
 	}
 	.pal-glass {
