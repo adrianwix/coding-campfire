@@ -1,4 +1,6 @@
 import * as d3 from 'd3';
+// selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
+import 'd3-transition';
 import * as topojson from 'topojson-client';
 import type { Feature, Geometry } from 'geojson';
 import { color, formatPct, MAP_HEIGHT, MAP_WIDTH, noData, ramp, stepLabel, thresholds, type Dataset } from './data';

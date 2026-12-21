@@ -1,5 +1,7 @@
 import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
+// selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
+import 'd3-transition';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
 import { colors } from '../../../../site/tokens';
 
