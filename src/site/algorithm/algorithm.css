@@ -92,3 +92,8 @@
 		font-size: 30px;
 	}
 }
+
+/* One-character examples (2, 4, 9) still give a 44 px target. */
+.ps-algo .ps-k-chip {
+	min-width: 44px;
+}
