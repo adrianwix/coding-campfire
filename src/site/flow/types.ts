@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { HttpMethod } from '../kit';
 
 /** A request a backend page made (or its example request before the first one), shown by the Request Flow. */
@@ -22,4 +23,8 @@ export interface FlowRequest {
 export interface RequestFlowProps {
 	service: string;
 	request?: FlowRequest;
+	/** Optional heading inside the panel (backend pages put "How this request travels" above it instead). */
+	title?: ReactNode;
+	/** Heading level of the title (the project bar's h1 sits above); 3 by default. */
+	level?: 2 | 3;
 }
