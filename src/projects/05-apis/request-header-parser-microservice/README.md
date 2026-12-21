@@ -16,7 +16,7 @@ The route handlers live in `src/core.ts` and run in two places:
 - **On the site** (`/request-header-parser-microservice`), served by an in-browser service worker, at `_api/request-header-parser-microservice/...`: `npm run dev`, then http://localhost:5173/request-header-parser-microservice.
 - **On Node** (Express): `npm run api -- request-header-parser-microservice` (add `--watch` to reload) listens on http://localhost:3052. The server is API-only (`GET /` just names the project). The UI is the site's React page: run `npm run dev:node` in another terminal and open `http://localhost:5173/<project>`.
 
-In the browser the visitor's public IP isn't visible, so `ipaddress` says so (`unavailable in the browser`); `language` and `software` come from `navigator`. The Node server returns the real address.
+In the browser the visitor's public IP isn't visible, so the in-browser backend makes one up: a stable, made-up IPv4 address seeded from the browser's language and time zone, shown with a country guessed from the same two signals (region subtag, then time zone, then language alone; see `src/simulated-ip.ts`). Nothing is looked up or sent anywhere; `language` and `software` come from `navigator`. The Node server returns the real address.
 
 ```sh
 npm install                 # once, at the repo root

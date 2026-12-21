@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { call } from '../../../../backend/testing';
 import { backend } from './browser';
-import { IP_UNAVAILABLE } from './core';
 
 describe('Request Header Parser in the browser host', () => {
-  it('returns the browser language and software, and says the IP is unavailable', async () => {
+  it('returns the whoami shape with a simulated IPv4 address', async () => {
     const res = await call(backend, 'GET', '/api/whoami');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ipaddress: IP_UNAVAILABLE, language: 'de-DE,de', software: 'TestBrowser/1.0' });
+    expect(res.body).toEqual({
+      ipaddress: expect.stringMatching(/^(\d{1,3})(\.\d{1,3}){3}$/),
+      language: 'de-DE,de',
+      software: 'TestBrowser/1.0',
+    });
+    const octets = (res.body as { ipaddress: string }).ipaddress.split('.').map(Number);
+    expect(octets.every(o => o >= 0 && o <= 255)).toBe(true);
   });
 
   it('prefers the request headers when present', async () => {
