@@ -1,0 +1,152 @@
+/* 04 Telephone Number Validator: a red station payphone with a small LCD, and a stack of torn tickets. */
+
+.tel-phone {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0;
+	max-width: 360px;
+	justify-self: center;
+	width: 100%;
+}
+.tel-hook {
+	position: relative;
+	z-index: 1;
+	margin-right: -6px;
+	padding: 40px 0 0;
+	transition: transform 120ms steps(2, end);
+}
+/* The handset lifts 2 art pixels (8 px) when a valid number lands. */
+.tel-hook.is-lifted {
+	transform: translateY(-8px);
+}
+.tel-handset {
+	display: block;
+	position: relative;
+	z-index: 1;
+}
+.tel-cord {
+	display: block;
+	width: 12px;
+	height: 60px;
+	margin: -6px 0 0 14px;
+	background: repeating-linear-gradient(var(--ps-ink) 0 3px, transparent 3px 6px);
+}
+.tel-body {
+	display: grid;
+	gap: 14px;
+	justify-items: center;
+	padding: 18px 18px 22px;
+	/* palette r (deep red) with an R shade inside the rule */
+	background: var(--ps-link);
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-radius: 10px 10px 4px 4px;
+	box-shadow:
+		inset 0 -6px 0 var(--ps-art-red-shade),
+		var(--ps-drop);
+}
+.tel-sign {
+	padding: 2px 12px 4px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	font: 400 24px/1 var(--ps-display);
+	color: var(--ps-ink);
+}
+.tel-lcd {
+	align-self: stretch;
+	min-height: 52px;
+	padding: 8px 10px;
+	background: var(--ps-mint);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-well);
+	font: 400 32px/1.05 var(--ps-display);
+	letter-spacing: 0.06em;
+	text-align: center;
+	color: var(--ps-ink);
+	overflow-wrap: anywhere;
+}
+.tel-lcd.is-empty {
+	color: var(--ps-ink-soft);
+}
+.tel-keys {
+	display: grid;
+	grid-template-columns: repeat(3, 22px);
+	gap: 8px;
+}
+.tel-keys i {
+	display: block;
+	height: 18px;
+	background: var(--ps-art-stone);
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-radius: 4px;
+	box-shadow: inset 0 -3px 0 var(--ps-art-stone-dark);
+}
+.tel-slot {
+	width: 44px;
+	height: 10px;
+	background: var(--ps-ink);
+	border: var(--ps-rule) solid var(--ps-paper-bright);
+	outline: var(--ps-rule) solid var(--ps-ink);
+}
+
+.tel-history {
+	display: grid;
+	gap: 10px;
+}
+.tel-history__title {
+	margin: 0;
+	font: 700 16px/1.25 var(--ps-sans);
+}
+.tel-tickets {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tel-ticket {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 14px 10px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-top-style: dashed;
+	border-radius: 0;
+	color: var(--ps-ink);
+	text-align: left;
+	box-shadow: var(--ps-drop);
+	cursor: pointer;
+	transition:
+		transform var(--ps-press) steps(2, end),
+		box-shadow var(--ps-press) steps(2, end);
+}
+.tel-ticket.is-valid {
+	background: var(--ps-mint);
+}
+.tel-ticket.is-invalid {
+	background: var(--ps-peach);
+}
+.tel-ticket:hover {
+	background: var(--ps-active);
+}
+.tel-ticket:active {
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
+	box-shadow: none;
+}
+.tel-ticket__number {
+	font: 700 16px/1.3 var(--ps-mono);
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+.tel-ticket__verdict {
+	font: 700 15px/1.2 var(--ps-sans);
+}
+
+@media (max-width: 640px) {
+	.tel-lcd {
+		font-size: 28px;
+	}
+}

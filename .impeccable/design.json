@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T19:27:23.668917+00:00",
+  "title": "Design System: Coding Campfire",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFF3D6",
+        "tonalRamp": [
+          "#0D0B07",
+          "#282621",
+          "#47453E",
+          "#6A665B",
+          "#8F897A",
+          "#B6AD99",
+          "#DAD0B8",
+          "#F9EED1"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper Deep",
+        "canonical": "#FFE9BD",
+        "tonalRamp": [
+          "#0E0B05",
+          "#2A261E",
+          "#4A4439",
+          "#6E6554",
+          "#94886F",
+          "#BCAC8D",
+          "#E2CFA8",
+          "#FFECC0"
+        ]
+      },
+      "paper-card": {
+        "role": "neutral",
+        "displayName": "Paper Card",
+        "canonical": "#FFFAF0",
+        "tonalRamp": [
+          "#0C0B09",
+          "#272624",
+          "#464543",
+          "#686662",
+          "#8B8984",
+          "#B1ADA7",
+          "#D5D0C8",
+          "#F3EEE4"
+        ]
+      },
+      "paper-bright": {
+        "role": "neutral",
+        "displayName": "Paper Bright",
+        "canonical": "#FFFCF2",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#272625",
+          "#464543",
+          "#676663",
+          "#8B8984",
+          "#B0AEA7",
+          "#D3D1C9",
+          "#F1EEE5"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "paper-dim": {
+        "role": "neutral",
+        "displayName": "Paper Dim",
+        "canonical": "#E9D6C3",
+        "tonalRamp": [
+          "#100A05",
+          "#2B231B",
+          "#4A4036",
+          "#6B5F53",
+          "#8E8072",
+          "#B2A292",
+          "#D8C6B4",
+          "#FEEBD9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#30192A",
+        "tonalRamp": [
+          "#150511",
+          "#341E2E",
+          "#533D4C",
+          "#725F6D",
+          "#93848E",
+          "#B6AAB2",
+          "#D6CED4",
+          "#F4ECF1"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#5B3F52",
+        "tonalRamp": [
+          "#140610",
+          "#331F2D",
+          "#563B4D",
+          "#775D6E",
+          "#988190",
+          "#BAA8B4",
+          "#DBCCD6",
+          "#F6EBF2"
+        ]
+      },
+      "ink-mute": {
+        "role": "neutral",
+        "displayName": "Ink Mute",
+        "canonical": "#7D6573",
+        "tonalRamp": [
+          "#11080E",
+          "#2E2028",
+          "#4E3C46",
+          "#705A67",
+          "#917B88",
+          "#B39EAA",
+          "#D5C3CD",
+          "#F9EAF2"
+        ]
+      },
+      "ink-lift": {
+        "role": "neutral",
+        "displayName": "Ink Lift",
+        "canonical": "#4A2B3F",
+        "tonalRamp": [
+          "#170311",
+          "#361A2C",
+          "#55374A",
+          "#745769",
+          "#94798A",
+          "#B69DAC",
+          "#D8C2CF",
+          "#FBE8F3"
+        ]
+      },
+      "ink-lift-2": {
+        "role": "neutral",
+        "displayName": "Ink Lift 2",
+        "canonical": "#432638",
+        "tonalRamp": [
+          "#170410",
+          "#351B2B",
+          "#543849",
+          "#735868",
+          "#937A89",
+          "#B59DAB",
+          "#D7C2CE",
+          "#FAE9F3"
+        ]
+      },
+      "ticket-yellow": {
+        "role": "primary",
+        "displayName": "Ticket Yellow",
+        "canonical": "#FFCF53",
+        "tonalRamp": [
+          "#120A00",
+          "#2E2510",
+          "#52431D",
+          "#7A632A",
+          "#A48537",
+          "#CFA945",
+          "#F9CA51",
+          "#FFE97E"
+        ]
+      },
+      "active-pale": {
+        "role": "primary",
+        "displayName": "Pale Ticket Yellow",
+        "canonical": "#FFF6D0",
+        "tonalRamp": [
+          "#0E0B02",
+          "#292515",
+          "#47422F",
+          "#67614B",
+          "#898368",
+          "#ADA587",
+          "#D2CAA8",
+          "#F8EFCA"
+        ]
+      },
+      "signal-orange": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "#FF7143",
+        "tonalRamp": [
+          "#1D0200",
+          "#461303",
+          "#742A12",
+          "#A54323",
+          "#D95E36",
+          "#FF8055",
+          "#FFAC87",
+          "#FFD0AE"
+        ]
+      },
+      "deep-red": {
+        "role": "secondary",
+        "displayName": "Deep Red",
+        "canonical": "#B93412",
+        "tonalRamp": [
+          "#270000",
+          "#520000",
+          "#811500",
+          "#B3310F",
+          "#D46146",
+          "#F28F77",
+          "#FFB9A5",
+          "#FFDCCA"
+        ]
+      },
+      "red-deep": {
+        "role": "secondary",
+        "displayName": "Red In Shade",
+        "canonical": "#7A2210",
+        "tonalRamp": [
+          "#270000",
+          "#4D0000",
+          "#761F0D",
+          "#964635",
+          "#B56B5B",
+          "#D49283",
+          "#F3B9AC",
+          "#FFE2D6"
+        ]
+      },
+      "forest": {
+        "role": "secondary",
+        "displayName": "Forest",
+        "canonical": "#286052",
+        "tonalRamp": [
+          "#00100A",
+          "#022E25",
+          "#1C4F43",
+          "#3F7164",
+          "#6A9387",
+          "#95B7AC",
+          "#BDD8CF",
+          "#DFF4ED"
+        ]
+      },
+      "forest-deep": {
+        "role": "secondary",
+        "displayName": "Deep Forest",
+        "canonical": "#1C4038",
+        "tonalRamp": [
+          "#00100B",
+          "#092C25",
+          "#274A42",
+          "#4A6961",
+          "#6E8982",
+          "#93ABA5",
+          "#B9CFC9",
+          "#E1F3EE"
+        ]
+      },
+      "forest-lit": {
+        "role": "secondary",
+        "displayName": "Forest Lit",
+        "canonical": "#3F7F6A",
+        "tonalRamp": [
+          "#001008",
+          "#012D21",
+          "#194C3D",
+          "#336E5B",
+          "#55907C",
+          "#7FB29F",
+          "#A9D4C4",
+          "#D4F8EA"
+        ]
+      },
+      "focus-blue": {
+        "role": "tertiary",
+        "displayName": "Focus Blue",
+        "canonical": "#1665BB",
+        "tonalRamp": [
+          "#00072D",
+          "#002459",
+          "#004388",
+          "#1665BB",
+          "#4E8BD6",
+          "#7FB1F1",
+          "#ABD4FF",
+          "#D0F2FF"
+        ]
+      },
+      "blue": {
+        "role": "tertiary",
+        "displayName": "Algorithms Line Blue",
+        "canonical": "#3E6FA8",
+        "tonalRamp": [
+          "#000A21",
+          "#092748",
+          "#204672",
+          "#39689F",
+          "#618CC0",
+          "#8CB1DE",
+          "#B5D4FA",
+          "#D8F1FF"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Security & QA Line Violet",
+        "canonical": "#5E3F7A",
+        "tonalRamp": [
+          "#120220",
+          "#311944",
+          "#52356C",
+          "#74588E",
+          "#957DAD",
+          "#B8A4CC",
+          "#D9CAE9",
+          "#F4E9FF"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky",
+        "canonical": "#8CC4DE",
+        "tonalRamp": [
+          "#000E17",
+          "#0B2935",
+          "#254756",
+          "#406779",
+          "#5C8A9F",
+          "#79AEC6",
+          "#9CD2EC",
+          "#C5F7FF"
+        ]
+      },
+      "stone": {
+        "role": "tertiary",
+        "displayName": "Stone",
+        "canonical": "#A396A4",
+        "tonalRamp": [
+          "#0E090E",
+          "#292329",
+          "#473F48",
+          "#675D68",
+          "#8A7E8A",
+          "#ADA0AE",
+          "#D1C5D1",
+          "#F5EAF6"
+        ]
+      },
+      "lamp-on": {
+        "role": "tertiary",
+        "displayName": "Lamp Green",
+        "canonical": "#4FD06A",
+        "tonalRamp": [
+          "#001300",
+          "#003200",
+          "#005311",
+          "#03762B",
+          "#289B45",
+          "#45C260",
+          "#72E786",
+          "#A3FFB1"
+        ]
+      },
+      "lcd": {
+        "role": "tertiary",
+        "displayName": "LCD Green",
+        "canonical": "#CFE8B4",
+        "tonalRamp": [
+          "#070E01",
+          "#1F2912",
+          "#3A472B",
+          "#586746",
+          "#778A63",
+          "#99AD82",
+          "#BBD3A2",
+          "#E0F9C6"
+        ]
+      },
+      "lcd-ink": {
+        "role": "tertiary",
+        "displayName": "LCD Ink",
+        "canonical": "#3D4A33",
+        "tonalRamp": [
+          "#060E02",
+          "#1E2916",
+          "#3A4730",
+          "#596650",
+          "#7B8773",
+          "#9FA997",
+          "#C4CDBD",
+          "#EAF1E5"
+        ]
+      },
+      "mint": {
+        "role": "tertiary",
+        "displayName": "Mint",
+        "canonical": "#BADEAA",
+        "tonalRamp": [
+          "#070D05",
+          "#22291F",
+          "#3D4938",
+          "#5B6C53",
+          "#7A916F",
+          "#9AB88D",
+          "#BADEAA",
+          "#D9FACB"
+        ]
+      },
+      "peach": {
+        "role": "tertiary",
+        "displayName": "Peach",
+        "canonical": "#FFBD94",
+        "tonalRamp": [
+          "#130803",
+          "#31231B",
+          "#563F31",
+          "#7F5E49",
+          "#AA7E62",
+          "#D8A07D",
+          "#FFC198",
+          "#FFE0BC"
+        ]
+      },
+      "butter": {
+        "role": "tertiary",
+        "displayName": "Butter",
+        "canonical": "#FFDF89",
+        "tonalRamp": [
+          "#100A01",
+          "#2C2616",
+          "#4D442D",
+          "#736541",
+          "#9A8755",
+          "#C4AC6B",
+          "#ECCE7F",
+          "#FFEC9A"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Index hero title on wide screens."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Project title and Project index heading, desktop."
+      },
+      "headline-compact": {
+        "displayName": "Headline (compact)",
+        "purpose": "Headlines at 720 px and below; data-view titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Line names, console titles, brand name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base reading text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, filters, ticket names, field labels."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Tabular readouts, ranges, selection strip."
+      },
+      "annotation": {
+        "displayName": "Annotation",
+        "purpose": "Chart labels and legends; the 12 px floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drop",
+        "value": "4px 4px 0 #30192A",
+        "purpose": "The one hard shadow (--ps-drop): every pressable object, card, console and housing. Pressed objects translate by 4px and lose it."
+      },
+      {
+        "name": "key",
+        "value": "0 4px 0 #30192A",
+        "purpose": "Moulded keys (--ps-key: calculator keys, drum pads) travel straight down 4px on press."
+      },
+      {
+        "name": "inset-well",
+        "value": "inset 3px 3px 0 rgb(48 25 42 / 0.12)",
+        "purpose": "Text fields and readouts (--ps-well)."
+      },
+      {
+        "name": "dark-panel",
+        "value": "4px 4px 0 #A396A4",
+        "purpose": "An ink panel on paper casts its 4px shadow in Stone, since ink on ink disappears (the treemap board)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "90ms steps(2, end)",
+        "purpose": "Pressable objects move into their shadow on activation."
+      },
+      {
+        "name": "next-arrow",
+        "value": "120ms steps(2, end)",
+        "purpose": "Next project arrow steps 4px right on hover."
+      },
+      {
+        "name": "flap",
+        "value": "180ms steps(3, end)",
+        "purpose": "Departure-board value tiles flip on change."
+      },
+      {
+        "name": "busy-dots",
+        "value": "900ms steps(3, jump-none) infinite",
+        "purpose": "Busy indicator; static with reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition durations 0s",
+        "purpose": "prefers-reduced-motion: static scenes, instant state changes."
+      }
+    ],
+    "focusRing": {
+      "value": "3px solid #1665BB",
+      "offset": "3px (4px on tickets and titles, 2px on fields)"
+    },
+    "breakpoints": [
+      {
+        "name": "phone-header",
+        "value": "520px"
+      },
+      {
+        "name": "phone-grid",
+        "value": "640px"
+      },
+      {
+        "name": "compact-headings",
+        "value": "720px"
+      },
+      {
+        "name": "header-tagline",
+        "value": "860px"
+      },
+      {
+        "name": "tablet-grid",
+        "value": "980px"
+      },
+      {
+        "name": "hero-overlay",
+        "value": "1180px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ticket",
+      "kind": "card",
+      "refersTo": "ticket",
+      "description": "Signature index ticket: number, drawn icon, short name, line-coloured stub; one click to a project.",
+      "html": "<a class=\"ds-ticket\" href=\"#\"><span class=\"ds-ticket-main\"><span class=\"ds-ticket-num\">08</span><svg width=\"64\" height=\"64\" viewBox=\"0 0 8 8\" shape-rendering=\"crispEdges\"><rect x=\"1\" y=\"1\" width=\"6\" height=\"6\" fill=\"#30192A\"/><rect x=\"2\" y=\"2\" width=\"2\" height=\"2\" fill=\"#FFCF53\"/><rect x=\"4\" y=\"2\" width=\"2\" height=\"2\" fill=\"#FF7143\"/><rect x=\"2\" y=\"4\" width=\"2\" height=\"2\" fill=\"#BADEAA\"/><rect x=\"4\" y=\"4\" width=\"2\" height=\"2\" fill=\"#8CC4DE\"/></svg><span class=\"ds-ticket-name\">Drum Machine</span></span><span class=\"ds-ticket-stub\"><span>Front End</span></span></a>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-ticket{position:relative;display:flex;width:220px;min-height:196px;color:#30192a;background:#fff3d6;text-decoration:none;border:2px solid #30192a;box-shadow:4px 4px 0 #30192a;transition:transform 90ms steps(2,end),box-shadow 90ms steps(2,end);}.ds-ticket::before,.ds-ticket::after{content:'';position:absolute;top:50%;width:11px;height:22px;margin-top:-11px;background:#fff3d6;border:2px solid #30192a;}.ds-ticket::before{left:-2px;border-left:0;border-radius:0 11px 11px 0;}.ds-ticket::after{right:-2px;border-right:0;border-radius:11px 0 0 11px;}.ds-ticket:hover,.ds-ticket:focus-visible{background:#ffcf53;}.ds-ticket:focus-visible{outline:3px solid #1665bb;outline-offset:4px;}.ds-ticket:active{transform:translate(4px,4px);box-shadow:0 0 0 #30192a;}.ds-ticket-main{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;flex:1;padding:10px 12px 14px 18px;}.ds-ticket-num{justify-self:start;font:400 32px/1 'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif;}.ds-ticket-main svg{align-self:center;}.ds-ticket-name{font:700 18px/1.2 'Atkinson Hyperlegible Next', system-ui, sans-serif;}.ds-ticket-stub{display:flex;align-items:center;justify-content:center;width:36px;border-left:2px dashed #30192a;background:#ff7143;color:#30192a;}.ds-ticket-stub span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 13px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;letter-spacing:.06em;text-transform:uppercase;}"
+    },
+    {
+      "name": "Filter",
+      "kind": "chip",
+      "refersTo": "filter",
+      "description": "Index line filter toggle; the chosen one turns orange and stays pressed.",
+      "html": "<div class=\"ds-filters\"><button class=\"ds-filter\" aria-pressed=\"true\">All</button><button class=\"ds-filter\" aria-pressed=\"false\">Front End</button></div>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-filters{display:flex;gap:8px;}.ds-filter{min-height:44px;padding:0 14px;border:2px solid #30192a;background:#fff3d6;color:#30192a;font:700 16px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;cursor:pointer;box-shadow:4px 4px 0 #30192a;transition:transform 90ms steps(2,end),box-shadow 90ms steps(2,end);}.ds-filter:hover{background:#ffcf53;}.ds-filter:focus-visible{outline:3px solid #1665bb;outline-offset:3px;}.ds-filter:active,.ds-filter[aria-pressed='true']{transform:translate(4px,4px);box-shadow:0 0 0 #30192a;}.ds-filter[aria-pressed='true']{background:#ff7143;}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Kit button: paper, ink rule, 4 px shadow, presses on activation.",
+      "html": "<button class=\"ds-btn\">Copy</button>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:2px solid #30192a;border-radius:0;background:#fff3d6;color:#30192a;font:700 17px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;box-shadow:4px 4px 0 #30192a;cursor:pointer;transition:transform 90ms steps(2,end),box-shadow 90ms steps(2,end);}.ds-btn:hover{background:#ffcf53;}.ds-btn:focus-visible{outline:3px solid #1665bb;outline-offset:3px;}.ds-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 #30192a;}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a screen, in Signal Orange.",
+      "html": "<button class=\"ds-btn-primary\">Send request</button>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:2px solid #30192a;border-radius:0;background:#ff7143;color:#30192a;font:700 17px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;box-shadow:4px 4px 0 #30192a;cursor:pointer;transition:transform 90ms steps(2,end),box-shadow 90ms steps(2,end);}.ds-btn-primary:hover{background:#ffcf53;}.ds-btn-primary:focus-visible{outline:3px solid #1665bb;outline-offset:3px;}.ds-btn-primary:active{transform:translate(4px,4px);box-shadow:0 0 0 #30192a;}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Kit text field with label and inset well.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Date</span><input class=\"ds-input\" placeholder=\"2015-12-25\"></label>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-field{display:grid;gap:6px;width:280px;}.ds-field-label{font:700 16px/1.25 'Atkinson Hyperlegible Next', system-ui, sans-serif;color:#30192a;}.ds-input{min-height:48px;padding:10px 14px;border:2px solid #30192a;border-radius:0;background:#fffcf2;color:#30192a;font:400 18px/1.35 'Atkinson Hyperlegible Next', system-ui, sans-serif;box-shadow:inset 3px 3px 0 rgb(48 25 42 / .12);caret-color:#b93412;}.ds-input::placeholder{color:#7d6573;}.ds-input:hover{background:#fff;}.ds-input:focus{background:#fff6d0;}.ds-input:focus-visible{outline:3px solid #1665bb;outline-offset:2px;}"
+    },
+    {
+      "name": "Sound Switch",
+      "kind": "nav",
+      "refersTo": "sound-toggle-on",
+      "description": "Header toggle; off by default, yellow when on.",
+      "html": "<button class=\"ds-sound\" aria-pressed=\"true\"><svg width=\"20\" height=\"16\" viewBox=\"0 0 10 8\" shape-rendering=\"crispEdges\"><path d=\"M0 3h2V2h1V1h1V0h1v8H4V7H3V6H2V5H0z M7 2h1v4H7z M9 1h1v6H9z\" fill=\"#30192A\"/></svg>Sound on</button>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-sound{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:2px solid transparent;background:transparent;color:#30192a;font:700 17px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;cursor:pointer;}.ds-sound:hover{border-color:#30192a;}.ds-sound:focus-visible{outline:3px solid #1665bb;outline-offset:3px;}.ds-sound[aria-pressed='true']{background:#ffcf53;border-color:#30192a;}.ds-sound:active{background:#ffcf53;}"
+    },
+    {
+      "name": "Departure Board",
+      "kind": "custom",
+      "refersTo": "departure-board",
+      "description": "Ink panel with split-flap value tiles for results on the backend screens.",
+      "html": "<div class=\"ds-board\"><p class=\"ds-board-title\">Arrivals</p><dl><div class=\"ds-board-row\"><dt>unix</dt><dd>1451001600000</dd></div><div class=\"ds-board-row\"><dt>utc</dt><dd>Fri, 25 Dec 2015</dd></div></dl></div>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-board{width:360px;padding:16px 18px 18px;background:#30192a;color:#fff3d6;border:2px solid #30192a;box-shadow:inset 0 0 0 3px #4a2b3f;}.ds-board-title{margin:0 0 12px;font:400 26px/1 'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif;color:#ffcf53;}.ds-board dl{display:grid;gap:10px;margin:0;}.ds-board-row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:12px;}.ds-board dt{font:700 14px/1.2 'Atkinson Hyperlegible Next', system-ui, sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e9d6c3;}.ds-board dd{margin:0;padding:8px 12px;min-height:44px;display:flex;align-items:center;background:linear-gradient(#4a2b3f 50%,#432638 50%);color:#fff3d6;font:700 19px/1.25 'Atkinson Hyperlegible Mono', ui-monospace, monospace;}"
+    },
+    {
+      "name": "Data-View Card",
+      "kind": "card",
+      "refersTo": "data-view-card",
+      "description": "The frame around every chart: stamp, title, selection strip; scenery never inside the plot.",
+      "html": "<section class=\"ds-dv\"><h3 class=\"ds-dv-title\">US GDP</h3><div class=\"ds-dv-strip\"><span class=\"ds-dv-strong\">Q1 1997</span><span class=\"ds-dv-strong\">$8,402.1 billion</span></div><div class=\"ds-dv-plot\"></div></section>",
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-dv{width:420px;padding:24px 28px 22px;background:#fffaf0;border:2px solid #30192a;box-shadow:4px 4px 0 #30192a;color:#30192a;font:400 17px/1.5 'Atkinson Hyperlegible Next', system-ui, sans-serif;}.ds-dv-title{margin:0 0 14px;font:400 40px/1 'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif;}.ds-dv-strip{display:flex;gap:14px;align-items:center;min-height:48px;padding:8px 14px;background:#fff3d6;border:2px solid #30192a;}.ds-dv-strong{font:700 18px/1.2 'Atkinson Hyperlegible Mono', ui-monospace, monospace;font-variant-numeric:tabular-nums;}.ds-dv-plot{height:120px;margin-top:14px;border-left:2px solid #30192a;border-bottom:2px solid #30192a;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Golden-Hour Branch Line",
+    "overview": "**Creative North Star: \"The Golden-Hour Branch Line\"**\n\nThe site is a small mountain station at the end of the day. The index is the ticket office: six railway lines, one per curriculum section, each carrying numbered paper tickets 01 to 26 that open a working project in one click. Every project page is a stop on that line, rebuilt as an object you would find there (a ticket machine, a carriage window, a postcard on the counter, a map board), but the object always serves the working project and never stands in for it.\n\nThe materials are warm paper, dark plum ink and pixel art drawn in code. Everything pressable is cut from paper with a 2 px ink rule and a hard offset shadow, and it presses into the page when activated. The pixel art comes from one shared palette at whole-number scales, so the train, the ginger cat and the 26 ticket icons all look like one place. The motion is stepped, the way sprites move, and it stops completely for visitors who ask for reduced motion.\n\nThe world rejects intro gates, background music, fake scores, forced travel sequences and decoration inside data. The product truth (audiences, scope, the in-browser backends) lives in PRODUCT.md; the binding brief is `design/pixel-station/IMPECCABLE.md`; the sixteen designed-but-unbuilt screens are in `design/pixel-station/screens.md`.",
+    "keyCharacteristics": [
+      "Warm paper ground, plum ink, one yellow for \"you are here\", one orange for \"chosen\".",
+      "Hard offset shadows and square corners on paper objects; nothing blurs.",
+      "Pixel art drawn in code, nearest-neighbour, integer scales, one palette.",
+      "Chunky bitmap display face for headings and digits; a hyperlegible sans for everything read.",
+      "Sound off by default; every sound and motion has a visual or static equivalent."
+    ],
+    "rules": [
+      {
+        "name": "The Token Rule",
+        "body": "Every colour in the site and the projects is a `--ps-*` token (in TypeScript, `colors` from `src/site/tokens.ts`), an art colour, or a data scale. Stylesheets never carry a hex, `rgb()` or named colour; tints are the ink and white strengths above or `color-mix` of a token. A new colour is a new token, added to site.css, tokens.ts and this file together. `src/site/tokens.test.ts` checks that site.css and tokens.ts agree and fails on a literal anywhere else.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Palette Rule",
+        "body": "Every sprite draws from the 27 keys in `src/site/art/palette.ts`; painted scenery draws from the named `scene` (golden hour) and `dusk` (the drum machine's platform) palettes in `src/site/art/landscape.ts`. New art adds rows of those keys, never a new hex. CSS that draws art (a wooden counter, a stone milestone, a payphone, a notebook's binding) uses the same colours as `--ps-art-<name>` and `--ps-scene-<name>` from `src/site/styles/palette.css`, never the UI tokens' look-alikes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data-Scale Rule",
+        "body": "A chart's colour scale encodes data, so it is a named constant in that chart's module rather than a token: the choropleth's nine-step ramp and no-data fill (choropleth-map/src/data.ts), the heat map's diverging ramp (heat-map/src/main.ts) and the treemap's platform fills (treemap-diagram/src/data.ts). Marks, outlines and label colours around a scale still come from `colors`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-On-Light Rule",
+        "body": "Ink goes on paper, yellow, orange, mint, peach and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bitmap-Is-For-Signs Rule",
+        "body": "Jersey 10 is for headings, numbers and digits that would be painted on a station sign. Sentences, labels and controls are always set in Atkinson.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "There is one hard shadow, 4 px (`--ps-shadow`), and everything that lifts off the page casts it; size does not change it and neither does the viewport. Marks inside a drawing (a stamp's print shadow, the milestone's carved letters, a book's shading) are part of the art, not elevation.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Press Rule",
+        "body": "A pressable object moves into its shadow on activation (`translate` by `--ps-shadow`, shadow to zero) in two steps over 90 ms. A selected filter stays pressed.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Scenery-Outside-The-Plot Rule",
+        "body": "Pixel art may frame a chart (the card's stamp, the page scene) but never sits inside the plot, the legend or the table.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw new pixel art from `palette.ts` keys and render it through `Sprite` at a whole-number scale.",
+      "Do give every pressable object the 2 px ink rule and the one 4 px hard ink shadow (`--ps-drop`) and press it on activation.",
+      "Do take every colour from a `--ps-*` token (or `colors` in TypeScript); add a token, documented here, before adding a colour.",
+      "Do use Ticket Yellow (#FFCF53) for hover and focus fills and a 3 px Focus Blue (#1665BB) outline for keyboard focus.",
+      "Do keep Sound off by default and limit site sounds to short interface cues (triangle tones and filtered noise) quieter than any project's own audio; a project's own instrument, such as the drum pads, always plays, while project cues such as the Pomodoro bell follow the Sound switch.",
+      "Do make reduced motion mean static scenes and instant state changes, and give any looping artwork a pause control.",
+      "Do keep content within 1280 px and every target at least 44 px.",
+      "Do load project CSS into the `project` cascade layer so it cannot restyle the station chrome or the kit."
+    ],
+    "donts": [
+      "Don't put scenery, sprites or the cat inside a chart's plot, legend or table.",
+      "Don't blur or soften a shadow, or round a paper object; rounding is for moulded keys and housings only.",
+      "Don't set sentences, labels or controls in Jersey 10.",
+      "Don't add hover sounds, ticking, background music or an intro gate.",
+      "Don't embed mockup images or use emoji and font glyphs as icons; icons are drawn pixel art.",
+      "Don't set chart annotations below 12 px, or any other text below 13 px."
+    ]
+  }
+}

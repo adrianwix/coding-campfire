@@ -1,0 +1,4 @@
+{
+  "note": "Saved Claude analyses of the demo clips. Each entry: { video: file name in demo-videos/, model, recordedAt, frames: [{ concepts: [...] }] }. None were saved with the original project, and none are made up here, so this list is empty.",
+  "analyses": []
+}

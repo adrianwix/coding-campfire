@@ -1,0 +1,184 @@
+/* 02 Roman Numeral Converter: a trackside stone milestone with the numeral carved in it. */
+
+.rn-stepper {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr) 48px;
+	gap: 8px;
+}
+.rn-stepper .ps-k-input {
+	font-size: 22px;
+	text-align: center;
+}
+.rn-step {
+	display: grid;
+	place-items: center;
+	min-height: 48px;
+	padding: 0;
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-radius: 0;
+	background: var(--ps-paper);
+	color: var(--ps-ink);
+	box-shadow: var(--ps-drop);
+	cursor: pointer;
+	transition:
+		transform var(--ps-press) steps(2, end),
+		box-shadow var(--ps-press) steps(2, end);
+}
+.rn-step:hover {
+	background: var(--ps-active);
+}
+.rn-step:active:not(:disabled) {
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
+	box-shadow: none;
+}
+.rn-step:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+/* Drawn minus and plus: square bars, no font glyphs. */
+.rn-step__minus,
+.rn-step__plus {
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: linear-gradient(var(--ps-ink), var(--ps-ink)) center / 16px 4px no-repeat;
+}
+.rn-step__plus {
+	background:
+		linear-gradient(var(--ps-ink), var(--ps-ink)) center / 16px 4px no-repeat,
+		linear-gradient(var(--ps-ink), var(--ps-ink)) center / 4px 16px no-repeat;
+}
+
+/* The stone: a slab with a stepped (pixel) arch, outlined and shadowed with crisp drop-shadows. */
+.rn-stone {
+	position: relative;
+	max-width: 520px;
+	filter: drop-shadow(2px 0 0 var(--ps-ink)) drop-shadow(-2px 0 0 var(--ps-ink)) drop-shadow(0 2px 0 var(--ps-ink))
+		drop-shadow(0 -2px 0 var(--ps-ink)) drop-shadow(var(--ps-drop));
+}
+.rn-stone__face {
+	position: relative;
+	container-type: inline-size;
+	padding: 52px 28px 30px;
+	/* palette s (stone) with S (dark stone) flecks */
+	background:
+		radial-gradient(var(--ps-art-stone-dark) 1px, transparent 1.5px) 0 0 / 22px 18px,
+		radial-gradient(var(--ps-art-stone-dark) 1px, transparent 1.5px) 11px 9px / 26px 22px,
+		var(--ps-art-stone);
+	clip-path: polygon(
+		0 48px, 8px 48px, 8px 32px, 16px 32px, 16px 24px, 32px 24px, 32px 16px, 56px 16px, 56px 8px, 96px 8px, 96px 0,
+		calc(100% - 96px) 0, calc(100% - 96px) 8px, calc(100% - 56px) 8px, calc(100% - 56px) 16px, calc(100% - 32px) 16px,
+		calc(100% - 32px) 24px, calc(100% - 16px) 24px, calc(100% - 16px) 32px, calc(100% - 8px) 32px, calc(100% - 8px) 48px,
+		100% 48px, 100% 100%, 0 100%
+	);
+}
+/* The carved panel: a solid inset rule; dashed while there is nothing valid to carve. */
+.rn-stone__face::before {
+	content: '';
+	position: absolute;
+	inset: 40px 14px 14px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: inset 2px 2px 0 var(--ps-art-stone-dark), 2px 2px 0 var(--ps-art-highlight);
+	pointer-events: none;
+}
+.rn-stone.is-invalid .rn-stone__face::before {
+	border-style: dashed;
+	box-shadow: none;
+}
+.rn-stone.is-invalid .rn-stone__face {
+	background: color-mix(in srgb, var(--ps-art-stone) 60%, var(--ps-art-highlight));
+}
+.rn-base {
+	height: 14px;
+	margin: 0 -10px;
+	background: var(--ps-art-leaf);
+	border-top: var(--ps-rule) solid var(--ps-ink);
+}
+.rn-stone__label {
+	position: relative;
+	margin: 0 0 4px;
+	font: 700 14px/1.2 var(--ps-sans);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	text-align: center;
+	color: var(--ps-ink);
+}
+.rn-numeral {
+	position: relative;
+	margin: 0;
+	min-height: 1em;
+	font: 400 clamp(40px, calc(100cqi / (var(--len) * 0.5)), 96px) / 1 var(--ps-display);
+	letter-spacing: 0.04em;
+	text-align: center;
+	color: var(--ps-ink);
+	/* Carved: a pale lip under each stroke. */
+	text-shadow: 3px 3px 0 var(--ps-art-highlight);
+	overflow-wrap: anywhere;
+}
+.rn-stone.is-invalid .rn-numeral {
+	color: var(--ps-ink-soft);
+	text-shadow: none;
+}
+
+/* Three pixels of stone dust fall once when the numeral changes. */
+.rn-dust {
+	position: absolute;
+	left: 50%;
+	bottom: 18px;
+	width: 0;
+	height: 0;
+}
+.rn-dust i {
+	position: absolute;
+	width: 4px;
+	height: 4px;
+	background: var(--ps-art-stone-dark);
+	opacity: 0;
+	animation: rn-fall 420ms steps(4, end);
+}
+.rn-dust i:nth-child(1) { left: -40px; }
+.rn-dust i:nth-child(2) { left: 6px; animation-delay: 60ms; }
+.rn-dust i:nth-child(3) { left: 44px; animation-delay: 120ms; }
+@keyframes rn-fall {
+	from { opacity: 1; transform: translateY(-16px); }
+	99% { opacity: 1; transform: translateY(4px); }
+	to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.rn-dust { display: none; }
+}
+
+.rn-parts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.rn-part {
+	display: grid;
+	justify-items: center;
+	min-width: 56px;
+	padding: 6px 10px 8px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-drop);
+}
+.rn-part__symbol {
+	font: 400 30px/1 var(--ps-display);
+}
+.rn-part__value {
+	font: 700 15px/1.2 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--ps-ink-soft);
+}
+
+@media (max-width: 640px) {
+	.rn-numeral {
+		font-size: clamp(36px, calc(100cqi / (var(--len) * 0.5)), 64px);
+	}
+	.rn-stone__face {
+		padding: 50px 20px 26px;
+	}
+}

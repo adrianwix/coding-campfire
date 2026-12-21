@@ -1,0 +1,521 @@
+/* Choropleth Map: a folded paper map on the station's board, with a county detail panel beside it. */
+
+.cm {
+	display: block;
+	max-width: calc(var(--ps-max) + 2 * var(--ps-gutter));
+	margin: 0 auto;
+	padding: 0 var(--ps-gutter);
+	color: var(--ps-ink);
+}
+
+.cm-head {
+	margin-bottom: 20px;
+}
+.cm #title {
+	margin: 0;
+	font: 400 40px/1 var(--ps-display);
+}
+.cm #description {
+	max-width: 62ch;
+	margin: 6px 0 0;
+	font: 400 18px/1.5 var(--ps-sans);
+}
+
+.cm-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	grid-template-areas:
+		'board search'
+		'board detail';
+	grid-template-rows: auto 1fr;
+	gap: 20px 28px;
+	align-items: start;
+}
+
+/* ------------------------------------------------------------- the map board */
+
+.cm-board {
+	grid-area: board;
+	min-width: 0;
+	margin: 0;
+	padding: 18px 20px 16px;
+	background: var(--ps-paper-card);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-drop);
+}
+.cm-board__key {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 18px;
+	margin-bottom: 10px;
+}
+.cm-legend {
+	flex: 0 1 420px;
+	min-width: 240px;
+}
+.cm-legend svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+.cm-legend text {
+	/* In legend units: 22 of 540 keeps labels at 12 px or more down to a 300 px wide legend. */
+	font: 700 22px var(--ps-mono);
+	fill: var(--ps-ink);
+}
+.cm-board__unit {
+	margin: 0;
+	font: 700 14px/1.3 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+
+.cm-map {
+	position: relative;
+	width: 100%;
+}
+.cm-map:focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 4px;
+}
+#chart {
+	position: absolute;
+	inset: 0;
+}
+#chart > svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.cm .county {
+	stroke: var(--ps-ink-20);
+	stroke-width: 0.35;
+	cursor: pointer;
+}
+.cm .county:hover {
+	stroke: var(--ps-ink);
+	stroke-width: 1;
+}
+.cm .states {
+	fill: none;
+	stroke: var(--ps-ink);
+	stroke-width: 0.9;
+	stroke-linejoin: round;
+	opacity: 0.55;
+	pointer-events: none;
+}
+.cm .nation {
+	fill: none;
+	stroke: var(--ps-ink);
+	stroke-width: 1.4;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+.cm .selection path {
+	fill: none;
+	stroke-linejoin: round;
+	pointer-events: none;
+	vector-effect: non-scaling-stroke;
+}
+.cm .selection__halo {
+	stroke: var(--ps-paper);
+	stroke-width: 6px;
+}
+.cm .selection__line {
+	stroke: var(--ps-ink);
+	stroke-width: 2.5px;
+}
+
+.cm-map__status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin: 0;
+	padding: 16px;
+	font: 700 17px/1.4 var(--ps-sans);
+	text-align: center;
+	background: repeating-linear-gradient(90deg, transparent 0 32%, var(--ps-ink-12) 32% 33.3%), var(--ps-paper-card);
+}
+.cm-map__status p {
+	margin: 0;
+}
+
+.cm-pin {
+	position: absolute;
+	z-index: 2;
+	display: block;
+	transform: translate(-50%, calc(-100% + 3px));
+	pointer-events: none;
+}
+.cm-pin svg {
+	display: block;
+}
+.cm-pin--drop svg {
+	animation: cm-drop 260ms steps(4, end) both;
+}
+@keyframes cm-drop {
+	from {
+		transform: translateY(-24px);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+.cm .tooltip {
+	position: absolute;
+	z-index: 3;
+	display: none;
+	max-width: 240px;
+	padding: 8px 12px;
+	transform: translate(14px, -50%);
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	box-shadow: var(--ps-drop);
+	font: 400 14px/1.35 var(--ps-sans);
+	color: var(--ps-ink);
+	pointer-events: none;
+}
+.cm .tooltip--left {
+	transform: translate(calc(-100% - 14px), -50%);
+}
+.cm .tooltip strong,
+.cm .tooltip span {
+	display: block;
+}
+
+.cm-board__source {
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 2px dashed var(--ps-ink-35);
+	font: 400 14px/1.5 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.cm-board__source a,
+.cm-table a {
+	color: var(--ps-link);
+	text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------- search */
+
+.cm-side-search {
+	grid-area: search;
+	min-width: 0;
+}
+.cm-search label {
+	display: block;
+	margin-bottom: 6px;
+	font: 700 16px/1.2 var(--ps-sans);
+}
+.cm-search__box {
+	position: relative;
+}
+.cm-search input {
+	width: 100%;
+	min-height: 48px;
+	padding: 0 14px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-radius: 0;
+	background: var(--ps-paper-card);
+	color: var(--ps-ink);
+	font: 400 17px/1 var(--ps-sans);
+	box-shadow: var(--ps-well);
+}
+.cm-search input::placeholder {
+	color: var(--ps-ink-mute);
+}
+.cm-search input:focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 2px;
+}
+.cm-search__list {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	z-index: 5;
+	margin: 0;
+	padding: 4px 0;
+	list-style: none;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-drop);
+}
+.cm-search__list li {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 44px;
+	align-items: center;
+	padding: 0 14px;
+	font: 400 16px/1.2 var(--ps-sans);
+	cursor: pointer;
+}
+.cm-search__list li[aria-selected='true'],
+.cm-search__list li:hover {
+	background: var(--ps-active);
+}
+.cm-search__value {
+	font: 700 15px/1 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+.cm-search__none {
+	margin: 8px 0 0;
+	font: 400 15px/1.4 var(--ps-sans);
+}
+
+/* ------------------------------------------------------------- detail */
+
+.cm-side-detail {
+	grid-area: detail;
+	min-width: 0;
+}
+.cm-detail {
+	padding: 18px 20px 20px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-drop);
+}
+.cm-detail--empty {
+	display: flex;
+	align-items: flex-end;
+	gap: 16px;
+	background: var(--ps-paper-card);
+}
+.cm-detail--empty p {
+	margin: 0;
+	font: 400 16px/1.5 var(--ps-sans);
+}
+.cm-detail__cat {
+	flex: none;
+	display: block;
+}
+.cm-detail__where {
+	margin: 0;
+	font: 700 15px/1.2 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.cm-detail__name {
+	margin: 2px 0 10px;
+	font: 400 36px/1 var(--ps-display);
+	overflow-wrap: anywhere;
+}
+.cm-detail__value {
+	margin: 0;
+}
+.cm-detail__chip {
+	display: inline-block;
+	padding: 4px 12px 2px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	font: 400 52px/1 var(--ps-display);
+	font-variant-numeric: tabular-nums;
+}
+.cm-detail__what {
+	margin: 10px 0 14px;
+	font: 400 16px/1.45 var(--ps-sans);
+}
+.cm-scale {
+	margin-bottom: 16px;
+}
+.cm-scale__bar {
+	position: relative;
+	height: 16px;
+	border: var(--ps-rule) solid var(--ps-ink);
+}
+.cm-scale__bar span {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+}
+.cm-scale__median {
+	position: absolute;
+	top: -6px;
+	bottom: -6px;
+	width: 0;
+	border-left: 2px dashed var(--ps-ink);
+}
+.cm-scale__mark {
+	position: absolute;
+	top: -10px;
+	width: 12px;
+	height: 32px;
+	margin-left: -6px;
+	background: var(--ps-signal);
+	border: var(--ps-rule) solid var(--ps-ink);
+}
+.cm-scale__ticks {
+	position: relative;
+	height: 20px;
+	margin-top: 4px;
+}
+.cm-scale__ticks span {
+	position: absolute;
+	transform: translateX(-50%);
+	font: 400 12px/1.4 var(--ps-mono);
+	color: var(--ps-ink-soft);
+}
+.cm-scale__ticks span:first-child {
+	transform: none;
+}
+.cm-scale__ticks span:last-child {
+	transform: translateX(-100%);
+}
+.cm-detail__facts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px 16px;
+	margin: 0 0 16px;
+}
+.cm-detail__facts dt {
+	font: 700 13px/1.3 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.cm-detail__facts dd {
+	margin: 2px 0 0;
+	font: 700 17px/1.2 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+.cm-detail__facts dd span {
+	font-weight: 400;
+	font-size: 14px;
+}
+.cm-button {
+	min-height: 44px;
+	padding: 0 16px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	color: var(--ps-ink);
+	font: 700 16px/1 var(--ps-sans);
+	box-shadow: var(--ps-drop);
+	cursor: pointer;
+}
+.cm-button:hover {
+	background: var(--ps-active);
+}
+.cm-button:active {
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
+	box-shadow: none;
+}
+
+/* ------------------------------------------------------------- table */
+
+.cm-table {
+	margin-top: 40px;
+}
+.cm-table__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px 24px;
+	margin-bottom: 12px;
+}
+.cm-table h3 {
+	margin: 0;
+	font: 400 36px/1 var(--ps-display);
+}
+.cm-table label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font: 700 16px/1 var(--ps-sans);
+}
+.cm-table select {
+	min-height: 44px;
+	padding: 0 12px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	border-radius: 0;
+	background: var(--ps-paper);
+	color: var(--ps-ink);
+	font: 700 16px/1 var(--ps-sans);
+}
+.cm-table__scroll {
+	max-height: 440px;
+	overflow: auto;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper-card);
+}
+.cm-table__scroll:focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 3px;
+}
+.cm-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font: 400 16px/1.35 var(--ps-sans);
+}
+.cm-table th,
+.cm-table td {
+	padding: 9px 14px;
+	text-align: left;
+	border-bottom: 1px solid var(--ps-ink-20);
+}
+.cm-table thead th {
+	position: sticky;
+	top: 0;
+	background: var(--ps-ink);
+	color: var(--ps-paper);
+	font-weight: 700;
+}
+.cm-table tbody th {
+	font-weight: 700;
+}
+.cm-table .num {
+	text-align: right;
+	white-space: nowrap;
+	font-family: var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- narrower screens */
+
+@media (max-width: 1024px) {
+	.cm-grid {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			'search'
+			'board'
+			'detail';
+		grid-template-rows: none;
+	}
+	.cm-side-search {
+		max-width: 480px;
+	}
+}
+@media (max-width: 640px) {
+	.cm #title {
+		font-size: 32px;
+	}
+	.cm #description {
+		font-size: 16px;
+	}
+	.cm-board {
+		padding: 12px 10px 12px;
+	}
+	.cm-legend {
+		flex-basis: 100%;
+		min-width: 0;
+	}
+	.cm-detail__chip {
+		font-size: 44px;
+	}
+	.cm-table th,
+	.cm-table td {
+		padding: 8px 8px;
+		font-size: 15px;
+	}
+	.cm .tooltip {
+		display: none !important;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.cm-pin--drop svg {
+		animation: none;
+	}
+}

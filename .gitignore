@@ -1,10 +1,16 @@
 node_modules/
 .env
-05-apis-and-microservices/file-metadata-microservice/uploads/
+.env.*.local
+src/projects/05-apis/file-metadata-microservice/uploads/
 .DS_Store
 dist/
+coverage/
+npm-debug.log*
 *.tsbuildinfo
 
 # Impeccable runtime state
 **/.impeccable/hook.cache.json
 **/.impeccable/live/server.json
+
+# Claude Code agent worktrees
+.claude/worktrees/

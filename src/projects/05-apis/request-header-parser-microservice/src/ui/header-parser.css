@@ -1,0 +1,98 @@
+/* 17 Request Header Parser: a card luggage tag hung on a string. The shape is clipped; the 2 px rule is
+   the ink layer showing around the inset face, and the hard shadow is a zero-blur drop-shadow. */
+
+.hp-hook {
+	position: relative;
+	padding-top: 34px;
+}
+/* The string, from the top of the panel down to the eyelet. */
+.hp-hook::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: 2px;
+	height: 60px;
+	margin-left: -1px;
+	background: var(--ps-ink);
+	z-index: 1;
+}
+.hp-tag {
+	position: relative;
+	filter: drop-shadow(var(--ps-drop));
+	transform-origin: 50% -34px;
+}
+.hp-tag[data-swing] {
+	animation: hp-swing 300ms steps(1, end);
+}
+@keyframes hp-swing {
+	0% { transform: rotate(2deg); }
+	25% { transform: rotate(-2deg); }
+	50% { transform: rotate(1deg); }
+	75% { transform: rotate(-1deg); }
+	100% { transform: rotate(0deg); }
+}
+.hp-tag__edge {
+	padding: var(--ps-rule);
+	background: var(--ps-ink);
+	clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%, 0 28px);
+}
+.hp-tag__face {
+	position: relative;
+	padding: 56px 24px 22px;
+	background: var(--ps-butter);
+	clip-path: polygon(27px 0, calc(100% - 27px) 0, 100% 27px, 100% 100%, 0 100%, 0 27px);
+}
+.hp-tag__hole {
+	position: absolute;
+	top: 16px;
+	left: 50%;
+	width: 20px;
+	height: 20px;
+	margin-left: -10px;
+	border: 3px solid var(--ps-ink);
+	border-radius: 50%;
+	background: var(--ps-paper-deep);
+}
+.hp-tag__lines {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+}
+.hp-tag__line {
+	display: grid;
+	gap: 2px;
+	padding-bottom: 12px;
+	border-bottom: var(--ps-rule) dashed var(--ps-ink);
+}
+.hp-tag__line:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+.hp-tag__line dt {
+	font: 700 14px/1.2 var(--ps-sans);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ps-ink-soft);
+}
+.hp-tag__line dd {
+	margin: 0;
+	font: 700 19px/1.35 var(--ps-mono);
+	overflow-wrap: anywhere;
+}
+.hp-tag__line dd.is-missing {
+	color: var(--ps-link);
+}
+.hp-tag__line dd.hp-tag__ua {
+	font-size: 16px;
+	font-weight: 400;
+}
+.hp-tag__why {
+	margin: -4px 0 0;
+	font: 400 15px/1.4 var(--ps-sans);
+}
+@media (max-width: 640px) {
+	.hp-tag__face {
+		padding: 52px 16px 18px;
+	}
+}

@@ -1,0 +1,41 @@
+/*
+ * The pixel-art palette as CSS, for stylesheets that draw art: `--ps-art-<name>` is the `palette` key
+ * that `paletteNames` (art/palette.ts) calls <name>. Copied from there; site.test.ts keeps them equal.
+ * UI colours are not here: they are the `--ps-*` tokens in site.css.
+ */
+:root {
+	--ps-art-ink: #30192a; /* k */
+	--ps-art-ink-lift: #4a2b3f; /* K */
+	--ps-art-paper: #fff3d6; /* p */
+	--ps-art-paper-shade: #ffe3a8; /* P */
+	--ps-art-highlight: #fffcf2; /* w */
+	--ps-art-yellow: #ffcf53; /* y */
+	--ps-art-gold: #e9a33a; /* Y */
+	--ps-art-orange: #ff7143; /* o */
+	--ps-art-red: #b93412; /* r */
+	--ps-art-red-shade: #7a2210; /* R */
+	--ps-art-peach: #ffb89a; /* e */
+	--ps-art-rose: #f08a7a; /* E */
+	--ps-art-forest: #286052; /* f */
+	--ps-art-forest-deep: #1c4038; /* F */
+	--ps-art-leaf: #4f9a62; /* g */
+	--ps-art-leaf-light: #9bcb7a; /* G */
+	--ps-art-mint: #badeaa; /* m */
+	--ps-art-sky: #8cc4de; /* b */
+	--ps-art-blue: #3e6fa8; /* B */
+	--ps-art-wood: #8a4b2a; /* n */
+	--ps-art-wood-dark: #5c3020; /* N */
+	--ps-art-tan: #c98a4b; /* l */
+	--ps-art-stone: #a396a4; /* s */
+	--ps-art-stone-dark: #665869; /* S */
+	--ps-art-violet: #8e6aa8; /* v */
+	--ps-art-ginger: #f2a35e; /* c */
+	--ps-art-ginger-shade: #d06a2c; /* C */
+}
+
+/* Scene colours CSS paints behind or over canvas art (from `scene` and `dusk` in art/landscape.ts). */
+:root {
+	--ps-scene-horizon: #ffedbf; /* scene.skyBands, last band */
+	--ps-scene-dusk: #5b3e7e; /* dusk.skyBands, first band */
+	--ps-scene-star: #fff6ae; /* dusk.star */
+}
