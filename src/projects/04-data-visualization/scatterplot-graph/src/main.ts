@@ -31,11 +31,26 @@ const groups = { alleged: 'Doping allegations', clean: 'No doping allegations' }
 const xValue = (d: Cyclist) => d.Year;
 const yValue = (d: Cyclist) => d.Time;
 const timeFormat = d3.timeFormat('%M:%S');
-const colorOf = (d: Cyclist) => (d.Doping ? ALLEGED : CLEAN);
+/**
+ * Doping status is never colour alone: riders with allegations are orange discs hatched with ink
+ * stripes, riders without are plain forest discs. The legend and the strip's chip draw the same marks.
+ */
+const HATCH_ID = 'sp-hatch';
+const fillOf = (d: Cyclist) => (d.Doping ? `url(#${HATCH_ID})` : CLEAN);
+/** The same hatching as a CSS background, for the strip's chip. */
+const HATCH_CSS = `repeating-linear-gradient(-45deg, ${INK} 0 2px, ${ALLEGED} 2px 5px)`;
+const chipOf = (d: Cyclist) => (d.Doping ? HATCH_CSS : CLEAN);
+/** A legend mark: the dot as drawn in the plot. */
+const legendMark = (alleged: boolean) =>
+	`<svg class="sp-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">` +
+	(alleged
+		? `<defs><pattern id="sp-hatch-key" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${ALLEGED}"/><rect width="2" height="5" fill="${INK}"/></pattern></defs><circle cx="10" cy="10" r="8" fill="url(#sp-hatch-key)" stroke="${INK}" stroke-width="1.5"/>`
+		: `<circle cx="10" cy="10" r="8" fill="${CLEAN}" stroke="${INK}" stroke-width="1.5"/>`) +
+	`</svg>`;
 
 /**
  * The 35 fastest climbs of Alpe d'Huez: year across, time up the mountain down the side, fastest at
- * the top. Orange riders carry doping allegations. Hover for a tooltip; click or tap
+ * the top. Hatched orange riders carry doping allegations; plain forest ones don't. Hover for a tooltip; click or tap
  * pins a rider in the strip with the allegation and its source; arrow keys step through riders by year
  * (Left/Right) or by rank (Up/Down).
  */
@@ -67,7 +82,7 @@ export function mount(root: HTMLElement): () => void {
 		selected = i;
 		const d = data[i];
 		strip.show([
-			{ text: `#${d.Place}`, strong: true, swatch: colorOf(d) },
+			{ text: `#${d.Place}`, strong: true, swatch: chipOf(d) },
 			{ text: `${d.Year} · ${d.Clock}`, strong: true },
 			{ text: `${d.Name} (${d.Nationality})` },
 			d.Doping ? { text: d.Doping } : { text: 'No doping allegations' },
@@ -105,7 +120,7 @@ export function mount(root: HTMLElement): () => void {
 		legend.setAttribute('aria-label', 'Legend');
 		for (const [key, label] of Object.entries(groups) as [keyof typeof groups, string][]) {
 			const li = document.createElement('li');
-			li.innerHTML = `<i class="dv-swatch sp-swatch" style="background:${key === 'alleged' ? ALLEGED : CLEAN}" aria-hidden="true"></i>`;
+			li.innerHTML = legendMark(key === 'alleged');
 			li.append(`${label} (${counts[key]})`);
 			legend.append(li);
 		}
@@ -116,6 +131,16 @@ export function mount(root: HTMLElement): () => void {
 
 		const tooltip = chartTooltip(plot);
 		const svg = d3.select(plot).append('svg').attr('aria-hidden', 'true');
+		const hatch = svg
+			.append('defs')
+			.append('pattern')
+			.attr('id', HATCH_ID)
+			.attr('width', 5)
+			.attr('height', 5)
+			.attr('patternUnits', 'userSpaceOnUse')
+			.attr('patternTransform', 'rotate(45)');
+		hatch.append('rect').attr('width', 5).attr('height', 5).attr('fill', ALLEGED);
+		hatch.append('rect').attr('width', 2).attr('height', 5).attr('fill', INK);
 		const gridX = svg.append('g').attr('class', 'dv-grid');
 		const gridY = svg.append('g').attr('class', 'dv-grid');
 		const guides = svg.append('g').attr('pointer-events', 'none');
@@ -136,7 +161,8 @@ export function mount(root: HTMLElement): () => void {
 			.attr('class', 'dot')
 			.attr('data-xvalue', xValue)
 			.attr('data-yvalue', d => yValue(d).toISOString())
-			.attr('fill', colorOf)
+			.attr('fill', fillOf)
+			.attr('data-doping', d => (d.Doping ? 'alleged' : 'none'))
 			.attr('stroke', INK)
 			.attr('stroke-width', 1.5)
 			.on('mouseover', function (event: MouseEvent, d) {
