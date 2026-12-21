@@ -1,0 +1,90 @@
+/* The header's language switcher. Pixel units like the rest of the chrome (chrome.css). */
+
+.ps-lang {
+	position: relative;
+}
+.ps-lang__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	min-width: 44px;
+	margin: 0;
+	padding: 0 10px;
+	border: var(--ps-rule) solid transparent;
+	background: transparent;
+	color: var(--ps-ink);
+	font: 700 17px/1 var(--ps-sans);
+	cursor: pointer;
+}
+.ps-lang__button:hover,
+.ps-lang__button[aria-expanded='true'] {
+	border-color: var(--ps-ink);
+}
+.ps-lang__button[aria-expanded='true'] {
+	background: var(--ps-active);
+}
+.ps-lang__button[aria-expanded='true'] .ps-lang__caret {
+	transform: scaleY(-1);
+}
+.ps-lang__globe,
+.ps-lang__caret {
+	display: block;
+	flex: none;
+}
+.ps-lang__code {
+	letter-spacing: 0.04em;
+}
+
+.ps-lang__list {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 30;
+	min-width: 176px;
+	margin: 0;
+	padding: 4px;
+	list-style: none;
+	background: var(--ps-paper-card);
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-drop);
+}
+.ps-lang__list[hidden] {
+	display: none;
+}
+.ps-lang__option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	padding: 0 12px;
+	color: var(--ps-ink);
+	text-decoration: none;
+	font: 400 17px/1 var(--ps-sans);
+	border: var(--ps-rule) solid transparent;
+}
+.ps-chrome .ps-lang__option {
+	color: var(--ps-ink);
+}
+.ps-lang__option:hover {
+	border-color: var(--ps-ink);
+}
+.ps-lang__option[aria-current='true'] {
+	background: var(--ps-active);
+	font-weight: 700;
+}
+.ps-lang__option-code {
+	min-width: 2.2em;
+	font: 700 15px/1 var(--ps-mono);
+}
+
+/* Phones: the code and the caret say what the button is; the globe goes. */
+@media (max-width: 520px) {
+	.ps-lang__button {
+		gap: 6px;
+		padding: 0 8px;
+	}
+	.ps-lang__globe {
+		display: none;
+	}
+}

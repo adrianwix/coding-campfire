@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useT } from '../i18n';
+import { kitMessages } from './i18n';
 import './kit.css';
 
 export interface BoardRow {
@@ -25,7 +27,8 @@ export interface DepartureBoardProps {
  * screen readers hear each new result once. Rows flap once (steps, 180 ms) when `flipKey` changes;
  * reduced motion makes it instant (the site-wide rule zeroes the animation).
  */
-export function DepartureBoard({ title = 'Result', rows, empty, flipKey }: DepartureBoardProps) {
+export function DepartureBoard({ title, rows, empty, flipKey }: DepartureBoardProps) {
+	const { t } = useT(kitMessages);
 	const headingId = useId();
 	const [flip, setFlip] = useState(false);
 	const first = useRef(true);
@@ -41,11 +44,11 @@ export function DepartureBoard({ title = 'Result', rows, empty, flipKey }: Depar
 	return (
 		<section className="ps-k-board" aria-labelledby={headingId}>
 			<h3 className="ps-k-board__title" id={headingId}>
-				{title}
+				{title ?? t('board.title')}
 			</h3>
 			<div className="ps-k-board__rows" aria-live="polite" aria-atomic="true">
 				{rows.length === 0 ? (
-					<p className="ps-k-board__empty">{empty ?? 'Waiting for input'}</p>
+					<p className="ps-k-board__empty">{empty ?? t('board.empty')}</p>
 				) : (
 					<dl>
 						{rows.map(row => (

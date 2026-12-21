@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Sprite } from '../art/Sprite';
 import { icons } from '../art/icons';
+import { useT } from '../i18n';
+import { dataViewMessages } from './i18n';
 
 export interface Source {
 	label: string;
@@ -32,6 +34,7 @@ export function DataViewFrame({
 	note?: ReactNode;
 	children: ReactNode;
 }) {
+	const { t } = useT(dataViewMessages);
 	return (
 		<main className="dv-page">
 			<section className="dv" aria-labelledby="title">
@@ -52,7 +55,7 @@ export function DataViewFrame({
 				<footer className="dv-foot">
 					{note && <p className="dv-note">{note}</p>}
 					<p className="dv-sources">
-						Source:{' '}
+						{t('source')}{' '}
 						{sources.map((s, i) => (
 							<span key={s.href}>
 								{i > 0 && ' · '}

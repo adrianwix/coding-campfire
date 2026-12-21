@@ -7,7 +7,9 @@ import { useReducedMotion } from '../art/useScenery';
 import { useSound } from '../sound';
 import { zoomInArt, zoomOutArt } from './art';
 import { GRID, NODE_H, NODE_W, along, arrange, bounds, snap, track, type Coords, type Point } from './layout';
-import { buildStops, isReturn, nodes, serviceBySlug, serviceNodes, services, type NodeId, type Stop } from './services';
+import { buildStops, isReturn, nodes, nodeText, serviceBySlug, serviceName, serviceNodes, services, type NodeId, type Stop } from './services';
+import { useT } from '../i18n';
+import { flowMessages } from './i18n';
 import type { RequestFlowProps } from './types';
 import './flow.css';
 
@@ -69,6 +71,8 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 	const Heading = `h${level}` as const;
 	const { play: playCue } = useSound();
 	const reduced = useReducedMotion();
+	const text = useT(flowMessages);
+	const { t, format } = text;
 
 	// --- which service and request
 	const [current, setCurrent] = useState(service);
@@ -77,7 +81,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 	const own = current === service && request && !request.example ? request : undefined;
 	const shownExample = current === service && request?.example ? request : undefined;
 	const shown = own ?? shownExample ?? def.example;
-	const stops = useMemo(() => buildStops(def, shown), [def, shown]);
+	const stops = useMemo(() => buildStops(def, shown, text), [def, shown, text]);
 	const last = stops.length - 1;
 	const requestKey = `${def.slug}|${shown.method}|${shown.path}|${JSON.stringify(shown.body ?? {})}|${shown.status ?? ''}`;
 
@@ -291,7 +295,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 	const sent = shown.body ? Object.entries(shown.body).filter(([, v]) => v !== undefined && v !== '') : [];
 
 	return (
-		<div className="rf" role="group" aria-label={typeof title === 'string' ? title : 'Request flow'}>
+		<div className="rf" role="group" aria-label={typeof title === 'string' ? title : t('ui.label')}>
 			<div className="rf-head">
 				<div className="rf-request">
 					{title && (
@@ -302,7 +306,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 					<p className="rf-request__line">
 						<span className={`ps-k-method ps-k-method--${shown.method.toLowerCase()}`}>{shown.method}</span>
 						<code className="rf-request__path">{shown.path}</code>
-						{own ? <SourceTag source="live">Your last request</SourceTag> : <SourceTag source="example" />}
+						{own ? <SourceTag source="live">{t('ui.yourLast')}</SourceTag> : <SourceTag source="example" />}
 					</p>
 					{sent.length > 0 && (
 						<dl className="rf-request__body">
@@ -315,12 +319,12 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 						</dl>
 					)}
 				</div>
-				<Field label="Service" className="rf-service">
+				<Field label={t('ui.service')} className="rf-service">
 					{p => (
 						<Select {...p} value={current} onChange={e => setCurrent(e.target.value)}>
 							{services.map(s => (
 								<option key={s.slug} value={s.slug}>
-									{s.name}
+									{serviceName(s, text)}
 								</option>
 							))}
 						</Select>
@@ -333,7 +337,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 				ref={boardRef}
 				onKeyDown={onBoardKey}
 				role="group"
-				aria-label="Request diagram"
+				aria-label={t('ui.diagram')}
 				aria-describedby={`${uid}-hint`}
 			>
 				<p className={`rf-caption ${captionReturn ? 'is-return' : 'is-out'}`} aria-hidden="true">
@@ -344,17 +348,17 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 				</p>
 				{!vertical && (
 					<div className="rf-tools">
-						<button type="button" className="rf-tool" onClick={() => zoomBy(0.8)} aria-label="Zoom out">
+						<button type="button" className="rf-tool" onClick={() => zoomBy(0.8)} aria-label={t('ui.zoomOut')}>
 							<Sprite art={zoomOutArt} scale={2} />
 						</button>
-						<button type="button" className="rf-tool" onClick={() => zoomBy(1.25)} aria-label="Zoom in">
+						<button type="button" className="rf-tool" onClick={() => zoomBy(1.25)} aria-label={t('ui.zoomIn')}>
 							<Sprite art={zoomInArt} scale={2} />
 						</button>
 						<button type="button" className="rf-tool" onClick={() => fitTo(coords)}>
-							Fit
+							{t('ui.fit')}
 						</button>
 						<button type="button" className="rf-tool" onClick={doArrange}>
-							Arrange
+							{t('ui.arrange')}
 						</button>
 					</div>
 				)}
@@ -396,7 +400,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 						</g>
 						{ids.map(id => {
 							const [x, y] = coords[id]!;
-							const node = nodes[id];
+							const node = nodeText(id, text);
 							const active = from.node === id;
 							return (
 								<g
@@ -406,7 +410,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 									transform={`translate(${x} ${y})`}
 									tabIndex={0}
 									role="button"
-									aria-label={`${node.name}, ${node.sub}${active ? ', current stage' : ''}. Jump to its next stage.`}
+									aria-label={t(active ? 'ui.nodeCurrent' : 'ui.node', { name: node.name, sub: node.sub })}
 									onKeyDown={onNodeKey(id)}
 								>
 									<rect className="rf-node__shadow" x={-NODE_W / 2 + 4} y={-NODE_H / 2 + 4} width={NODE_W} height={NODE_H} />
@@ -453,9 +457,7 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 				)}
 			</div>
 			<p className="rf-hint" id={`${uid}-hint`}>
-				{vertical
-					? 'Select a station to jump to its stage.'
-					: 'Drag a station to move it and the board to pan. On a focused station, arrow keys move it and Enter jumps to its stage; + and − zoom, 0 fits.'}
+				{vertical ? t('ui.hintStacked') : t('ui.hint')}
 			</p>
 
 			<div className="rf-controls">
@@ -467,20 +469,20 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 					<span className="rf-now__title">{caption.title}</span>
 				</p>
 				<PressButton variant="primary" onClick={togglePlay} icon={<Sprite art={playing ? pauseIcon : playIcon} scale={2} />}>
-					{playing ? 'Pause' : pos.k >= last ? 'Replay' : 'Play'}
+					{playing ? t('ui.pause') : pos.k >= last ? t('ui.replay') : t('ui.play')}
 				</PressButton>
 				<PressButton onClick={() => go(pos.k - 1)} disabled={pos.k === 0}>
-					Back
+					{t('ui.back')}
 				</PressButton>
 				<PressButton onClick={() => go(pos.k + 1)} disabled={pos.k >= last}>
-					Step
+					{t('ui.step')}
 				</PressButton>
 				<PressButton variant="quiet" onClick={() => go(0)}>
-					Reset
+					{t('ui.reset')}
 				</PressButton>
 				<div className="rf-speed">
 					<label className="rf-speed__label" htmlFor={`${uid}-speed`}>
-						Speed <output htmlFor={`${uid}-speed`}>{speed}×</output>
+						{t('ui.speed')} <output htmlFor={`${uid}-speed`}>{t('ui.speedValue', { speed: format.number(speed) })}</output>
 					</label>
 					<input
 						id={`${uid}-speed`}
@@ -490,16 +492,16 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 						max={SPEED_MAX}
 						step={SPEED_STEP}
 						value={speed}
-						aria-valuetext={`${speed} times`}
+						aria-valuetext={t('ui.speedText', { count: speed, speed: format.number(speed) })}
 						onChange={e => setSpeed(Number(e.target.value))}
 					/>
 				</div>
 			</div>
 
 			<p className="ps-visually-hidden" aria-live="polite" aria-atomic="true">
-				{playing ? '' : `Stage ${pos.k + 1} of ${stops.length}: ${from.title}. ${from.desc}`}
+				{playing ? '' : t('ui.now', { n: pos.k + 1, total: stops.length, title: from.title, desc: from.desc })}
 			</p>
-			<ol className="rf-stages" aria-label="Stages" ref={stagesRef}>
+			<ol className="rf-stages" aria-label={t('ui.stages')} ref={stagesRef}>
 				{stops.map((s, i) => (
 					<li key={i} className={`rf-stage ${i === pos.k ? 'is-current' : i < pos.k ? 'is-done' : ''} ${isReturn(s.phase) ? 'is-return' : 'is-out'}`} aria-current={i === pos.k ? 'step' : undefined}>
 						<button type="button" className="rf-stage__button" onClick={() => go(i)}>

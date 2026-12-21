@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, ViewTransition, type CSSProperties, type KeyboardEvent } from 'react';
-import { Link } from 'react-router';
 import { lines, nextStop, prevStop, stops, stopsOnLine, type Stop } from './catalog';
 import { canPrefetchIdle, intentHandlers, preloadProject, whenIdle } from './prefetch';
 import { setNavHint } from './navDirection';
@@ -7,6 +6,9 @@ import { useSound } from './sound';
 import { Sprite } from './art/Sprite';
 import { icons } from './art/icons';
 import { arrowRight } from './art/ui';
+import { Link, useT } from './i18n';
+import { useNames } from './names';
+import { siteMessages } from './site.i18n';
 import './styles/project-nav.css';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,6 +27,8 @@ function centredLeft(viewport: HTMLElement, item: HTMLElement): number {
  */
 export function ProjectStrip({ stop }: { stop: Stop }) {
 	const { play } = useSound();
+	const { t } = useT(siteMessages);
+	const names = useNames();
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const slug = stop.project.slug;
 	const [active, setActive] = useState(slug);
@@ -114,7 +118,7 @@ export function ProjectStrip({ stop }: { stop: Stop }) {
 	};
 
 	return (
-		<nav className="ps-chrome ps-strip" aria-label="All projects">
+		<nav className="ps-chrome ps-strip" aria-label={t('strip.label')}>
 			<div className="ps-strip__inner">
 				<button
 					type="button"
@@ -136,7 +140,7 @@ export function ProjectStrip({ stop }: { stop: Stop }) {
 							>
 								<span className="ps-strip__label" id={`strip-${line.id}`}>
 									<span className="ps-strip__marker" aria-hidden="true" />
-									{line.name}
+									{names.line(line.id)}
 								</span>
 								<ol className="ps-strip__items" aria-labelledby={`strip-${line.id}`}>
 									{stopsOnLine(line.id).map(s => {
@@ -162,7 +166,7 @@ export function ProjectStrip({ stop }: { stop: Stop }) {
 													<Sprite art={icons[s.project.slug]} scale={2} className="ps-strip__icon" />
 													<span className="ps-strip__text">
 														<span className="ps-strip__num">{s.number}</span>
-														<span className="ps-strip__name">{s.short}</span>
+														<span className="ps-strip__name">{names.short(s.project.slug)}</span>
 													</span>
 													<span className="ps-strip__stub" aria-hidden="true" />
 												</Link>
@@ -197,6 +201,8 @@ export function ProjectHead({ stop }: { stop: Stop }) {
 	const slug = stop.project.slug;
 	const prev = prevStop(slug);
 	const next = nextStop(slug);
+	const { t } = useT(siteMessages);
+	const names = useNames();
 	return (
 		<div className="ps-chrome ps-head">
 			<div className="ps-head__inner">
@@ -208,10 +214,10 @@ export function ProjectHead({ stop }: { stop: Stop }) {
 					</ViewTransition>
 					<h1 className="ps-head__title" id="ps-project-title" tabIndex={-1}>
 						<span className="ps-head__num">{stop.number}</span>{' '}
-						{stop.project.title}
+						{names.title(slug)}
 					</h1>
 				</div>
-				<nav className="ps-head__steps" aria-label="Previous and next project">
+				<nav className="ps-head__steps" aria-label={t('head.steps')}>
 					<Link
 						to={`/${prev.project.slug}`}
 						className="ps-step ps-step--prev"
@@ -220,7 +226,10 @@ export function ProjectHead({ stop }: { stop: Stop }) {
 					>
 						<Sprite art={arrowRight} scale={2} flip className="ps-step__arrow" />
 						<span>
-							Previous<span className="ps-visually-hidden">: {prev.number} {prev.project.title}</span>
+							{t('head.previous')}
+							<span className="ps-visually-hidden">
+								: {prev.number} {names.title(prev.project.slug)}
+							</span>
 						</span>
 					</Link>
 					<Link
@@ -230,7 +239,10 @@ export function ProjectHead({ stop }: { stop: Stop }) {
 						{...intentHandlers(next.project.slug)}
 					>
 						<span>
-							Next project<span className="ps-visually-hidden">: {next.number} {next.project.title}</span>
+							{t('head.next')}
+							<span className="ps-visually-hidden">
+								: {next.number} {names.title(next.project.slug)}
+							</span>
 						</span>
 						<Sprite art={arrowRight} scale={2} className="ps-step__arrow" />
 					</Link>

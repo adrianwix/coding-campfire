@@ -6,6 +6,8 @@ import { paint } from './pixels';
 import { SceneryToggle } from './SceneryToggle';
 import { useFrames, useScenery } from './useScenery';
 import type { PixelArt } from './palette';
+import { useT } from '../i18n';
+import { siteMessages } from '../site.i18n';
 
 
 const size = (art: PixelArt) => ({ w: Math.max(...art.rows.map(r => r.length)), h: art.rows.length });
@@ -38,6 +40,7 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 	const light = useRef<Firelight | null>(null);
 	const [width, setWidth] = useState(0);
 	const { moving, paused, reduced, togglePaused } = useScenery();
+	const { t: tr } = useT(siteMessages);
 	const tick = useFrames(CAT_SEQUENCE.length * 2 * 4, TICK_MS, moving);
 
 	useLayoutEffect(() => {
@@ -107,7 +110,7 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 
 	return (
 		<div ref={box} className={`ps-scene ${className}`} style={style} data-moving={moving || undefined}>
-			<div className="ps-scene__art" role="img" aria-label="A red and cream local train waits at a small mountain station at sunset; past the platform's end, a ginger cat sits by a campfire, between a log and a tent.">
+			<div className="ps-scene__art" role="img" aria-label={tr('scene.hero')}>
 				<canvas ref={sky} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
 				<div
 					className="ps-scene__clouds"

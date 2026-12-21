@@ -15,8 +15,8 @@ export type Tracked<T> = Promise<T> & { status?: 'pending' | 'fulfilled' | 'reje
 const pages = new Map<string, Tracked<PageModule>>();
 
 /** Lazy pages that are not projects, by route slug. */
-export const sitePages: Record<string, { title: string; load: () => Promise<PageModule> }> = {
-	'thank-you': { title: 'A thank-you to freeCodeCamp', load: () => import('./thank-you/ThankYou') },
+export const sitePages: Record<string, { load: () => Promise<PageModule> }> = {
+	'thank-you': { load: () => import('./thank-you/ThankYou') },
 };
 const loaders = new Map<string, () => Promise<PageModule>>([
 	...projects.map(p => [p.slug, p.load] as const),

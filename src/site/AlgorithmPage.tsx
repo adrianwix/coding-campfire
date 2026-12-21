@@ -3,6 +3,8 @@ import { Console, SourceTag } from './kit';
 import { Sprite } from './art/Sprite';
 import { icons } from './art/icons';
 import { stopBySlug } from './catalog';
+import { useT } from './i18n';
+import { algorithmMessages } from './algorithm/i18n';
 import './algorithm/algorithm.css';
 
 const repo = 'https://github.com/adrianwix/coding-campfire/tree/main/';
@@ -30,6 +32,7 @@ export interface AlgorithmPageProps {
 export function AlgorithmPage({ slug, object, signature, about, examples, className = '', children }: AlgorithmPageProps) {
 	const stop = stopBySlug.get(slug);
 	const icon = icons[slug];
+	const { t } = useT(algorithmMessages);
 	return (
 		<div className={`ps-algo ${className}`}>
 			<Console
@@ -45,7 +48,7 @@ export function AlgorithmPage({ slug, object, signature, about, examples, classN
 			</Console>
 			<section className="ps-algo__notes" aria-labelledby={`${slug}-how`}>
 				<h2 className="ps-algo__heading" id={`${slug}-how`}>
-					How it works
+					{t('how')}
 				</h2>
 				<p className="ps-algo__sig">
 					<code>{signature}</code>
@@ -54,7 +57,7 @@ export function AlgorithmPage({ slug, object, signature, about, examples, classN
 				{examples && <div className="ps-algo__examples">{examples}</div>}
 				{stop && (
 					<p className="ps-algo__source">
-						<a href={`${repo}${stop.project.dir}`}>Read the code and the freeCodeCamp spec on GitHub</a>
+						<a href={`${repo}${stop.project.dir}`}>{t('source')}</a>
 					</p>
 				)}
 			</section>

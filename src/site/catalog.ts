@@ -1,11 +1,13 @@
 import { projects, sections, type Project } from './projects';
 import { colors } from './tokens';
+import { siteMessages } from './site.i18n';
 
 /** The six railway lines of the index, one per curriculum section. */
 export interface Line {
 	id: string;
 	/** Section id in projects.ts. */
 	section: string;
+	/** English name; `useNames().line(id)` gives it in the current language. */
 	name: string;
 	/** Stub colour, with the text colour that passes AA on it. */
 	color: string;
@@ -13,43 +15,18 @@ export interface Line {
 }
 
 export const lines: Line[] = [
-	{ id: 'algorithms', section: '02-algorithms', name: 'Algorithms', color: colors.blue, text: colors.paper },
-	{ id: 'front-end', section: '03-front-end', name: 'Front End', color: colors.signal, text: colors.ink },
-	{ id: 'data', section: '04-data-visualization', name: 'Data', color: colors.forest, text: colors.paper },
-	{ id: 'apis', section: '05-apis', name: 'APIs', color: colors.link, text: colors.paper },
-	{ id: 'security-qa', section: '06-security-qa', name: 'Security & QA', color: colors.violet, text: colors.paper },
-	{ id: 'hackathon', section: '07-hackathon', name: 'Hackathon', color: colors.active, text: colors.ink },
+	{ id: 'algorithms', section: '02-algorithms', name: siteMessages.en.lines['algorithms'], color: colors.blue, text: colors.paper },
+	{ id: 'front-end', section: '03-front-end', name: siteMessages.en.lines['front-end'], color: colors.signal, text: colors.ink },
+	{ id: 'data', section: '04-data-visualization', name: siteMessages.en.lines['data'], color: colors.forest, text: colors.paper },
+	{ id: 'apis', section: '05-apis', name: siteMessages.en.lines['apis'], color: colors.link, text: colors.paper },
+	{ id: 'security-qa', section: '06-security-qa', name: siteMessages.en.lines['security-qa'], color: colors.violet, text: colors.paper },
+	{ id: 'hackathon', section: '07-hackathon', name: siteMessages.en.lines['hackathon'], color: colors.active, text: colors.ink },
 ];
 
-/** Short, meaningful ticket names; the full title stays on the project page. */
-const shortNames: Record<string, string> = {
-	'palindrome-checker': 'Palindromes',
-	'roman-numeral-converter': 'Roman Numerals',
-	'caesars-cipher': 'Caesar Cipher',
-	'telephone-number-validator': 'Phone Validator',
-	'cash-register': 'Cash Register',
-	'random-quote-machine': 'Quote Machine',
-	'markdown-previewer': 'Markdown',
-	'drum-machine': 'Drum Machine',
-	'javascript-calculator': 'Calculator',
-	'pomodoro-clock': 'Pomodoro',
-	'bar-chart': 'GDP Chart',
-	'scatterplot-graph': 'Cycling Times',
-	'heat-map': 'Heat Map',
-	'choropleth-map': 'County Map',
-	'treemap-diagram': 'Game Sales',
-	'timestamp-microservice': 'Timestamp',
-	'request-header-parser-microservice': 'Header Parser',
-	'url-shortener-microservice': 'URL Shortener',
-	'exercise-tracker': 'Exercise Log',
-	'file-metadata-microservice': 'File Metadata',
-	'metric-imperial-converter': 'Unit Converter',
-	'issue-tracker': 'Issue Tracker',
-	'personal-library': 'Library',
-	'stock-price-checker': 'Stock Prices',
-	'anonymous-message-board': 'Message Board',
-	'video-audio-matcher': 'Video Matcher',
-};
+/** Short, meaningful ticket names (English; `useNames()` gives them in the current language). */
+const shortNames: Record<string, string> = Object.fromEntries(
+	Object.entries(siteMessages.en.projects).map(([slug, names]) => [slug, names.short]),
+);
 
 export interface Stop {
 	project: Project;

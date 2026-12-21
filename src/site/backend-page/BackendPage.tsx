@@ -5,6 +5,8 @@ import { Sprite } from '../art/Sprite';
 import { icons } from '../art/icons';
 import { FlowSection } from './FlowSection';
 import type { FlowRequest } from '../flow/types';
+import { useT } from '../i18n';
+import { backendMessages } from './i18n';
 import './backend-page.css';
 
 /** One request the page made and what came back, for the RequestTicket and the Request Flow. */
@@ -25,6 +27,7 @@ export interface ApiCall {
 export function useApi(slug: string) {
 	const [last, setLast] = useState<ApiCall>();
 	const seq = useRef(0);
+	const { t } = useT(backendMessages);
 	const call = useCallback(
 		async <T = unknown,>(
 			method: HttpMethod,
@@ -54,11 +57,11 @@ export function useApi(slug: string) {
 				return { status: res.status, ok: res.ok, body: body as T };
 			} catch (err) {
 				const message = err instanceof Error ? err.message : String(err);
-				if (record && id === seq.current) setLast({ method, path, body: shown, error: `The in-browser backend didn’t answer: ${message}` });
+				if (record && id === seq.current) setLast({ method, path, body: shown, error: t('noAnswer', { message }) });
 				return { status: 0, ok: false, body: undefined as T };
 			}
 		},
-		[slug],
+		[slug, t],
 	);
 	return { last, call };
 }
@@ -81,6 +84,7 @@ export interface ApiRoute {
 function CopyExample({ text }: { text: string }) {
 	const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
 	const timer = useRef<number>(undefined);
+	const { t } = useT(backendMessages);
 	const copy = async () => {
 		window.clearTimeout(timer.current);
 		try {
@@ -93,18 +97,19 @@ function CopyExample({ text }: { text: string }) {
 	};
 	return (
 		<button type="button" className="ps-be-api__copy" onClick={copy}>
-			{state === 'done' ? 'Copied' : state === 'failed' ? 'Select to copy' : 'Copy'}
-			<span className="ps-visually-hidden"> example {text}</span>
+			{state === 'done' ? t('api.copied') : state === 'failed' ? t('api.selectToCopy') : t('api.copy')}
+			<span className="ps-visually-hidden"> {t('api.copyExample', { text })}</span>
 		</button>
 	);
 }
 
 /** Every route of the API as method and path, with what it does and a copyable example. */
 export function ApiCard({ routes }: { routes: ApiRoute[] }) {
+	const { t } = useT(backendMessages);
 	return (
 		<section className="ps-be-section ps-be-api" aria-labelledby="ps-be-api-title">
 			<h2 className="ps-be-section__title" id="ps-be-api-title">
-				API
+				{t('api.title')}
 			</h2>
 			<ul className="ps-be-api__list">
 				{routes.map(r => (
@@ -116,7 +121,7 @@ export function ApiCard({ routes }: { routes: ApiRoute[] }) {
 						<p className="ps-be-api__does">{r.does}</p>
 						{r.example && (
 							<p className="ps-be-api__example">
-								<span className="ps-be-api__label">Example</span>
+								<span className="ps-be-api__label">{t('api.example')}</span>
 								<code>{r.example}</code>
 								<CopyExample text={r.example} />
 							</p>
@@ -129,12 +134,13 @@ export function ApiCard({ routes }: { routes: ApiRoute[] }) {
 }
 
 /** "Reset this project's data", confirmed inline with a second press. */
-export function ResetData({ slug, onReset, doneText = 'Data deleted. This project starts empty again.' }: { slug: string; onReset?: () => void; doneText?: string }) {
+export function ResetData({ slug, onReset, doneText }: { slug: string; onReset?: () => void; doneText?: string }) {
 	const [stage, setStage] = useState<'idle' | 'confirm' | 'busy' | 'done'>('idle');
+	const { t } = useT(backendMessages);
 	if (stage === 'confirm' || stage === 'busy') {
 		return (
-			<div className="ps-be-reset" role="group" aria-label="Confirm reset">
-				<p className="ps-be-reset__ask">{USE_NODE ? 'Delete everything in the local Node server’s database for this project? This can’t be undone.' : 'Delete everything this project stored in this browser? This can’t be undone.'}</p>
+			<div className="ps-be-reset" role="group" aria-label={t('reset.confirm')}>
+				<p className="ps-be-reset__ask">{USE_NODE ? t('reset.askNode') : t('reset.askBrowser')}</p>
 				<PressButton
 					id="reset-data-confirm"
 					variant="primary"
@@ -146,10 +152,10 @@ export function ResetData({ slug, onReset, doneText = 'Data deleted. This projec
 						onReset?.();
 					}}
 				>
-					Delete the data
+					{t('reset.delete')}
 				</PressButton>
 				<PressButton variant="quiet" onClick={() => setStage('idle')}>
-					Keep it
+					{t('reset.keep')}
 				</PressButton>
 			</div>
 		);
@@ -157,10 +163,10 @@ export function ResetData({ slug, onReset, doneText = 'Data deleted. This projec
 	return (
 		<div className="ps-be-reset">
 			<PressButton id="reset-data" onClick={() => setStage('confirm')}>
-				Reset this project’s data
+				{t('reset.button')}
 			</PressButton>
 			<p className="ps-be-reset__done" role="status">
-				{stage === 'done' && doneText}
+				{stage === 'done' && (doneText ?? t('reset.done'))}
 			</p>
 		</div>
 	);
@@ -190,12 +196,13 @@ export interface BackendPageProps {
  * The backend template (screens.md): the console with the "Try it" form on the left and the response on
  * the right, then the Request Flow for this service, then the API card, then one line on where it runs.
  */
-export function BackendPage({ slug, consoleTitle = 'Try it', work, result, below, flow, routes, data, onReset, note, className = '' }: BackendPageProps) {
+export function BackendPage({ slug, consoleTitle, work, result, below, flow, routes, data, onReset, note, className = '' }: BackendPageProps) {
 	const icon = icons[slug];
+	const { t } = useT(backendMessages);
 	return (
 		<div className={`ps-be ${className}`}>
 			<Console
-				title={consoleTitle}
+				title={consoleTitle ?? t('tryIt')}
 				aside={icon ? <Sprite art={icon} scale={2} className="ps-be__icon" /> : undefined}
 				className="ps-be__console"
 			>
@@ -209,11 +216,7 @@ export function BackendPage({ slug, consoleTitle = 'Try it', work, result, below
 			<ApiCard routes={routes} />
 			<footer className="ps-be-foot">
 				<p className="ps-be-foot__where">
-					{USE_NODE
-						? 'This page is talking to the real Node server (VITE_BACKEND=node); data lives in that server’s database.'
-						: data
-							? 'This backend runs in your browser, in a service worker; data lives in this browser only.'
-							: 'This backend runs in your browser, in a service worker; nothing is stored.'}
+					{USE_NODE ? t('where.node') : data ? t('where.data') : t('where.stateless')}
 					{note && <> {note}</>}
 				</p>
 				{data && <ResetData slug={slug} onReset={onReset} />}
