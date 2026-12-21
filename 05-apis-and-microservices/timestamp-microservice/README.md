@@ -17,3 +17,14 @@ e.g. `{"unix": 1479663089000 ,"utc": "Sun, 20 Nov 2016 17:31:29 GMT"}`.
 
 #### Example output:
 * { "unix": 1450137600, "natural": "December 15, 2015" }
+
+
+## Running locally
+
+```
+npm install
+npm run dev -w timestamp-microservice   # watch mode (or `npm start`)
+npm test -w timestamp-microservice
+```
+
+Optional env var: `PORT` (default 3051).

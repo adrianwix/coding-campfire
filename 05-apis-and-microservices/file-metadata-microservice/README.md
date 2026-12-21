@@ -11,3 +11,13 @@
 
 ### Hint:
 * To handle the file uploading you should use the [multer](https://www.npmjs.com/package/multer) npm package.
+
+## Running locally
+
+```
+npm install
+npm run dev -w file-metadata-microservice   # watch mode (or `npm start`)
+npm test -w file-metadata-microservice
+```
+
+Optional env var: `PORT` (default 3055). Uploaded files are stored in `uploads/` (gitignored).

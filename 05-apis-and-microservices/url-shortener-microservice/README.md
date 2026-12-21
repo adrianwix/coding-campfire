@@ -19,3 +19,13 @@ POST [project_url]/api/shorturl/new - body (urlencoded) :  url=https://www.googl
 #### Will redirect to:
 
 http://forum.freecodecamp.com
+
+## Running locally
+
+```
+npm install
+npm run dev -w url-shortener-microservice   # watch mode (or `npm start`)
+npm test -w url-shortener-microservice
+```
+
+Env vars (see `.env.example`): `PORT` (default 3053); `MONGO_URI` — MongoDB connection string. If unset, an in-memory MongoDB is started.

@@ -1,34 +1,37 @@
 {
-    "name": "fcc-exercise-tracker",
-    "version": "0.1.0",
-    "description": "A REST API project, part of Free Code Camp's curriculum",
-    "main": "server.js",
-    "scripts": {
-        "start": "node server.js",
-        "server": "nodemon server.js"
-    },
-    "dependencies": {
-        "body-parser": "^1.15.2",
-        "cors": "^2.8.1",
-        "dotenv": "^6.0.0",
-        "express": "^4.14.0",
-        "moment": "^2.22.2",
-        "mongodb": "^2.2.14",
-        "mongoose": "^4.7.2",
-        "nodemon": "^1.18.4",
-        "shortid": "^2.2.6",
-        "validator": "^10.7.1"
-    },
-    "engines": {
-        "node": "6.9.1"
-    },
-    "repository": {
-        "url": "https://gomix.com/#!/project/welcome-project"
-    },
-    "license": "MIT",
-    "keywords": [
-        "node",
-        "gomix",
-        "express"
-    ]
+  "name": "exercise-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FreeCodeCamp Exercise Tracker REST API",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "mocha --import=tsx 'tests/**/*.test.ts'"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "mongodb-memory-server": "^12.1.0",
+    "mongoose": "^9.13.6",
+    "validator": "^13.15.35"
+  },
+  "devDependencies": {
+    "@types/chai": "^5.2.3",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.12",
+    "@types/validator": "^13.15.11",
+    "chai": "^6.3.0",
+    "chai-http": "^5.2.1",
+    "mocha": "^12.0.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
 }
