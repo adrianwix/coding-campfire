@@ -1,86 +1,198 @@
-import React, { useState } from "react";
-import Pad from "./components/Pad";
-import Display from "./components/Display";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Sprite } from '../../../../site/art/Sprite';
+import { catSit, catSitBlink } from '../../../../site/art/characters';
+import { useSound } from '../../../../site/sound';
+import { expression, initial, press, shown, type CalcState, type Key } from './calc';
 
-const Calculator: React.FC = () => {
-	const [acc, setAcc] = useState<number>(0);
-	const [cur, setCur] = useState<number>(0);
-	const [type, setType] = useState<string>("");
-	const [display, setDisplay] = useState<string>("0");
+interface KeyDef {
+	key: Key;
+	id: string;
+	label: string;
+	/** Accessible name when the label is a symbol. */
+	name?: string;
+	kind: 'digit' | 'op' | 'clear' | 'equals';
+	/** Keyboard keys that press it. */
+	keys: string[];
+}
 
-	/**
-	 *
-	 * @description Algebraic operations of the given type
-	 * @param {number} acc Accumulative value
-	 * @param {number} cur Current value
-	 * @param {string} type Type of algebraic operation +, -, * or /
-	 * @returns Operation's result
-	 */
-	function operation(acc: number, cur: number, type: string): number {
-		switch (type) {
-			case "+":
-				return (acc += cur);
-			case "-":
-				return (acc -= cur);
-			case "*":
-				return (acc *= cur);
-			case "/":
-				return (acc /= cur);
-			default:
-				throw Error("Invalid operation Type");
-		}
-	}
+const pad: KeyDef[] = [
+	{ key: 'AC', id: 'clear', label: 'AC', name: 'All clear', kind: 'clear', keys: ['Escape', 'Delete'] },
+	{ key: 'CE', id: 'clear-entry', label: 'CE', name: 'Clear entry', kind: 'clear', keys: ['Backspace'] },
+	{ key: '/', id: 'divide', label: '÷', name: 'Divide', kind: 'op', keys: ['/'] },
+	{ key: '*', id: 'multiply', label: '×', name: 'Multiply', kind: 'op', keys: ['*', 'x', 'X'] },
+	{ key: '7', id: 'seven', label: '7', kind: 'digit', keys: ['7'] },
+	{ key: '8', id: 'eight', label: '8', kind: 'digit', keys: ['8'] },
+	{ key: '9', id: 'nine', label: '9', kind: 'digit', keys: ['9'] },
+	{ key: '-', id: 'subtract', label: '−', name: 'Subtract', kind: 'op', keys: ['-'] },
+	{ key: '4', id: 'four', label: '4', kind: 'digit', keys: ['4'] },
+	{ key: '5', id: 'five', label: '5', kind: 'digit', keys: ['5'] },
+	{ key: '6', id: 'six', label: '6', kind: 'digit', keys: ['6'] },
+	{ key: '+', id: 'add', label: '+', name: 'Add', kind: 'op', keys: ['+'] },
+	{ key: '1', id: 'one', label: '1', kind: 'digit', keys: ['1'] },
+	{ key: '2', id: 'two', label: '2', kind: 'digit', keys: ['2'] },
+	{ key: '3', id: 'three', label: '3', kind: 'digit', keys: ['3'] },
+	{ key: '=', id: 'equals', label: '=', name: 'Equals', kind: 'equals', keys: ['=', 'Enter'] },
+	{ key: '0', id: 'zero', label: '0', kind: 'digit', keys: ['0'] },
+	{ key: '.', id: 'decimal', label: '.', name: 'Decimal point', kind: 'digit', keys: ['.', ','] },
+];
 
-	function handleClick(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
-		if (e.currentTarget.value) {
-			const input: string = e.currentTarget.value;
+const RECEIPT_LINES = 12;
 
-			if (input === "+" || input === "-" || input === "*" || input === "/") {
-				if (cur !== 0) {
-					setAcc(Number(cur));
-					setCur(0);
-					setType(input);
-					setDisplay("0");
-				}
-			} else if (input === "=") {
-				if (acc !== 0 && cur !== 0 && type !== "") {
-					let operationResult = operation(acc, cur, type);
-					setAcc(operationResult);
-					setCur(operationResult);
-					setType("");
-					setDisplay(operationResult.toString());
-				}
-			} else if (input === ".") {
-				setDisplay(display + input);
-			} else if (input === "AC") {
-				setCur(0);
-				setAcc(0);
-				setType("");
-				setDisplay("0");
-			} else if (input === "CE") {
-				setCur(0);
-				setDisplay("0");
-			} else {
-				if (display === "0") {
-					setDisplay(input);
-					setCur(Number(input));
-				} else {
-					setDisplay(display + input);
-					setCur(Number(display + input));
-				}
+function useMedia(query: string): boolean {
+	return useSyncExternalStore(
+		cb => {
+			const mq = window.matchMedia(query);
+			mq.addEventListener('change', cb);
+			return () => mq.removeEventListener('change', cb);
+		},
+		() => window.matchMedia(query).matches,
+		() => false,
+	);
+}
+
+interface Line {
+	id: number;
+	expression: string;
+	result: string;
+}
+
+function Receipt({ lines, onClear }: { lines: Line[]; onClear: () => void }) {
+	const list = (
+		<>
+			{lines.length === 0 ? (
+				<p className="calc-receipt__empty">Calculations print here when you press =.</p>
+			) : (
+				<div className="calc-receipt__feed">
+					<ol className="calc-receipt__lines" key={lines[0].id}>
+						{lines.map(line => (
+							<li key={line.id}>
+								<span className="calc-receipt__expr">{line.expression} =</span>
+								<span className="calc-receipt__result">{line.result}</span>
+							</li>
+						))}
+					</ol>
+				</div>
+			)}
+			{lines.length > 0 && (
+				<button type="button" className="calc-receipt__clear" onClick={onClear}>
+					Tear off receipt
+				</button>
+			)}
+		</>
+	);
+	return list;
+}
+
+/**
+ * A compact ticket machine. freeCodeCamp's ids are kept: #display, #equals, #zero…#nine, #add,
+ * #subtract, #multiply, #divide, #decimal and #clear.
+ */
+export default function Calculator() {
+	const [state, setState] = useState<CalcState>(initial);
+	const [lines, setLines] = useState<Line[]>([]);
+	const [blink, setBlink] = useState(false);
+	const [pressed, setPressed] = useState<string | null>(null);
+	const nextId = useRef(1);
+	const current = useRef(state);
+	const compact = useMedia('(max-width: 760px)');
+	const { play } = useSound();
+
+	const hit = useCallback(
+		(key: Key) => {
+			const next = press(current.current, key);
+			current.current = next;
+			setState(next);
+			if (next.printed) {
+				const line = { id: nextId.current++, ...next.printed };
+				setLines(ls => [line, ...ls].slice(0, RECEIPT_LINES));
 			}
-		}
-	}
+			if (key === '=') {
+				play('chirp');
+				setBlink(true);
+				window.setTimeout(() => setBlink(false), 220);
+			}
+		},
+		[play],
+	);
+
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if (e.metaKey || e.ctrlKey || e.altKey) return;
+			const target = e.target as HTMLElement | null;
+			if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+			const def = pad.find(d => d.keys.includes(e.key));
+			if (!def) return;
+			// Enter on a focused button already presses that button.
+			if (e.key === 'Enter' && target?.tagName === 'BUTTON') return;
+			e.preventDefault();
+			hit(def.key);
+			setPressed(def.id);
+			window.setTimeout(() => setPressed(p => (p === def.id ? null : p)), 110);
+		};
+		document.addEventListener('keydown', onKey);
+		return () => document.removeEventListener('keydown', onKey);
+	}, [hit]);
+
+	const value = shown(state);
+	const size = state.error ? 'error' : value.length > 13 ? 's' : value.length > 9 ? 'm' : 'l';
 
 	return (
-		<main>
-			<div id="calculator">
-				<h1>Super Calculator</h1>
-				<Display value={display} />
-				<Pad handleClick={handleClick} />
+		<main className="calc">
+			<div className="calc-bench">
+				<div className="calc-machine" id="calculator">
+					<Sprite art={blink ? catSitBlink : catSit} scale={3} className="calc-cat" />
+					<div className="calc-slot" aria-hidden="true" />
+					<div className="calc-lcd">
+						<div className="calc-expr" aria-hidden="true">
+							{expression(state) || '\u00a0'}
+						</div>
+						<div id="display" className="calc-result" data-size={size} aria-live="polite" aria-atomic="true">
+							{value}
+						</div>
+					</div>
+					{state.error && (
+						<p className="calc-hint" role="alert">
+							Press any key to start again.
+						</p>
+					)}
+					<div className="calc-keys">
+						{pad.map(def => (
+							<button
+								key={def.id}
+								type="button"
+								id={def.id}
+								className="calc-key"
+								data-kind={def.kind}
+								data-pressed={pressed === def.id || undefined}
+								aria-label={def.name}
+								onClick={() => hit(def.key)}
+							>
+								{def.label}
+							</button>
+						))}
+					</div>
+				</div>
+
+				{compact ? (
+					<details className="calc-receipt calc-receipt--folded">
+						<summary>
+							Receipt <span className="calc-receipt__count">({lines.length})</span>
+						</summary>
+						<Receipt lines={lines} onClear={() => setLines([])} />
+					</details>
+				) : (
+					<section className="calc-receipt" aria-labelledby="calc-receipt-title">
+						<h2 id="calc-receipt-title" className="calc-receipt__title">
+							Receipt
+						</h2>
+						<Receipt lines={lines} onClear={() => setLines([])} />
+					</section>
+				)}
 			</div>
+			<p className="calc-help">
+				Keyboard works too: digits, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>, <kbd>Enter</kbd> for equals,{' '}
+				<kbd>Backspace</kbd> clears the entry and <kbd>Esc</kbd> clears everything.
+			</p>
 		</main>
 	);
-};
-
-export default Calculator;
+}

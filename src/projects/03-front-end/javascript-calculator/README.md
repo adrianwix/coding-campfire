@@ -1,6 +1,6 @@
 # JavaScript Calculator
 
-A simple calculator built with React. A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
+A ticket-machine calculator built with React: expression above the result, a paper receipt of recent calculations, keyboard input and a recoverable divide-by-zero message. The logic is a pure reducer (`src/calc.ts`) tested against freeCodeCamp's user stories. A freeCodeCamp Front End Libraries project. Built with React, TypeScript and Vite.
 
 ## Run
 
