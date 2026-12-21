@@ -2,8 +2,9 @@ import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 // selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
 import 'd3-transition';
-import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
+import { chartText, chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
 import { vars } from '../../../../site/tokens';
+import { messages } from '../i18n';
 
 interface MonthlyVariance {
 	year: number;
@@ -25,11 +26,6 @@ const EDGES = [-3, -2, -1, -0.25, 0.25, 1, 2, 3];
 const INK = vars.ink;
 const PAPER = vars.paper;
 
-const signed = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : '±'}${Math.abs(v).toFixed(2)}`;
-
-function monthName(month: number, style: 'long' | 'short' = 'long'): string {
-	return new Date(Date.UTC(2000, month - 1, 1)).toLocaleString('en', { month: style, timeZone: 'UTC' });
-}
 
 /**
  * Monthly land-surface temperature, 1753–2015, as a year × month matrix coloured by the difference
@@ -38,6 +34,11 @@ function monthName(month: number, style: 'long' | 'short' = 'long'): string {
  * Up/Down by month); on phones a year window pages through the record.
  */
 export function mount(root: HTMLElement): () => void {
+	const { t, format } = chartText(messages);
+	const fixed = (v: number, digits = 2) => format.number(v, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+	const signed = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : '±'}${fixed(Math.abs(v))}`;
+	const monthName = (month: number, style: 'long' | 'short' = 'long') => format.date(Date.UTC(2000, month - 1, 1), { month: style, timeZone: 'UTC' });
+	const longestMonth = Math.max(...d3.range(1, 13).map(m => monthName(m).length));
 	const host = root.querySelector<HTMLElement>('#chart')!;
 	const strip = selectionStrip(host);
 	const controls = document.createElement('div');
@@ -47,7 +48,7 @@ export function mount(root: HTMLElement): () => void {
 	plot.className = 'dv-plot';
 	plot.tabIndex = 0;
 	plot.setAttribute('role', 'group');
-	plot.setAttribute('aria-label', 'Temperature by year and month. Left and right arrows change the year, up and down the month.');
+	plot.setAttribute('aria-label', t('plot'));
 	host.append(plot);
 	const state = loadState(plot);
 	let cancelled = false;
@@ -85,7 +86,7 @@ export function mount(root: HTMLElement): () => void {
 			.append('svg')
 			.attr('id', 'legend')
 			.attr('role', 'img')
-			.attr('aria-label', `Colour key: blue is colder and red warmer than the ${baseTemperature} °C base, in steps from below −3 °C to above +3 °C.`)
+			.attr('aria-label', t('legend.label', { base: format.number(baseTemperature) }))
 			.attr('width', legendW + 24)
 			.attr('height', 58)
 			.attr('viewBox', `-12 0 ${legendW + 24} 58`);
@@ -117,7 +118,7 @@ export function mount(root: HTMLElement): () => void {
 			.attr('class', 'hm-abs')
 			.attr('y', 53)
 			.attr('text-anchor', 'middle')
-			.text(e => (baseTemperature + e).toFixed(1));
+			.text(e => fixed(baseTemperature + e, 1));
 		legend
 			.append('text')
 			.attr('x', 4.5 * STEP)
@@ -130,19 +131,19 @@ export function mount(root: HTMLElement): () => void {
 			.attr('x', 4.5 * STEP)
 			.attr('y', 53)
 			.attr('text-anchor', 'middle')
-			.text(baseTemperature.toFixed(2));
+			.text(fixed(baseTemperature));
 		const legendCaption = document.createElement('p');
 		legendCaption.className = 'dv-hint';
-		legendCaption.innerHTML = `Difference from the ${baseTemperature} °C base, °C<br>(second row: the temperature itself, °C)`;
+		legendCaption.append(t('legend.caption', { base: format.number(baseTemperature) }), document.createElement('br'), t('legend.second'));
 		legendBox.append(legendCaption);
 
 		const windowBox = document.createElement('div');
 		windowBox.className = 'hm-window';
 		windowBox.innerHTML = `
-			<button type="button" class="dv-button" data-step="-1"><span class="hm-arrow hm-arrow--back" aria-hidden="true"></span> Earlier</button>
+			<button type="button" class="dv-button" data-step="-1"><span class="hm-arrow hm-arrow--back" aria-hidden="true"></span> ${t('window.earlier')}</button>
 			<label class="hm-window__range"><span class="hm-window__label"></span>
-				<input type="range" min="${firstYear}" max="${lastYear}" step="1" aria-label="First year shown" /></label>
-			<button type="button" class="dv-button" data-step="1">Later <span class="hm-arrow" aria-hidden="true"></span></button>`;
+				<input type="range" min="${firstYear}" max="${lastYear}" step="1" aria-label="${t('window.first')}" /></label>
+			<button type="button" class="dv-button" data-step="1">${t('window.later')} <span class="hm-arrow" aria-hidden="true"></span></button>`;
 		controls.append(legendBox, windowBox);
 		const windowLabel = windowBox.querySelector<HTMLElement>('.hm-window__label')!;
 		const windowRange = windowBox.querySelector<HTMLInputElement>('input')!;
@@ -177,7 +178,7 @@ export function mount(root: HTMLElement): () => void {
 			.attr('fill', d => color(d.variance))
 			.on('mouseover', function (event: MouseEvent, d) {
 				const [px, py] = d3.pointer(event, plot);
-				tooltip.show(px, py, [`${monthName(d.month)} ${d.year}`, `${temp(d).toFixed(2)} °C`, `${signed(d.variance)} °C from base`], { 'data-year': d.year });
+				tooltip.show(px, py, [`${monthName(d.month)} ${d.year}`, t('tip.value', { temp: fixed(temp(d)) }), t('tip.diff', { diff: signed(d.variance) })], { 'data-year': d.year });
 			})
 			.on('mouseout', () => tooltip.hide());
 
@@ -185,9 +186,9 @@ export function mount(root: HTMLElement): () => void {
 			sel = d;
 			strip.show([
 				{ text: `${monthName(d.month)} ${d.year}`, strong: true, swatch: color(d.variance) },
-				{ text: `${temp(d).toFixed(2)} °C`, strong: true },
-				{ text: `${signed(d.variance)} °C`, strong: true },
-				{ text: `from the ${baseTemperature} °C base` },
+				{ text: t('tip.value', { temp: fixed(temp(d)) }), strong: true },
+				{ text: t('tip.value', { temp: signed(d.variance) }), strong: true },
+				{ text: t('strip.from', { base: format.number(baseTemperature) }) },
 			]);
 			if (d.year < windowStart || d.year >= windowStart + windowSize) {
 				setWindow(d.year - Math.floor(windowSize / 2));
@@ -214,7 +215,7 @@ export function mount(root: HTMLElement): () => void {
 
 		const layout = () => {
 			const narrow = width < 720;
-			const margin = { top: 6, right: 6, bottom: 34, left: narrow ? 42 : 86 };
+			const margin = { top: 6, right: 6, bottom: 34, left: narrow ? 42 : Math.max(86, longestMonth * 8 + 16) };
 			const innerW = width - margin.left - margin.right;
 			const cellH = narrow ? 22 : 26;
 			const innerH = cellH * 12;
@@ -277,13 +278,13 @@ export function mount(root: HTMLElement): () => void {
 		});
 
 		dataTable(host, {
-			summary: `Show the data as a table (${years.length} years × 12 months)`,
-			caption: `Monthly land-surface temperature, °C (base ${baseTemperature} °C), ${firstYear}–${lastYear}`,
-			head: ['Year', ...d3.range(1, 13).map(m => monthName(m, 'short'))],
+			summary: t('table.summary', { years: String(years.length) }),
+			caption: t('table.caption', { base: format.number(baseTemperature), first: String(firstYear), last: String(lastYear) }),
+			head: [t('table.year'), ...d3.range(1, 13).map(m => monthName(m, 'short'))],
 			numeric: [false, ...Array(12).fill(true)],
 			rows: () => years.map(yr => [yr, ...d3.range(1, 13).map(m => {
 				const d = byKey.get(`${yr}-${m}`);
-				return d ? temp(d).toFixed(2) : '—';
+				return d ? fixed(temp(d)) : '—';
 			})]),
 		});
 
