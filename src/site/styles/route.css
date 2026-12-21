@@ -57,7 +57,7 @@
 	max-width: 52ch;
 	padding: 28px 32px 32px;
 	border: var(--ps-rule) solid var(--ps-ink);
-	background: var(--ps-paper-deep);
+	background: var(--ps-console);
 	box-shadow: var(--ps-drop);
 	color: var(--ps-ink);
 }

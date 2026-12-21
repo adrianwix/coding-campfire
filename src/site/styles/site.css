@@ -60,7 +60,9 @@
 	 */
 	--ps-paper: light-dark(#fff3d6, #1c1320);
 	--ps-paper-deep: light-dark(#ffe9bd, #150e18);
-	--ps-paper-card: light-dark(#fffaf0, #251a2a);
+	--ps-paper-card: light-dark(#fffaf0, #2e2134);
+	/* Consoles and panels: deeper than the page by day, lifted above it at night. */
+	--ps-console: light-dark(#ffe9bd, #2e2134);
 	--ps-paper-bright: light-dark(#fffcf2, #2b1f30);
 	--ps-white: light-dark(#ffffff, #352839);
 	--ps-paper-dim: light-dark(#e9d6c3, #5e4757);

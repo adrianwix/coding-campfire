@@ -285,7 +285,7 @@
 	min-width: 0;
 	min-height: 196px;
 	color: var(--ps-ink);
-	background: var(--ps-paper);
+	background: var(--ps-paper-card);
 	text-decoration: none;
 	border: var(--ps-rule) solid var(--ps-ink);
 	box-shadow: var(--ps-drop);
