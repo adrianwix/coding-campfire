@@ -10,21 +10,21 @@ import { firelight, night, paintSky, px, rng, scene, type SceneLayout } from './
 
 type RGB = readonly [number, number, number];
 
-const rgbCache = new Map<string, RGB>();
-function rgb(hex: string): RGB {
-	let hit = rgbCache.get(hex);
+const channelCache = new Map<string, RGB>();
+function channels(hex: string): RGB {
+	let hit = channelCache.get(hex);
 	if (!hit) {
 		const n = parseInt(hex.slice(1, 7), 16);
 		hit = [n >> 16, (n >> 8) & 255, n & 255];
-		rgbCache.set(hex, hit);
+		channelCache.set(hex, hit);
 	}
 	return hit;
 }
 const NONE: RGB = [0, 0, 0];
-const MOON = rgb(night.moonlight);
-const AMBIENT = rgb(night.ambient);
-export const FIRE: readonly RGB[] = night.fire.map(rgb);
-const LAMP: readonly RGB[] = night.lamp.map(rgb);
+const MOON = channels(night.moonlight);
+const AMBIENT = channels(night.ambient);
+export const FIRE: readonly RGB[] = night.fire.map(channels);
+const LAMP: readonly RGB[] = night.lamp.map(channels);
 
 /** A day colour under the moon, plus any warm `light`. */
 export function relight(day: RGB, light: RGB = NONE): RGB {
@@ -39,7 +39,7 @@ export function relightHex(day: string, light: RGB = NONE): string {
 	const key = `${day}|${light.join(',')}`;
 	let hit = shadeCache.get(key);
 	if (!hit) {
-		hit = hexOf(relight(rgb(day), light));
+		hit = hexOf(relight(channels(day), light));
 		shadeCache.set(key, hit);
 	}
 	return hit;
@@ -101,8 +101,8 @@ export function firelit(day: string, level: number, lamp: RGB = NONE): string {
 	let hit = fireCache.get(key);
 	if (!hit) {
 		const twin = firelight[day];
-		const target = rgb(twin ? twin[level >= 3 ? 1 : 0] : relightHex(day, FIRE[level - 1]));
-		const from = rgb(base);
+		const target = channels(twin ? twin[level >= 3 ? 1 : 0] : relightHex(day, FIRE[level - 1]));
+		const from = channels(base);
 		const t = FIRE_STRENGTH[level - 1];
 		hit = hexOf([0, 1, 2].map(i => Math.round(from[i] + (target[i] - from[i]) * t)) as unknown as RGB);
 		fireCache.set(key, hit);
