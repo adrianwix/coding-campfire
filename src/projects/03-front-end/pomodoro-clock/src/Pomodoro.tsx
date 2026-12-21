@@ -156,7 +156,13 @@ export default function Pomodoro() {
 		if (running) {
 			window.clearTimeout(switchTimer.current);
 			switchTimer.current = undefined;
-			setRemaining(timeLeft);
+			if (timeLeft === 0) {
+				// Paused during the bell: the session already rang and counted, so hand over to the next phase now.
+				// Otherwise resuming would run the 00:00 effect again (second beep, second tomato).
+				const next: Phase = phase === 'focus' ? 'break' : 'focus';
+				setPhase(next);
+				setRemaining((next === 'focus' ? focusLen : breakLen) * 60);
+			} else setRemaining(timeLeft);
 			setRunning(false);
 			setRinging(false);
 			setAnnounce('Paused.');
