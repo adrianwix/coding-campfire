@@ -28,6 +28,12 @@ function send(res: Response, out: ApiResponse): void {
   else res.redirect(out.status, out.location);
 }
 
+/**
+ * `POST /__reset` wipes a project's data without any authentication, so it is only mounted when explicitly
+ * opted in: `ALLOW_RESET=1` (set by `npm run api` for local development) or `NODE_ENV=test`.
+ */
+export const resetEnabled = () => process.env.ALLOW_RESET === '1' || process.env.NODE_ENV === 'test';
+
 export function mountBackend(target: Express | Router, backend: Backend): void {
   const app = target as Router;
   for (const r of backend.routes) {
@@ -43,7 +49,7 @@ export function mountBackend(target: Express | Router, backend: Backend): void {
     });
   }
   const reset = backend.reset;
-  if (reset) {
+  if (reset && resetEnabled()) {
     app.post(RESET_PATH, async (_req: Request, res: Response) => {
       await reset();
       res.json({ ok: true });

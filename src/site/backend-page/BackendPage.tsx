@@ -134,7 +134,7 @@ export function ResetData({ slug, onReset, doneText = 'Data deleted. This projec
 	if (stage === 'confirm' || stage === 'busy') {
 		return (
 			<div className="ps-be-reset" role="group" aria-label="Confirm reset">
-				<p className="ps-be-reset__ask">Delete everything this project stored in this browser? This can’t be undone.</p>
+				<p className="ps-be-reset__ask">{USE_NODE ? 'Delete everything in the local Node server’s database for this project? This can’t be undone.' : 'Delete everything this project stored in this browser? This can’t be undone.'}</p>
 				<PressButton
 					id="reset-data-confirm"
 					variant="primary"
@@ -210,7 +210,7 @@ export function BackendPage({ slug, consoleTitle = 'Try it', work, result, below
 			<footer className="ps-be-foot">
 				<p className="ps-be-foot__where">
 					{USE_NODE
-						? 'This page is talking to the real Node server (VITE_BACKEND=node).'
+						? 'This page is talking to the real Node server (VITE_BACKEND=node); data lives in that server’s database.'
 						: data
 							? 'This backend runs in your browser, in a service worker; data lives in this browser only.'
 							: 'This backend runs in your browser, in a service worker; nothing is stored.'}
