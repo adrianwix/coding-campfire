@@ -93,6 +93,33 @@ export const dusk = {
 } as const;
 
 /**
+ * The index hero after dark. The sky, the moon, the stars and the night clouds are painted in these colours;
+ * everything else (the land, the train, the station, the camp) is painted in its day colours and then
+ * relit: each day colour is taken as the surface's own colour and lit by `moonlight` plus `ambient`, and
+ * near a lamp or the fire by that light too (see art/night.ts). Window glass and the lantern stay lit.
+ */
+export const night = {
+	skyBands: ['#0B0E26', '#0E122D', '#111734', '#151C3C', '#1A2244', '#20284C', '#282E54', '#33345C'],
+	moon: '#F6EED6',
+	moonShade: '#D6CFBA',
+	moonHalo: '#3C4378',
+	star: '#FFF6AE',
+	starDim: '#8F9BCB',
+	starBright: '#FFFCF2',
+	cloudLight: '#4C5488',
+	cloud: '#323866',
+	cloudShade: '#252A52',
+	/** The light that reaches every surface: cool, from the moon and the sky. Multiplied with a day colour. */
+	moonlight: '#5A68A8',
+	/** Added to every lit colour, so the darkest ink still sits a step above black. */
+	ambient: '#0B0B1C',
+	/** Firelight, multiplied with a day colour and added to the moonlight: far ring first, the flames last. */
+	fire: ['#5A2A10', '#A85A24', '#E8903E', '#FFC060'],
+	/** The platform lantern: a small, soft pool. */
+	lamp: ['#3A2810', '#7A5424'],
+} as const;
+
+/**
  * Firelight: what each colour near the campfire turns into, softly lit (`[0]`) and close to the flames
  * (`[1]`). Colours not listed (the sky, mostly) are out of the fire's reach and stay as they are.
  */
@@ -113,7 +140,7 @@ export const firelight: Record<string, readonly [string, string]> = {
 	'#2F6A4E': ['#58704A', '#82784A'], // treeLit
 	'#2B5B50': ['#4E5C48', '#6E6446'], // treeBack
 	'#3E7360': ['#66784E', '#8C7E4E'], // treeBackLit
-	// Wood, canvas, the cat and outlines (palette keys n, N, l, p, P, c, C, w, e, s, S, k).
+	// Wood, canvas, the tiger and outlines (palette keys n, N, l, p, P, c, C, w, e, s, S, k).
 	'#8A4B2A': ['#A35A2E', '#C06E34'],
 	'#5C3020': ['#73402A', '#8E5030'],
 	'#C98A4B': ['#DE9C4E', '#F0B256'],
@@ -236,6 +263,8 @@ export interface SkyOptions {
 	sun?: string;
 	sunRing?: string;
 	sunRadius?: number;
+	/** Leave the sun out (the night sky paints its own moon). */
+	noSun?: boolean;
 }
 
 export function paintSky(ctx: CanvasRenderingContext2D, layout: SceneLayout, options: SkyOptions = {}): void {
@@ -251,6 +280,7 @@ export function paintSky(ctx: CanvasRenderingContext2D, layout: SceneLayout, opt
 	});
 	px(ctx, bands[bands.length - 1], 0, horizon, w, h - horizon);
 
+	if (options.noSun) return;
 	// The sun, low and to the left of the big mountain.
 	const sx = Math.round(w * (options.sunX ?? 0.38));
 	const sy = horizon - (options.sunRise ?? 22);
@@ -405,7 +435,19 @@ export function paintStation(ctx: CanvasRenderingContext2D, layout: SceneLayout)
 }
 
 /** Pixel cumulus for the drifting cloud layer, which is twice the scene width and tiles seamlessly. */
-export function paintClouds(ctx: CanvasRenderingContext2D, w: number, h: number, seed = 3): void {
+export interface CloudTones {
+	light: string;
+	body: string;
+	shade: string;
+}
+
+export function paintClouds(
+	ctx: CanvasRenderingContext2D,
+	w: number,
+	h: number,
+	seed = 3,
+	tones: CloudTones = { light: scene.cloudLight, body: scene.cloud, shade: scene.cloudShade },
+): void {
 	const r = rng(seed);
 	const count = Math.max(3, Math.round(w / 70));
 	for (let i = 0; i < count; i++) {
@@ -433,7 +475,7 @@ export function paintClouds(ctx: CanvasRenderingContext2D, w: number, h: number,
 					}
 				}
 				if (!inside || y > cy + 1) continue;
-				const color = lit ? scene.cloudLight : shade ? scene.cloudShade : scene.cloud;
+				const color = lit ? tones.light : shade ? tones.shade : tones.body;
 				// Both copies, so the layer can slide by one scene width and loop without a seam.
 				px(ctx, color, ((x % w) + w) % w, y);
 				px(ctx, color, (((x % w) + w) % w) + w, y);

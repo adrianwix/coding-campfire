@@ -92,6 +92,8 @@
 	color: var(--ps-ink);
 }
 #display {
+	/* The LCD is lit by day and by night: its ink stays dark. */
+	color-scheme: light;
 	flex: 1;
 	min-height: 44px;
 	display: flex;

@@ -1,6 +1,8 @@
 /* 01 Palindrome Checker: a tall station mirror in a wooden frame. */
 
 .pal-mirror {
+	/* The mirror and its glass keep their day colours at night. */
+	color-scheme: light;
 	padding: 12px;
 	/* wood frame: palette n (wood) with an N (dark wood) inner line */
 	background: var(--ps-art-wood);
@@ -71,11 +73,11 @@
 	background: transparent;
 }
 
-/* The cat sits in front of the mirror, facing it; its reflection is in the glass. */
+/* The tiger sits in front of the mirror, facing it; its reflection is in the glass. */
 .pal-mirror {
 	position: relative;
 }
-.pal-cat {
+.pal-tiger {
 	position: absolute;
 	left: -14px;
 	bottom: -10px;
@@ -111,9 +113,9 @@
 }
 
 @media (max-width: 640px) {
-	/* The mirror becomes a band under the field; the cat stays home. */
+	/* The mirror becomes a band under the field; the tiger stays home. */
 	.pal-floor,
-	.pal-cat {
+	.pal-tiger {
 		display: none;
 	}
 	.pal-glass {

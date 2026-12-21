@@ -97,3 +97,38 @@ export const campfire: PixelArt = {
 		'..kkk......kkk..',
 	],
 };
+
+/** The theme switch by day: a low sun with eight rays. 11×11. */
+export const sunIcon: PixelArt = {
+	rows: [
+		'.....o.....',
+		'.o...o...o.',
+		'..o.....o..',
+		'....ooo....',
+		'...oyyyo...',
+		'oo.oywyo.oo',
+		'...oyyyo...',
+		'....ooo....',
+		'..o.....o..',
+		'.o...o...o.',
+		'.....o.....',
+	],
+};
+
+/** The theme switch at night: a cream crescent and two stars. 12×12. */
+export const moonIcon: PixelArt = {
+	rows: [
+		'............',
+		'...PP.......',
+		'..wP.....y..',
+		'.wpP........',
+		'.wpP......y.',
+		'wppP........',
+		'wpppP.......',
+		'.wppPP......',
+		'.wpppPPPPPP.',
+		'..wppppppw..',
+		'...wwppww...',
+		'.....ww.....',
+	],
+};

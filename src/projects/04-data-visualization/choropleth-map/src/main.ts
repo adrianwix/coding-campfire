@@ -4,7 +4,7 @@ import 'd3-transition';
 import * as topojson from 'topojson-client';
 import type { Feature, Geometry } from 'geojson';
 import { color, formatPct, MAP_HEIGHT, MAP_WIDTH, noData, ramp, stepLabel, thresholds, type Dataset } from './data';
-import { colors } from '../../../../site/tokens';
+import { vars } from '../../../../site/tokens';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -64,7 +64,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.attr('width', cell * ramp.length)
 		.attr('height', 16)
 		.attr('fill', 'none')
-		.attr('stroke', colors.ink)
+		.style('stroke', vars.ink)
 		.attr('stroke-width', 2);
 	legend
 		.selectAll('text')
@@ -84,7 +84,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.attr('x2', (_d, i) => (i + 1) * cell)
 		.attr('y1', 16)
 		.attr('y2', 22)
-		.attr('stroke', colors.ink)
+		.style('stroke', vars.ink)
 		.attr('stroke-width', 2);
 
 	const board = root.querySelector<HTMLElement>('#chart')!;

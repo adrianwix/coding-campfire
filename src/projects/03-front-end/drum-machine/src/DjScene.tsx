@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { djCat, djCatNod, djDeck, lantern, stationSign, train } from '../../../../site/art/characters';
+import { djDeck, lantern, stationSign, train } from '../../../../site/art/characters';
+import { djTiger, djTigerNod } from './djTiger';
 import { dusk, layoutScene, paintClouds, paintLand, paintSky, px, scene } from '../../../../site/art/landscape';
 import { paint } from '../../../../site/art/pixels';
 import { Sprite } from '../../../../site/art/Sprite';
@@ -18,8 +19,8 @@ export interface Hit {
 }
 
 /**
- * The platform DJ: a ginger cat in headphones at the decks under the station canopy at dusk, a train
- * waiting behind. Nothing loops; the cat nods, the meter jumps and square stars burst only on a strike.
+ * The platform DJ: a young tiger in headphones at the decks under the station canopy at dusk, a train
+ * waiting behind. Nothing loops; the tiger nods, the meter jumps and square stars burst only on a strike.
  */
 export function DjScene({ hit, compact }: { hit: Hit; compact: boolean }) {
 	const box = useRef<HTMLDivElement>(null);
@@ -43,12 +44,12 @@ export function DjScene({ hit, compact }: { hit: Hit; compact: boolean }) {
 	const w = Math.max(120, Math.ceil((width || 600) / scale));
 	const floorY = H - (compact ? 12 : 18);
 	const desk = size(djDeck);
-	const cat = size(djCat);
+	const tiger = size(djTiger);
 	const deskX = Math.round(w * 0.46 - desk.w / 2);
 	const deskY = H - desk.h - (compact ? 1 : 3);
-	// The artist's registration: the deck's top-left sits at (cat.x − 14, cat.y + 33), paws on its back edge.
-	const catX = deskX + 14;
-	const catY = deskY - 33;
+	// The artist's registration: the deck's top-left sits at (tiger.x − 14, tiger.y + 33), paws on its back edge.
+	const tigerX = deskX + 14;
+	const tigerY = deskY - 33;
 	const meterX = w - BARS * 5 - 6;
 
 	useLayoutEffect(() => {
@@ -95,8 +96,8 @@ export function DjScene({ hit, compact }: { hit: Hit; compact: boolean }) {
 		setNod(true);
 		const born = Array.from({ length: 4 }, (_, i) => ({
 			id: hit.n * 10 + i,
-			x: catX - 8 + Math.round(Math.random() * (cat.w + 16)),
-			y: catY + Math.round(Math.random() * cat.h * 0.6),
+			x: tigerX - 8 + Math.round(Math.random() * (tiger.w + 16)),
+			y: tigerY + Math.round(Math.random() * tiger.h * 0.6),
 		}));
 		setStars(s => [...s.slice(-12), ...born]);
 		const unNod = window.setTimeout(() => setNod(false), 140);
@@ -117,7 +118,7 @@ export function DjScene({ hit, compact }: { hit: Hit; compact: boolean }) {
 	return (
 		<div ref={box} className="dm-scene" style={style}>
 			<canvas ref={canvas} className="dm-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} aria-hidden="true" />
-			<Sprite art={nod ? djCatNod : djCat} scale={scale} className="dm-scene__sprite" style={{ left: catX * scale, top: catY * scale }} />
+			<Sprite art={nod ? djTigerNod : djTiger} scale={scale} className="dm-scene__sprite" style={{ left: tigerX * scale, top: tigerY * scale }} />
 			<Sprite art={djDeck} scale={scale} className="dm-scene__sprite" style={{ left: deskX * scale, top: deskY * scale }} />
 			<svg
 				className="dm-scene__sprite"

@@ -4,14 +4,14 @@ Build a responsive, playable portfolio of all 26 projects in this repository: my
 
 ## What to keep
 
-Open on an illustrated mountain railway at golden hour. A little ginger cat reappears across projects. The train and landscape should feel like a place visitors can return to. Keep navigation literal and fast. Every project is one click from the index. No intro gate, background music, fake scores or forced travel sequence.
+Open on an illustrated mountain railway at golden hour. A young tiger reappears across projects. The train and landscape should feel like a place visitors can return to. Keep navigation literal and fast. Every project is one click from the index. No intro gate, background music, fake scores or forced travel sequence.
 
 Use 00-index.png for the navigation and ticket grid, 01-pomodoro.png for the illustrated split view and 02-drums.png for tactile controls. Build real text, links and inputs. Commission or draw separate scene layers, object sprites and animation frames. Avoid embedding whole mockups in production. Remove invented markings and duplicate ticket numbers. Use only a single consistent 01–26 index and meaningful English labels. Treat Pixel Station and Project Express as working titles.
 
 - Paper #FFF3D6, ink #30192A, active ticket #FFCF53, signal orange #FF7143, deep red #B93412 for links, forest #286052. Use ink on light colors and cream on deep red.
 - Try a locally hosted chunky bitmap face like Jersey 10 for headings and timer digits, a readable sans for labels and prose, and tabular mono for values. Test 64/40 px desktop/mobile headings, 16–18 px body. Keep chart annotations at least 12 px.
 - 1280 px maximum content width. Use 24–48 px page gutters, 16 px on phones. Fine 2 px ink rules and 4 px hard shadows on pressable objects. Use square pixel clusters, nearest-neighbor rendering and integer sprite scales.
-- Index order is fixed and follows the curriculum order in the root README, numbered 01–26. Filter All, Algorithms (01–05), Front End (06–10), Data (11–15), APIs (16–20), Security & QA (21–25), Hackathon (26). Use five columns on wide screens, three on tablet, two compact columns on phones. Drop side stubs before shrinking labels. At narrow widths put the title above the train. Keep the train and cat in frame. 
+- Index order is fixed and follows the curriculum order in the root README, numbered 01–26. Filter All, Algorithms (01–05), Front End (06–10), Data (11–15), APIs (16–20), Security & QA (21–25), Hackathon (26). Use five columns on wide screens, three on tablet, two compact columns on phones. Drop side stubs before shrinking labels. At narrow widths put the title above the train. Keep the train and tiger in frame. 
 - Detail header has Projects, number, title, Next project and Sound. Restore the last filter and focus when returning. Give each project a shareable URL. On phones shorten artwork above controls and keep the main action in reach.
 
 ## Project screens
@@ -21,7 +21,7 @@ Nine projects and the shared Request Flow have worked-out screens below, grouped
 | Project | Composition and behavior | Motion and optional sound |
 |---|---|---|
 | Algorithms: Palindrome Checker, Roman Numeral Converter, Caesars Cipher, Telephone Number Validator, Cash Register | No screen design yet. | — |
-| Pomodoro Clock | Carriage window left, timer right. Focus 25 and break 5 minutes, adjustable while idle. Start, pause, resume, reset. Calculate remaining time from a deadline. Fill one tomato per completed focus session. | Steam rises in four frames. The cat wakes when focus ends. One soft two-note arrival bell, no ticking. |
+| Pomodoro Clock | Carriage window left, timer right. Focus 25 and break 5 minutes, adjustable while idle. Start, pause, resume, reset. Calculate remaining time from a deadline. Fill one tomato per completed focus session. | Steam rises in four frames. The tiger wakes when focus ends. One soft two-note arrival bell, no ticking. |
 | Drum Machine | A platform DJ beside a 3×3 sampler. Q W E / A S D / Z X C with the exact labels in the study. Add a second kit, volume and last-hit readout. Support touch chords and keyboard. | Depress 4 px on strike, recover in 140 ms. Burst of square stars. One voice per hit, no extra click. |
 | JavaScript Calculator | A compact ticket machine with a pale green LCD. Show the expression above the result. Keep AC, CE, decimal, wide zero and tall equals. A paper receipt holds recent calculations and collapses below on mobile. | Equals advances the receipt by one line with a brief printer chirp. Show a recoverable divide-by-zero message. |
 | Markdown Previewer | A travel notebook. Balanced resizable source and preview panes, edit/preview tabs on small screens. Preserve text and cursor. Sanitize rendered content, handle broken images, support code blocks and copy. | A tiny bookmark moves on save. No typing sounds. |

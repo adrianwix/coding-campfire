@@ -4,8 +4,11 @@ import { layerProjectCss } from './useInjectedCss';
 import { toPaths } from './art/pixels';
 import { icons } from './art/icons';
 import * as characters from './art/characters';
+import * as tiger from './art/tiger';
+import { companions } from './art/companion';
 import * as ui from './art/ui';
 import { padIcons } from '../projects/03-front-end/drum-machine/src/padIcons';
+import * as djTiger from '../projects/03-front-end/drum-machine/src/djTiger';
 import type { PixelArt } from './art/palette';
 
 describe('catalog', () => {
@@ -55,8 +58,24 @@ describe('pixel art', () => {
 	});
 	it('draws characters and pad icons with palette keys only', () => {
 		for (const [name, art] of Object.entries(characters)) if ('rows' in art) check(name, art as PixelArt);
+		for (const [name, art] of Object.entries(tiger)) if ('rows' in art) check(name, art as PixelArt);
+		for (const [name, art] of Object.entries(djTiger)) check(name, art);
 		for (const [name, art] of Object.entries(padIcons)) check(name, art);
 		for (const [name, art] of Object.entries(ui)) check(name, art);
+	});
+	it('keeps each camp companion\'s frames one size, with a valid idle loop', () => {
+		for (const [id, { frames, sequence }] of Object.entries(companions)) {
+			const sizes = new Set(frames.map(f => `${f.rows[0].length}×${f.rows.length}`));
+			expect(sizes.size, id).toBe(1);
+			for (const f of frames) for (const row of f.rows) expect(row.length, id).toBe(f.rows[0].length);
+			expect(sequence.every(i => i >= 0 && i < frames.length), id).toBe(true);
+		}
+	});
+	it('keeps the small tiger\'s frames one size, with a valid idle loop, and its sleeping and awake poses one footprint', () => {
+		const sizes = new Set(tiger.tigerSmallFrames.map(f => `${f.rows[0].length}×${f.rows.length}`));
+		expect([...sizes]).toEqual(['20×16']);
+		expect(tiger.tigerSmallIdle.every(i => i < tiger.tigerSmallFrames.length)).toBe(true);
+		expect(`${tiger.tigerSleep.rows[0].length}×${tiger.tigerSleep.rows.length}`).toBe(`${tiger.tigerAwake.rows[0].length}×${tiger.tigerAwake.rows.length}`);
 	});
 	it('merges runs into one path per colour', () => {
 		const { w, h, paths } = toPaths({ rows: ['kk.', '.kp'] });
@@ -88,5 +107,13 @@ describe('dataset cache', () => {
 		} finally {
 			globalThis.fetch = original;
 		}
+	});
+});
+
+describe('companion descriptions', () => {
+	it('match the English companion labels in site.i18n.ts', async () => {
+		const { companions } = await import('./art/companion');
+		const { siteMessages } = await import('./site.i18n');
+		for (const [id, c] of Object.entries(companions)) expect(siteMessages.en.companion[id as keyof typeof siteMessages.en.companion]).toBe(c.label);
 	});
 });

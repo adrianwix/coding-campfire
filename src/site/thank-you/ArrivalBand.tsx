@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { catSit, train } from '../art/characters';
+import { train } from '../art/characters';
+import { tigerSmall } from '../art/tiger';
 import { dusk, layoutScene, paintCatenary, paintLand, paintSky, paintStation, px, scene } from '../art/landscape';
 import { paint } from '../art/pixels';
 import { Sprite } from '../art/Sprite';
@@ -66,7 +67,7 @@ export function ArrivalBand({ reduced }: { reduced: boolean }) {
 			px(ctx, scene.wallDark, bx + 6, by + 13, 1, 3);
 			px(ctx, scene.wallDark, bx + bw - 7, by + 13, 1, 3);
 		}
-		paint(ctx, catSit, layout.platformX + 6, layout.platformY - 15);
+		paint(ctx, tigerSmall, layout.platformX + 5, layout.platformY - 15);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [width, w, near]);
 

@@ -20,6 +20,10 @@ const en = {
 		sound: 'Sound',
 		soundOn: 'Sound on',
 		soundOff: 'Sound off',
+		/** The day/night switch: its name (pressed = night) and its two visible states. */
+		theme: 'Night',
+		day: 'Day',
+		night: 'Night',
 		skip: 'Skip to content',
 	},
 	language: {
@@ -69,9 +73,15 @@ const en = {
 		home: 'All projects',
 	},
 	scene: {
-		hero: 'A red and cream local train waits at a small mountain station at sunset; past the platform’s end, a ginger cat sits by a campfire, between a log and a tent.',
+		hero: 'A red and cream local train waits at a small mountain station at sunset; past the platform’s end, {companion}.',
+		heroNight: 'A red and cream local train waits at a small mountain station under the moon; past the platform’s end, {companion}.',
 		play: 'Play scenery',
 		pause: 'Pause scenery',
+	},
+	/** How the hero's description names the camp's companion (art/companion.ts). */
+	companion: {
+		'tiger-sitting': 'a young tiger sits by a campfire, between a log and a tent',
+		'tiger-lounging': 'a tiger lounges by a campfire, between a log and a tent',
 	},
 	lines: {
 		algorithms: 'Algorithms',
@@ -127,6 +137,9 @@ const es = {
 		sound: 'Sonido',
 		soundOn: 'Sonido activado',
 		soundOff: 'Sonido desactivado',
+		theme: 'Noche',
+		day: 'Día',
+		night: 'Noche',
 		skip: 'Saltar al contenido',
 	},
 	language: {
@@ -175,9 +188,14 @@ const es = {
 		home: 'Todos los proyectos',
 	},
 	scene: {
-		hero: 'Un tren regional rojo y crema espera en una pequeña estación de montaña al atardecer; pasando el final del andén, un gato naranja está sentado junto a una fogata, entre un tronco y una carpa.',
+		hero: 'Un tren regional rojo y crema espera en una pequeña estación de montaña al atardecer; pasando el final del andén, {companion}.',
+		heroNight: 'Un tren regional rojo y crema espera en una pequeña estación de montaña bajo la luna; pasando el final del andén, {companion}.',
 		play: 'Reanudar el paisaje',
 		pause: 'Pausar el paisaje',
+	},
+	companion: {
+		'tiger-sitting': 'un tigre joven está sentado junto a una fogata, entre un tronco y una carpa',
+		'tiger-lounging': 'un tigre descansa echado junto a una fogata, entre un tronco y una carpa',
 	},
 	lines: {
 		algorithms: 'Algoritmos',
@@ -232,6 +250,9 @@ const de = {
 		sound: 'Ton',
 		soundOn: 'Ton an',
 		soundOff: 'Ton aus',
+		theme: 'Nacht',
+		day: 'Tag',
+		night: 'Nacht',
 		skip: 'Zum Inhalt springen',
 	},
 	language: {
@@ -280,9 +301,14 @@ const de = {
 		home: 'Alle Projekte',
 	},
 	scene: {
-		hero: 'Ein rot-cremefarbener Regionalzug wartet bei Sonnenuntergang an einem kleinen Bergbahnhof; hinter dem Ende des Bahnsteigs sitzt eine rote Katze an einem Lagerfeuer, zwischen einem Baumstamm und einem Zelt.',
+		hero: 'Ein rot-cremefarbener Regionalzug wartet bei Sonnenuntergang an einem kleinen Bergbahnhof; hinter dem Ende des Bahnsteigs {companion}.',
+		heroNight: 'Ein rot-cremefarbener Regionalzug wartet im Mondschein an einem kleinen Bergbahnhof; hinter dem Ende des Bahnsteigs {companion}.',
 		play: 'Landschaft abspielen',
 		pause: 'Landschaft anhalten',
+	},
+	companion: {
+		'tiger-sitting': 'sitzt ein junger Tiger an einem Lagerfeuer, zwischen einem Baumstamm und einem Zelt',
+		'tiger-lounging': 'liegt ein Tiger entspannt an einem Lagerfeuer, zwischen einem Baumstamm und einem Zelt',
 	},
 	lines: {
 		algorithms: 'Algorithmen',

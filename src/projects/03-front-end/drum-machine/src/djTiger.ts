@@ -1,0 +1,96 @@
+import type { PixelArt } from '../../../../site/art/palette';
+
+/*
+ * The platform DJ: a young tiger in a green hoodie and headphones, eyes happily shut, paws on the decks.
+ * Burnt-orange coat (C) with ink stripes (k) on the forehead and cheeks; white brows, muzzle and cheek ruff
+ * (w); rose cheeks and nose (E); round ears, dark inside with a white tuft, either side of the band.
+ * Striped orange paws rest on the deck edge and the striped tail curls up on the left, its tip ink.
+ */
+
+/** The tiger to the waist: draw djDeck over it with its top-left at (djTiger.x - 14, djTiger.y + 33). 44×38. */
+export const djTiger: PixelArt = {
+	rows: [
+		'............................................',
+		'............................................',
+		'............................................',
+		'....................kkkkk...................',
+		'...........kkk..kkkkSSSSSkkkk..kkk..........',
+		'..........kCCCk..kSSkkkkkSSk..kCCCk.........',
+		'.........kCkkkCk..kkkkkkkkk..kCkkkCk........',
+		'.........kCwwkCkkkkckckckckkkkCkwwCk........',
+		'.........kkCwwCkcccCckkkcCccckCwwCkk........',
+		'..........kkkkkCCcCCCckcCCCcCCkkkkk.........',
+		'........kkkkkkCwwwCCCCcCCCCwwwCkkkkkk.......',
+		'.......kSSSSkkkCCCCCkCCCkCCCCCkkSSSSkk......',
+		'.......kSKKKkkCCkkCCCCCCCCCkkCCkSKKKkk......',
+		'.......kSKKykkCkCCkCCCCCCCkCCkCkSKKKkk......',
+		'.......kSKyykkCEECCCwwwwwCCCEECkSKKKkk......',
+		'.......kSyyykkwkkCCwwEEEwwCCkkwkSKKokk......',
+		'.......koyyykkwwwkCwwwkwwwCkwwwkSKKykk......',
+		'.......koooykkkwwwkwwkkkwwkwwwkkSKKKkk......',
+		'.......kSKKKkkkkwwwwwwwwwwwwwkkkSKKKkk......',
+		'.......kkkkkkkkkkwwwwwwwwwwwkkkkkkkkkk......',
+		'........kkkkkkffkkkCCCCCCCkkkffkkkkkk.......',
+		'...........kFFfffffkkkkkkkfffffFFk..........',
+		'..........kGkkFFFFfffffffffFFFFkkk..........',
+		'..........kGggkkkkFFFFFFFFFkkkkgfk..........',
+		'......kk.kGkkkggggkkkkkkkkkgggkkkfk.........',
+		'.....kkkkkkGGGkkkggpgggggpgkkkggfkk.........',
+		'....kCCkkkGgggfkgggpgggggpggkggggfkk........',
+		'...kkkk.kGgggfkggggpgggggpgggkggggfk........',
+		'..kCCk.kkGgggfkggggpgggggpgggkggggfkk.......',
+		'..kcck.kGgggfkgggggPgggggPggggkggggfk.......',
+		'..kkkkkkkkggfkgggggkgggggkggggkfggkkkkk.....',
+		'..kCkCCkCCkfkggggggggggggggggggkfkCCkCCk....',
+		'...kkckckckkggggggggggggggggggggkkckckck....',
+		'....kpppppkggggggggggggggggggggggkpppppk....',
+		'.....kkkkkggggggggggggggggggggggggkkkkk.....',
+		'....kGggggggggggggggggggggggggggggggggfk....',
+		'....kffffffffffffffffffffffffffffffffffk....',
+		'...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...',
+	],
+};
+
+/** djTiger with the head one pixel lower, for a beat nod. Same size and alignment. 44×38. */
+export const djTigerNod: PixelArt = {
+	rows: [
+		'............................................',
+		'............................................',
+		'............................................',
+		'............................................',
+		'....................kkkkk...................',
+		'...........kkk..kkkkSSSSSkkkk..kkk..........',
+		'..........kCCCk..kSSkkkkkSSk..kCCCk.........',
+		'.........kCkkkCk..kkkkkkkkk..kCkkkCk........',
+		'.........kCwwkCkkkkckckckckkkkCkwwCk........',
+		'.........kkCwwCkcccCckkkcCccckCwwCkk........',
+		'..........kkkkkCCcCCCckcCCCcCCkkkkk.........',
+		'........kkkkkkCwwwCCCCcCCCCwwwCkkkkkk.......',
+		'.......kSSSSkkkCCCCCkCCCkCCCCCkkSSSSkk......',
+		'.......kSKKKkkCCkkCCCCCCCCCkkCCkSKKKkk......',
+		'.......kSKKykkCkCCkCCCCCCCkCCkCkSKKKkk......',
+		'.......kSKyykkCEECCCwwwwwCCCEECkSKKKkk......',
+		'.......kSyyykkwkkCCwwEEEwwCCkkwkSKKokk......',
+		'.......koyyykkwwwkCwwwkwwwCkwwwkSKKykk......',
+		'.......koooykkkwwwkwwkkkwwkwwwkkSKKKkk......',
+		'.......kSKKKkkkkwwwwwwwwwwwwwkkkSKKKkk......',
+		'.......kkkkkkkfkkwwwwwwwwwwwkkfkkkkkkk......',
+		'........kkkkkFffkkkCCCCCCCkkkffFkkkkk.......',
+		'..........kGkkFFFFfkkkkkkkfFFFFkkk..........',
+		'..........kGggkkkkFFFFFFFFFkkkkgfk..........',
+		'......kk.kGkkkggggkkkkkkkkkgggkkkfk.........',
+		'.....kkkkkkGGGkkkggpgggggpgkkkggfkk.........',
+		'....kCCkkkGgggfkgggpgggggpggkggggfkk........',
+		'...kkkk.kGgggfkggggpgggggpgggkggggfk........',
+		'..kCCk.kkGgggfkggggpgggggpgggkggggfkk.......',
+		'..kcck.kGgggfkgggggPgggggPggggkggggfk.......',
+		'..kkkkkkkkggfkgggggkgggggkggggkfggkkkkk.....',
+		'..kCkCCkCCkfkggggggggggggggggggkfkCCkCCk....',
+		'...kkckckckkggggggggggggggggggggkkckckck....',
+		'....kpppppkggggggggggggggggggggggkpppppk....',
+		'.....kkkkkggggggggggggggggggggggggkkkkk.....',
+		'....kGggggggggggggggggggggggggggggggggfk....',
+		'....kffffffffffffffffffffffffffffffffffk....',
+		'...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...',
+	],
+};

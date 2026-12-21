@@ -13,6 +13,7 @@ import { Link, splitLocale, useT } from './i18n';
 import { LanguageSwitcher } from './i18n/LanguageSwitcher';
 import { applyHead, pageHead } from './i18n/head';
 import { siteMessages } from './site.i18n';
+import { ThemeToggle } from './ThemeToggle';
 import './styles/site.css';
 import './styles/palette.css';
 import './styles/chrome.css';
@@ -55,6 +56,7 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 						{t('header.projects')}
 					</Link>
 					<LanguageSwitcher />
+					<ThemeToggle />
 					<SoundToggle />
 				</nav>
 			</div>

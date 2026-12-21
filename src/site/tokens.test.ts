@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { colors } from './tokens';
+import { colors, nightColors } from './tokens';
 import { palette, paletteNames, type PaletteKey } from './art/palette';
 import { dusk, scene } from './art/landscape';
 
@@ -19,11 +19,23 @@ function resolve(value: string): string {
 	return (alias ? art.get(alias[1]) ?? value : value).toUpperCase();
 }
 
+/** A token's day and night values: `light-dark(<day>, <night>)`, or one value for both. */
+function themes(value: string): [string, string] {
+	const pair = /^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/.exec(value);
+	return pair ? [resolve(pair[1]), resolve(pair[2])] : [resolve(value), resolve(value)];
+}
+const isColor = (value: string) => /^#|^var\(--ps-art-|^light-dark\(/.test(value);
+
 describe('colour tokens', () => {
 	it('match between site.css and tokens.ts', () => {
-		const css = [...site].filter(([, value]) => /^#|^var\(--ps-art-/.test(value)).map(([name]) => name);
+		const css = [...site].filter(([, value]) => isColor(value)).map(([name]) => name);
 		expect(css.sort()).toEqual(Object.keys(colors).map(key => `--ps-${kebab(key)}`).sort());
-		for (const [key, hex] of Object.entries(colors)) expect(resolve(site.get(`--ps-${kebab(key)}`)!), key).toBe(hex);
+		for (const [key, hex] of Object.entries(colors)) expect(themes(site.get(`--ps-${kebab(key)}`)!)[0], key).toBe(hex);
+	});
+
+	it('match between site.css and tokens.ts at night', () => {
+		expect(Object.keys(nightColors).sort()).toEqual(Object.keys(colors).sort());
+		for (const [key, hex] of Object.entries(nightColors)) expect(themes(site.get(`--ps-${kebab(key)}`)!)[1], key).toBe(hex);
 	});
 
 	it('mirror the art palette in palette.css', () => {

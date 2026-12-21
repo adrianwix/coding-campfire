@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Sprite } from '../../../../site/art/Sprite';
-import { catSit, catSitBlink } from '../../../../site/art/characters';
+import { tigerSmall, tigerSmallBlink } from '../../../../site/art/tiger';
 import { useSound } from '../../../../site/sound';
 import { expression, initial, press, shown, type CalcState, type Key } from './calc';
 
@@ -140,7 +140,7 @@ export default function Calculator() {
 		<main className="calc">
 			<div className="calc-bench">
 				<div className="calc-machine" id="calculator">
-					<Sprite art={blink ? catSitBlink : catSit} scale={3} className="calc-cat" />
+					<Sprite art={blink ? tigerSmallBlink : tigerSmall} scale={3} className="calc-tiger" />
 					<div className="calc-slot" aria-hidden="true" />
 					<div className="calc-lcd">
 						<div className="calc-expr" aria-hidden="true">

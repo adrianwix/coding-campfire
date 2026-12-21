@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AlgorithmPage } from '../../../site/AlgorithmPage';
 import { DepartureBoard, ExampleChips, Field, PressButton, TextInput, type BoardRow } from '../../../site/kit';
 import { Sprite } from '../../../site/art/Sprite';
-import { catSit, catSitTail3 } from '../../../site/art/characters';
+import { tigerSmall, tigerSmallTail3 } from '../../../site/art/tiger';
 import { useSound } from '../../../site/sound';
 import { useT } from '../../../site/i18n';
 import { palindrome } from './palindromeChecker';
@@ -117,12 +117,12 @@ export default function PalindromeChecker() {
 						</div>
 						<div className="pal-floor" aria-hidden="true">
 							<span key={String(isPalindrome)} className={`pal-reflection ${isPalindrome && !empty ? 'is-true' : ''}`}>
-								{/* The reflection only mirrors the cat when the text is a palindrome. */}
-								<Sprite art={isPalindrome && !empty ? catSit : catSitTail3} scale={4} flip={!(isPalindrome && !empty)} />
+								{/* The reflection only mirrors the tiger when the text is a palindrome. */}
+								<Sprite art={isPalindrome && !empty ? tigerSmall : tigerSmallTail3} scale={4} flip={!(isPalindrome && !empty)} />
 							</span>
 						</div>
 					</div>
-					<Sprite art={catSit} scale={4} flip className="pal-cat" />
+					<Sprite art={tigerSmall} scale={4} flip className="pal-tiger" />
 				</div>
 			</div>
 		</AlgorithmPage>

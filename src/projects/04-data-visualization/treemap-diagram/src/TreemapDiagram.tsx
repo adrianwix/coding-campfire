@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Sprite } from '../../../../site/art/Sprite';
-import { catSit } from '../../../../site/art/characters';
+import { tigerSmall } from '../../../../site/art/tiger';
 import { useSound } from '../../../../site/sound';
 import { formatSales, loadDataset, makers, platformOf, platforms, VIDEO_GAMES_SOURCE, type Dataset, type Game } from './data';
 import { mount, type TreemapController } from './main';
@@ -82,7 +82,7 @@ function Detail({ game, onClear }: { game: Game | null; onClear: () => void }) {
 	if (!game) {
 		return (
 			<div className="tm-detail tm-detail--empty" aria-live="polite">
-				<Sprite art={catSit} scale={4} className="tm-detail__cat" />
+				<Sprite art={tigerSmall} scale={4} className="tm-detail__tiger" />
 				<p>Pick a tile, or a game in the ranked list, to pin its details here.</p>
 			</div>
 		);

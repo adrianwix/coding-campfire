@@ -48,6 +48,8 @@
 	margin: 0;
 }
 .ps-algo__sig code {
+	/* A dark board by day and by night: its colours are the day tokens (see .ps-day in site.css). */
+	color-scheme: light;
 	display: inline-block;
 	padding: 6px 10px;
 	background: var(--ps-ink);
