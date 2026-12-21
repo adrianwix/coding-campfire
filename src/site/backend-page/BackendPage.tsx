@@ -129,7 +129,7 @@ export function ApiCard({ routes }: { routes: ApiRoute[] }) {
 }
 
 /** "Reset this project's data", confirmed inline with a second press. */
-function ResetData({ slug, onReset }: { slug: string; onReset?: () => void }) {
+export function ResetData({ slug, onReset, doneText = 'Data deleted. This project starts empty again.' }: { slug: string; onReset?: () => void; doneText?: string }) {
 	const [stage, setStage] = useState<'idle' | 'confirm' | 'busy' | 'done'>('idle');
 	if (stage === 'confirm' || stage === 'busy') {
 		return (
@@ -160,7 +160,7 @@ function ResetData({ slug, onReset }: { slug: string; onReset?: () => void }) {
 				Reset this project’s data
 			</PressButton>
 			<p className="ps-be-reset__done" role="status">
-				{stage === 'done' && 'Data deleted. This project starts empty again.'}
+				{stage === 'done' && doneText}
 			</p>
 		</div>
 	);

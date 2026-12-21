@@ -10,7 +10,7 @@ The original services are gone, so the app was rebuilt on a current stack with t
 
 - **Clarifai was replaced by Claude Haiku 5.5** (`claude-haiku-5-5`, official Anthropic TypeScript SDK). Claude cannot take video, so the browser grabs six frames from the video (video element + canvas; for remote videos the host must allow CORS, otherwise upload the file from your computer) and Claude returns concepts per frame as structured output. The same genre-matching logic (`src/shared/genre-to-descriptive.ts`) turns the concepts into a genre.
 - **Hasura was replaced by an API with Mongoose + MongoDB on Node, and IndexedDB in the browser**: `GET /api/genres`, `GET /api/songs?keyword=`, `POST /api/songs` (`src/server/core.ts`, shared by both hosts), plus `POST /api/analyze` on the Node server only.
-- **react-static + Apollo were replaced by Vite + React + react-router** (TypeScript), still using styled-components, Font Awesome and Bootstrap.
+- **react-static + Apollo were replaced by Vite + React + react-router** (TypeScript). On the showcase site the app is redesigned as the Pixel Station "observation car" (`src/client/matcher.css` and the site kit); the 2018 Bootstrap, styled-components and Font Awesome look is gone.
 
 ## Two modes on the site (`/video-audio-matcher`)
 
@@ -37,7 +37,7 @@ On the Node API, `POST /api/analyze` uses the server's key:
 | `MONGO_URI` | MongoDB connection string. If unset, an in-memory MongoDB is used (data is lost on restart). |
 | `PORT` | Express port (default 3070). |
 
-On startup the genres from `genre-to-descriptive.ts` are seeded if the database is empty, with a few placeholder songs by Kevin MacLeod ([incompetech.com](https://incompetech.com), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The team's original 2018 song data was lost; there are no placeholders for rock and folk. Register your own on the "Register Songs" page.
+On startup the genres from `genre-to-descriptive.ts` are seeded if the database is empty, with a few placeholder songs by Kevin MacLeod ([incompetech.com](https://incompetech.com), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The team's original 2018 song data was lost; there are no placeholders for rock and folk. Register your own on the "Register a song" page.
 
 ## Related
 
@@ -45,7 +45,6 @@ On startup the genres from `genre-to-descriptive.ts` are seeded if the database 
 - [React Router][3] - Routing
 - [Anthropic Claude][4] - AI image understanding (Claude Haiku 5.5); originally [Clarifai][11]
 - [Express][5] with [Mongoose][12] - API and storage; originally [Hasura][13]
-- [styled-components][6] - Stylizing React components
 - Originally built with [React Static][14], [React Apollo][15], [Prettier][7] and [Travis CI][8]
 
 ## Project Reference
@@ -68,7 +67,6 @@ Copyright (c) 2018 Team Haptreyscorwix
 [3]: https://reactrouter.com
 [4]: https://www.anthropic.com/claude
 [5]: https://expressjs.com
-[6]: https://github.com/styled-components/styled-components
 [7]: https://github.com/prettier/prettier
 [8]: https://travis-ci.org
 [9]: https://trello.com/b/IRt2kuYk/jamstack-hackathon-video-audio-matcher
