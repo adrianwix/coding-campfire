@@ -3,7 +3,7 @@
 Visual direction for the coding-campfire showcase: a GitHub Pages site presenting the freeCodeCamp
 projects, generated with ChatGPT from the screenshots in [docs/screenshots](../../docs/screenshots).
 
-- [IMPECCABLE.md](IMPECCABLE.md): the implementation brief (palette, type, layout, the ten project
+- [IMPECCABLE.md](IMPECCABLE.md): the implementation brief (palette, type, layout, the project
   screens, interaction and accessibility checks). Hand it to `/impeccable` together with the references.
 - [references/](references): mockups for the index (`00-index.png`), Pomodoro (`01-pomodoro.png`) and
   Drum Machine (`02-drums.png`). They are direction, not production assets: the scenes, cat and
