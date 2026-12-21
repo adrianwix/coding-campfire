@@ -2,8 +2,9 @@ import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 // selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
 import 'd3-transition';
-import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
+import { chartText, chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
 import { vars } from '../../../../site/tokens';
+import { messages } from '../i18n';
 
 interface GdpData {
 	data: [string, number][];
@@ -24,8 +25,6 @@ const BAR_HOVER = vars.forestLit;
 const SELECTED = vars.signal;
 const INK = vars.ink;
 
-const money = d3.format(',.1f');
-const quarterOf = (date: string) => `Q${Math.floor((+date.slice(5, 7) - 1) / 3) + 1} ${date.slice(0, 4)}`;
 
 /**
  * United States GDP, one bar per quarter on a zero baseline. Hover shows a tooltip; a click, tap or
@@ -37,18 +36,21 @@ const quarterOf = (date: string) => `Q${Math.floor((+date.slice(5, 7) - 1) / 3) 
  * map's year window); the y-axis fits the years shown. Every bar stays in the DOM for freeCodeCamp's tests.
  */
 export function mount(root: HTMLElement): () => void {
+	const { t, format } = chartText(messages);
+	const money = (n: number) => format.number(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	const quarterOf = (date: string) => t('quarter', { quarter: Math.floor((+date.slice(5, 7) - 1) / 3) + 1, year: date.slice(0, 4) });
 	const chart = root.querySelector<HTMLElement>('#chart')!;
 	const strip = selectionStrip(chart);
 	const controls = document.createElement('div');
 	controls.className = 'dv-controls';
 	controls.innerHTML = `
-		<p class="dv-hint">Point at a bar, tap or drag across the chart, or focus it and use the arrow keys.</p>
+		<p class="dv-hint">${t('hint')}</p>
 		<div class="dv-window" hidden>
-			<button type="button" class="dv-button" data-step="-1"><span class="dv-arrow dv-arrow--back" aria-hidden="true"></span> Earlier</button>
+			<button type="button" class="dv-button" data-step="-1"><span class="dv-arrow dv-arrow--back" aria-hidden="true"></span> ${t('earlier')}</button>
 			<label class="dv-window__range"><span class="dv-window__label"></span>
-				<input type="range" min="0" max="0" step="1" aria-label="Quarters shown" /></label>
-			<button type="button" class="dv-button" data-step="1">Later <span class="dv-arrow" aria-hidden="true"></span></button>
-			<p class="dv-window__note">Showing a few years at a time; the scale fits the years shown.</p>
+				<input type="range" min="0" max="0" step="1" aria-label="${t('quartersShown')}" /></label>
+			<button type="button" class="dv-button" data-step="1">${t('later')} <span class="dv-arrow" aria-hidden="true"></span></button>
+			<p class="dv-window__note">${t('windowNote')}</p>
 		</div>`;
 	chart.append(controls);
 	const windowBox = controls.querySelector<HTMLElement>('.dv-window')!;
@@ -58,7 +60,7 @@ export function mount(root: HTMLElement): () => void {
 	plot.className = 'dv-plot';
 	plot.tabIndex = 0;
 	plot.setAttribute('role', 'group');
-	plot.setAttribute('aria-label', 'GDP by quarter. Use the left and right arrow keys to move between quarters, Page Up and Page Down to move by a year.');
+	plot.setAttribute('aria-label', t('plotLabel'));
 	chart.append(plot);
 	const state = loadState(plot);
 	let cancelled = false;
@@ -82,8 +84,8 @@ export function mount(root: HTMLElement): () => void {
 		}
 		strip.show([
 			{ text: q.label, strong: true, swatch: SELECTED },
-			{ text: `$${money(q.gdp)} billion`, strong: true },
-			{ text: 'seasonally adjusted annual rate' },
+			{ text: t('billion', { amount: money(q.gdp) }), strong: true },
+			{ text: t('rate') },
 		]);
 		draw?.();
 	};
@@ -111,7 +113,7 @@ export function mount(root: HTMLElement): () => void {
 		const xAxisG = svg.append('g').attr('id', 'x-axis');
 		const yAxisG = svg.append('g').attr('id', 'y-axis');
 		const baseline = svg.append('line').style('stroke', INK).attr('stroke-width', 2);
-		const unit = svg.append('text').attr('class', 'dv-axis-title').text('Billions of US dollars');
+		const unit = svg.append('text').attr('class', 'dv-axis-title').text(t('axisTitle'));
 
 		let x = d3.scaleTime();
 		let y = d3.scaleLinear();
@@ -131,7 +133,7 @@ export function mount(root: HTMLElement): () => void {
 			.on('mouseover', function (event: MouseEvent, d) {
 				d3.select(this).style('fill', data.indexOf(d) === selected ? SELECTED : BAR_HOVER);
 				const [px, py] = d3.pointer(event, plot);
-				tooltip.show(px, py, [d.label, `$${money(d.gdp)} billion`], { 'data-date': d.date, 'data-gdp': d.gdp });
+				tooltip.show(px, py, [d.label, t('billion', { amount: money(d.gdp) })], { 'data-date': d.date, 'data-gdp': d.gdp });
 			})
 			.on('mouseout', function (_event, d) {
 				d3.select(this).style('fill', data.indexOf(d) === selected ? SELECTED : BAR);
@@ -188,7 +190,7 @@ export function mount(root: HTMLElement): () => void {
 				.call(d3.axisLeft(y).ticks(yTicks).tickSize(-innerW).tickFormat(() => ''));
 			yAxisG
 				.attr('transform', `translate(${margin.left},0)`)
-				.call(d3.axisLeft(y).ticks(yTicks).tickFormat(d => `$${d3.format(',')(+d)}`));
+				.call(d3.axisLeft(y).ticks(yTicks).tickFormat(d => t('axisValue', { amount: format.number(+d) })));
 			xAxisG
 				.attr('transform', `translate(0,${margin.top + innerH})`)
 				.call(d3.axisBottom(x).ticks(d3.timeYear.every(yearStep)));
@@ -251,9 +253,9 @@ export function mount(root: HTMLElement): () => void {
 		});
 
 		dataTable(chart, {
-			summary: `Show the data as a table (${data.length} quarters)`,
-			caption: 'United States GDP by quarter, billions of US dollars (seasonally adjusted annual rate)',
-			head: ['Quarter', 'GDP ($ billion)'],
+			summary: t('table.summary', { count: data.length }),
+			caption: t('table.caption'),
+			head: [t('table.quarter'), t('table.gdp')],
 			numeric: [false, true],
 			rows: () => data.map(d => [d.label, money(d.gdp)]),
 		});
