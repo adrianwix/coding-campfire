@@ -10,7 +10,21 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 const STORAGE_KEY = 'pixel-station:sound';
 const MAX_GAIN = 0.12;
 
-export type Cue = 'on' | 'open' | 'tap' | 'bell' | 'chirp' | 'stamp' | 'cartridge' | 'pin';
+export type Cue =
+	| 'on'
+	| 'open'
+	| 'tap'
+	| 'bell'
+	| 'chirp'
+	| 'stamp'
+	| 'cartridge'
+	| 'pin'
+	| 'chisel'
+	| 'dial-ok'
+	| 'dial-no'
+	| 'till'
+	| 'punch'
+	| 'flap';
 
 interface Tone {
 	type: OscillatorType | 'noise';
@@ -46,6 +60,30 @@ const cues: Record<Cue, Tone[]> = {
 		{ type: 'noise', from: 1800, duration: 0.025, gain: 0.6, delay: 0.045 },
 	],
 	pin: [{ type: 'triangle', from: 880, to: 440, duration: 0.12, gain: 0.7 }],
+	// Roman numerals: a 25 ms filtered-noise tick of the chisel.
+	chisel: [{ type: 'noise', from: 3600, duration: 0.025, gain: 0.6 }],
+	// Payphone: two short rising tones for a valid number, one low tone for an invalid one.
+	'dial-ok': [
+		{ type: 'triangle', from: 660, duration: 0.07, gain: 0.8 },
+		{ type: 'triangle', from: 880, duration: 0.09, gain: 0.8, delay: 0.09 },
+	],
+	'dial-no': [{ type: 'triangle', from: 220, duration: 0.16, gain: 0.8 }],
+	// Till: a bright two-tone bell when the drawer opens.
+	till: [
+		{ type: 'triangle', from: 1320, duration: 0.08, gain: 0.7 },
+		{ type: 'triangle', from: 1760, duration: 0.22, gain: 0.6, delay: 0.07 },
+	],
+	// Ticket punch: one dry noise click.
+	punch: [
+		{ type: 'noise', from: 1400, duration: 0.035, gain: 0.8 },
+		{ type: 'noise', from: 4000, duration: 0.015, gain: 0.5, delay: 0.03 },
+	],
+	// Split-flap board: three 8 ms noise ticks.
+	flap: [
+		{ type: 'noise', from: 2600, duration: 0.008, gain: 0.6 },
+		{ type: 'noise', from: 2600, duration: 0.008, gain: 0.6, delay: 0.03 },
+		{ type: 'noise', from: 2600, duration: 0.008, gain: 0.6, delay: 0.06 },
+	],
 };
 
 let noiseBuffer: AudioBuffer | null = null;
