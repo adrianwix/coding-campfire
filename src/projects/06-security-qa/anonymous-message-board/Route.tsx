@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router';
+import { Route, Routes, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useT, type Translator } from '../../../site/i18n';
 import { BackendPage, ticketProps, useApi, type ApiCall, type ApiRoute } from '../../../site/backend-page/BackendPage';
 import { Tabs } from '../../../site/backend-page/Tabs';
 import { Field, PressButton, RequestTicket, TextArea, TextInput, type HttpMethod } from '../../../site/kit';
@@ -8,7 +9,10 @@ import { arrowRight } from '../../../site/art/ui';
 import { artToDataUrl } from '../../../site/art/dataUrl';
 import { useSound } from '../../../site/sound';
 import { corkTile, frameTile, pins } from './src/ui/art';
+import { messages } from './i18n';
 import './src/ui/board.css';
+
+type T = Translator<(typeof messages)['en']>['t'];
 
 const SLUG = 'anonymous-message-board';
 const BASE = `/${SLUG}`;
@@ -32,21 +36,29 @@ const repliesPath = (board: string) => `/api/replies/${encodeURIComponent(board)
 const boardUrl = (board: string) => `${BASE}/b/${encodeURIComponent(board)}`;
 const threadUrl = (board: string, id: string) => `${boardUrl(board)}/${encodeURIComponent(id)}`;
 
-const when = (iso: string) => {
-	const d = new Date(iso);
-	return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-};
+/** A thread's or reply's time, in the page's language. */
+function useWhen() {
+	const { format } = useT(messages);
+	return (iso: string) => {
+		const d = new Date(iso);
+		return Number.isNaN(d.getTime()) ? iso : format.date(d, { dateStyle: 'medium', timeStyle: 'short' });
+	};
+}
 
-const ROUTES: ApiRoute[] = [
-	{ method: 'GET', path: '/api/threads/:board', does: 'The 10 newest threads on the board, each with its 3 newest replies and replycount. Passwords and report flags are left out.', example: '/api/threads/general' },
-	{ method: 'POST', path: '/api/threads/:board', does: 'Pins a thread. Form fields: text, delete_password.', example: 'text=Lost umbrella on platform 2&delete_password=…' },
-	{ method: 'PUT', path: '/api/threads/:board', does: 'Reports a thread (report_id). Answers “success”.', example: 'report_id=…' },
-	{ method: 'DELETE', path: '/api/threads/:board', does: 'With the right delete_password, the thread’s text becomes [deleted] and the answer is “success”; otherwise “Invalid Password”.', example: 'thread_id=…&delete_password=…' },
-	{ method: 'GET', path: '/api/replies/:board', does: 'One whole thread with all its replies.', example: '/api/replies/general?thread_id=…' },
-	{ method: 'POST', path: '/api/replies/:board', does: 'Adds a reply and bumps the thread. Form fields: text, delete_password, thread_id.', example: 'thread_id=…&text=Found it&delete_password=…' },
-	{ method: 'PUT', path: '/api/replies/:board', does: 'Reports a reply (thread_id, reply_id).', example: 'thread_id=…&reply_id=…' },
-	{ method: 'DELETE', path: '/api/replies/:board', does: 'With the right delete_password, the reply’s text becomes [deleted]; otherwise “Invalid Password”.', example: 'thread_id=…&reply_id=…&delete_password=…' },
-];
+/** The API card's rows (what each does is translated; paths and examples are the API's own). */
+function useRoutes(): ApiRoute[] {
+	const { t } = useT(messages);
+	return [
+		{ method: 'GET', path: '/api/threads/:board', does: t('routes.listThreads'), example: '/api/threads/general' },
+		{ method: 'POST', path: '/api/threads/:board', does: t('routes.newThread'), example: 'text=Lost umbrella on platform 2&delete_password=…' },
+		{ method: 'PUT', path: '/api/threads/:board', does: t('routes.reportThread'), example: 'report_id=…' },
+		{ method: 'DELETE', path: '/api/threads/:board', does: t('routes.deleteThread'), example: 'thread_id=…&delete_password=…' },
+		{ method: 'GET', path: '/api/replies/:board', does: t('routes.oneThread'), example: '/api/replies/general?thread_id=…' },
+		{ method: 'POST', path: '/api/replies/:board', does: t('routes.newReply'), example: 'thread_id=…&text=Found it&delete_password=…' },
+		{ method: 'PUT', path: '/api/replies/:board', does: t('routes.reportReply'), example: 'thread_id=…&reply_id=…' },
+		{ method: 'DELETE', path: '/api/replies/:board', does: t('routes.deleteReply'), example: 'thread_id=…&reply_id=…&delete_password=…' },
+	];
+}
 
 const EXAMPLE = { method: 'GET' as const, path: threadsPath('general') };
 
@@ -66,11 +78,11 @@ function mask<T>(value: T): T {
 type Res = { ok: boolean; status: number; body: unknown };
 
 /** What the API answered, in its own words: the plain text, the error string, or the thread it sent back. */
-function answer(res: Res): string {
+function answer(res: Res, t: T): string {
 	if (typeof res.body === 'string') return res.body;
 	if (res.body && typeof res.body === 'object' && 'error' in res.body) return String((res.body as { error: unknown }).error);
-	if (res.status === 0) return 'no answer from the in-browser backend';
-	return res.ok ? 'the updated thread' : `status ${res.status}`;
+	if (res.status === 0) return t('answer.none');
+	return res.ok ? t('answer.thread') : t('answer.status', { status: String(res.status) });
 }
 
 /* ------------------------------------------------------------------ reported marks (this browser) */
@@ -134,17 +146,16 @@ const ticketFrom = (last: ApiCall | undefined) => {
 
 /* ------------------------------------------------------------------ forms */
 
-const PASSWORD_HINT = 'Needed to delete it later. It is stored hashed in this browser’s database, never as typed.';
-
 /** A password field with a Show toggle; the toggle never submits. */
 function PasswordInput({ id, describedBy, invalid, name, autoComplete }: { id: string; describedBy?: string; invalid?: true; name: string; autoComplete: string }) {
 	const [shown, setShown] = useState(false);
+	const { t } = useT(messages);
 	return (
 		<div className="mb-pass">
 			<TextInput id={id} aria-describedby={describedBy} aria-invalid={invalid} type={shown ? 'text' : 'password'} name={name} autoComplete={autoComplete} autoCapitalize="off" spellCheck={false} />
 			<button type="button" className="mb-pass__toggle" aria-pressed={shown} aria-controls={id} onClick={() => setShown(s => !s)}>
-				{shown ? 'Hide' : 'Show'}
-				<span className="ps-visually-hidden"> password</span>
+				{shown ? t('password.hide') : t('password.show')}
+				<span className="ps-visually-hidden"> {t('password.hidden')}</span>
 			</button>
 		</div>
 	);
@@ -173,6 +184,7 @@ function SendForm({ id, className = '', fields, hidden, submit, primary = true, 
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [status, setStatus] = useState<{ message: string; ok?: boolean }>();
 	const [busy, setBusy] = useState(false);
+	const { t } = useT(messages);
 	const fid = (name: string) => `${id ?? 'mb'}-${uid}-${name}`;
 
 	const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -210,7 +222,7 @@ function SendForm({ id, className = '', fields, hidden, submit, primary = true, 
 			{intro}
 			{hidden && Object.entries(hidden).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
 			{fields.map(f => (
-				<Field key={f.name} id={fid(f.name)} label={f.label} hint={f.kind === 'new-password' ? (f.hint ?? PASSWORD_HINT) : f.hint} error={errors[f.name]}>
+				<Field key={f.name} id={fid(f.name)} label={f.label} hint={f.kind === 'new-password' ? (f.hint ?? t('password.hint')) : f.hint} error={errors[f.name]}>
 					{p =>
 						f.kind === 'new-password' || f.kind === 'password' ? (
 							<PasswordInput id={p.id} describedBy={p['aria-describedby']} invalid={p['aria-invalid']} name={f.name} autoComplete={f.kind === 'new-password' ? 'new-password' : 'off'} />
@@ -234,36 +246,43 @@ function SendForm({ id, className = '', fields, hidden, submit, primary = true, 
 	);
 }
 
-const TEXT = (label: string, rows = 4): FieldSpec => ({ name: 'text', label, kind: 'text', rows, required: 'Write something to pin first.' });
-const NEW_PASSWORD: FieldSpec = { name: 'delete_password', label: 'Delete password', kind: 'new-password', required: 'Set a password, or you can’t delete it later.' };
-const PASSWORD: FieldSpec = { name: 'delete_password', label: 'Delete password', kind: 'password', required: 'Enter the password it was pinned with.' };
-const ID = (name: string, label: string, defaultValue?: string): FieldSpec => ({ name, label, kind: 'id', defaultValue, required: 'Paste an id. Copy id on a note gives you one.', hint: defaultValue ? undefined : 'Copy id on a note gives you one.' });
+/** The forms' fields, with their labels and "left empty" messages in the page's language. */
+function specs(t: T) {
+	return {
+		TEXT: (label: string, rows = 4): FieldSpec => ({ name: 'text', label, kind: 'text', rows, required: t('required.text') }),
+		NEW_PASSWORD: { name: 'delete_password', label: t('password.deleteLabel'), kind: 'new-password', required: t('required.newPassword') } as FieldSpec,
+		PASSWORD: { name: 'delete_password', label: t('password.deleteLabel'), kind: 'password', required: t('required.password') } as FieldSpec,
+		ID: (name: string, label: string, defaultValue?: string): FieldSpec => ({ name, label, kind: 'id', defaultValue, required: t('required.id'), hint: defaultValue ? undefined : t('idHint') }),
+	};
+}
 
-const deleted = (res: Res): Outcome =>
+const deleted = (res: Res, t: T): Outcome =>
 	res.ok
-		? { message: `Deleted. The API answered “${answer(res)}”.`, ok: true }
-		: answer(res) === 'Invalid Password'
-			? { field: 'delete_password', message: '“Invalid Password”: that isn’t the password it was pinned with.' }
-			: { message: `The API answered “${answer(res)}”.`, ok: false };
+		? { message: t('deletedAnswered', { answer: answer(res, t) }), ok: true }
+		: answer(res, t) === 'Invalid Password'
+			? { field: 'delete_password', message: t('invalidPassword') }
+			: { message: t('answered', { answer: answer(res, t) }), ok: false };
 
 /** The original page's six API forms (ids kept), as tabs in the console. */
 function ApiForms({ board, threadId, send, onPinned, onReported }: { board: string; threadId?: string; send: Send; onPinned?: (id: string) => void; onReported: (id: string) => void }) {
 	const [tab, setTab] = useState(threadId ? 'reply' : 'new');
 	const { play } = useSound();
+	const { t } = useT(messages);
+	const { TEXT, NEW_PASSWORD, PASSWORD, ID } = specs(t);
 	const reply = {
 		id: 'reply',
-		label: 'Reply',
+		label: t('tabs.reply'),
 		panel: (
 			<SendForm
 				id="newReply"
-				fields={threadId ? [TEXT('Your reply', 3), NEW_PASSWORD] : [ID('thread_id', 'Thread id'), TEXT('Your reply', 3), NEW_PASSWORD]}
+				fields={threadId ? [TEXT(t('field.yourReply'), 3), NEW_PASSWORD] : [ID('thread_id', t('field.threadId')), TEXT(t('field.yourReply'), 3), NEW_PASSWORD]}
 				hidden={threadId ? { thread_id: threadId } : undefined}
-				submit="Pin the reply"
+				submit={t('form.pinReply')}
 				onSend={async data => {
 					const res = await send('POST', repliesPath(board), data);
-					if (!res.ok) return { message: `The API answered “${answer(res)}”.`, ok: false };
+					if (!res.ok) return { message: t('answered', { answer: answer(res, t) }), ok: false };
 					play('tap');
-					return { message: 'Reply pinned.', ok: true };
+					return { message: t('form.replyPinned'), ok: true };
 				}}
 			/>
 		),
@@ -274,19 +293,19 @@ function ApiForms({ board, threadId, send, onPinned, onReported }: { board: stri
 			: [
 					{
 						id: 'new',
-						label: 'New thread',
+						label: t('tabs.newThread'),
 						panel: (
 							<SendForm
 								id="newThread"
-								fields={[TEXT('Your note'), NEW_PASSWORD]}
-								submit="Pin the note"
+								fields={[TEXT(t('field.yourNote')), NEW_PASSWORD]}
+								submit={t('form.pinNote')}
 								onSend={async data => {
 									const res = await send('POST', threadsPath(board), data);
-									if (!res.ok) return { message: `The API answered “${answer(res)}”.`, ok: false };
+									if (!res.ok) return { message: t('answered', { answer: answer(res, t) }), ok: false };
 									const id = (res.body as Thread | undefined)?._id;
 									if (id) onPinned?.(id);
 									play('pin');
-									return { message: `Pinned on /b/${board}/.`, ok: true };
+									return { message: t('form.notePinned', { board }), ok: true };
 								}}
 							/>
 						),
@@ -295,31 +314,31 @@ function ApiForms({ board, threadId, send, onPinned, onReported }: { board: stri
 				]),
 		{
 			id: 'report',
-			label: 'Report',
+			label: t('tabs.report'),
 			panel: (
 				<div className="mb-forms-pair">
 					<SendForm
 						id="reportThread"
-						intro={<h3 className="mb-forms-pair__title">Report a thread</h3>}
-						fields={[ID('report_id', 'Thread id', threadId)]}
+						intro={<h3 className="mb-forms-pair__title">{t('form.reportThreadTitle')}</h3>}
+						fields={[ID('report_id', t('field.threadId'), threadId)]}
 						primary={false}
-						submit="Report thread"
+						submit={t('form.reportThread')}
 						onSend={async data => {
 							const res = await send('PUT', threadsPath(board), data);
 							if (res.ok) onReported(data.report_id);
-							return { message: `The API answered “${answer(res)}”.`, ok: res.ok };
+							return { message: t('answered', { answer: answer(res, t) }), ok: res.ok };
 						}}
 					/>
 					<SendForm
 						id="reportReply"
-						intro={<h3 className="mb-forms-pair__title">Report a reply</h3>}
-						fields={[ID('thread_id', 'Thread id', threadId), ID('reply_id', 'Reply id')]}
+						intro={<h3 className="mb-forms-pair__title">{t('form.reportReplyTitle')}</h3>}
+						fields={[ID('thread_id', t('field.threadId'), threadId), ID('reply_id', t('field.replyId'))]}
 						primary={false}
-						submit="Report reply"
+						submit={t('form.reportReply')}
 						onSend={async data => {
 							const res = await send('PUT', repliesPath(board), data);
 							if (res.ok) onReported(data.reply_id);
-							return { message: `The API answered “${answer(res)}”.`, ok: res.ok };
+							return { message: t('answered', { answer: answer(res, t) }), ok: res.ok };
 						}}
 					/>
 				</div>
@@ -327,36 +346,37 @@ function ApiForms({ board, threadId, send, onPinned, onReported }: { board: stri
 		},
 		{
 			id: 'delete',
-			label: 'Delete',
+			label: t('tabs.delete'),
 			panel: (
 				<div className="mb-forms-pair">
 					<SendForm
 						id="deleteThread"
-						intro={<h3 className="mb-forms-pair__title">Delete a thread</h3>}
-						fields={[ID('thread_id', 'Thread id', threadId), PASSWORD]}
+						intro={<h3 className="mb-forms-pair__title">{t('form.deleteThreadTitle')}</h3>}
+						fields={[ID('thread_id', t('field.threadId'), threadId), PASSWORD]}
 						primary={false}
-						submit="Delete thread"
-						onSend={async data => deleted(await send('DELETE', threadsPath(board), data))}
+						submit={t('form.deleteThread')}
+						onSend={async data => deleted(await send('DELETE', threadsPath(board), data), t)}
 					/>
 					<SendForm
 						id="deleteReply"
-						intro={<h3 className="mb-forms-pair__title">Delete a reply</h3>}
-						fields={[ID('thread_id', 'Thread id', threadId), ID('reply_id', 'Reply id'), PASSWORD]}
+						intro={<h3 className="mb-forms-pair__title">{t('form.deleteReplyTitle')}</h3>}
+						fields={[ID('thread_id', t('field.threadId'), threadId), ID('reply_id', t('field.replyId')), PASSWORD]}
 						primary={false}
-						submit="Delete reply"
-						onSend={async data => deleted(await send('DELETE', repliesPath(board), data))}
+						submit={t('form.deleteReply')}
+						onSend={async data => deleted(await send('DELETE', repliesPath(board), data), t)}
 					/>
 				</div>
 			),
 		},
 	];
-	return <Tabs label="Forms" idPrefix="mb" value={tab} onChange={setTab} tabs={tabs} />;
+	return <Tabs label={t('tabs.label')} idPrefix="mb" value={tab} onChange={setTab} tabs={tabs} />;
 }
 
 /* ------------------------------------------------------------------ notes */
 
-function CopyId({ id, what }: { id: string; what: string }) {
+function CopyId({ id, what }: { id: string; what: 'note' | 'reply' }) {
 	const [done, setDone] = useState(false);
+	const { t } = useT(messages);
 	return (
 		<button
 			type="button"
@@ -371,8 +391,8 @@ function CopyId({ id, what }: { id: string; what: string }) {
 				}
 			}}
 		>
-			{done ? 'Copied' : 'Copy id'}
-			<span className="ps-visually-hidden"> of this {what}</span>
+			{done ? t(`${what}.copied` as const) : t(`${what}.copy` as const)}
+			<span className="ps-visually-hidden"> {t(`${what}.copyOf` as const)}</span>
 		</button>
 	);
 }
@@ -385,6 +405,7 @@ interface ActionForm {
 /** Report (one press) and Delete (opens a password field), for a thread or a reply. */
 function NoteActions({ what, reportForm, deleteForm, onReport, onDelete, reported }: { what: 'note' | 'reply'; reportForm: ActionForm; deleteForm: ActionForm; onReport: () => Promise<string>; onDelete: (password: string) => Promise<Outcome>; reported: boolean }) {
 	const [deleting, setDeleting] = useState(false);
+	const { t } = useT(messages);
 	const [status, setStatus] = useState('');
 	const toggleId = `mb-del-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 	return (
@@ -401,8 +422,8 @@ function NoteActions({ what, reportForm, deleteForm, onReport, onDelete, reporte
 						<input key={k} type="hidden" name={k} value={v} />
 					))}
 					<button type="submit" className="mb-link-button" disabled={reported}>
-						{reported ? 'Reported' : 'Report'}
-						<span className="ps-visually-hidden"> this {what}</span>
+						{reported ? t(`${what}.reported` as const) : t(`${what}.report` as const)}
+						<span className="ps-visually-hidden"> {t(`${what}.reportOf` as const)}</span>
 					</button>
 				</form>
 				<button
@@ -415,17 +436,17 @@ function NoteActions({ what, reportForm, deleteForm, onReport, onDelete, reporte
 						setStatus('');
 					}}
 				>
-					{deleting ? 'Cancel delete' : 'Delete…'}
-					<span className="ps-visually-hidden"> this {what}</span>
+					{deleting ? t(`${what}.cancelDelete` as const) : t(`${what}.delete` as const)}
+					<span className="ps-visually-hidden"> {t(`${what}.reportOf` as const)}</span>
 				</button>
 			</div>
 			{deleting && (
 				<SendForm
 					className={`mb-delete ${deleteForm.className}`}
 					hidden={deleteForm.hidden}
-					fields={[{ ...PASSWORD, label: `Password for this ${what}` }]}
+					fields={[{ ...specs(t).PASSWORD, label: t(`${what}.passwordFor` as const) }]}
 					primary={false}
-					submit={`Delete ${what}`}
+					submit={t(`${what}.deleteSubmit` as const)}
 					onSend={async data => {
 						const out = await onDelete(data.delete_password);
 						if (out && !out.field) {
@@ -453,9 +474,11 @@ function NoteText({ text, as: Tag, id }: { text: string; as: 'h3' | 'p'; id?: st
 }
 
 function ReportedTag({ small }: { small?: boolean }) {
+	const { t } = useT(messages);
 	return (
 		<p className={`mb-tag ${small ? 'mb-tag--small' : ''}`}>
-			Reported<span className="ps-visually-hidden"> by you</span>
+			{t('reportedTag.text')}
+			<span className="ps-visually-hidden"> {t('reportedTag.byYou')}</span>
 		</p>
 	);
 }
@@ -474,7 +497,8 @@ interface NoteProps {
 function Note({ thread, board, index, full, fresh, send, reported, onReported }: NoteProps) {
 	const count = thread.replycount ?? thread.replies.length;
 	const shown = thread.replies.length;
-	const plural = (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'}`;
+	const { t } = useT(messages);
+	const when = useWhen();
 	return (
 		<article className={`mb-note mb-note--${index % 3} ${full ? 'mb-note--full' : ''} thread`} data-fresh={fresh || undefined} aria-labelledby={`t-${thread._id}`}>
 			<Sprite art={pins[index % pins.length]} scale={3} className="mb-note__pin" />
@@ -495,12 +519,12 @@ function Note({ thread, board, index, full, fresh, send, reported, onReported }:
 				onReport={async () => {
 					const res = await send('PUT', threadsPath(board), { report_id: thread._id });
 					if (res.ok) onReported(thread._id);
-					return `${res.ok ? 'Reported. ' : ''}The API answered “${answer(res)}”.`;
+					return res.ok ? t('reportedAnswered', { answer: answer(res, t) }) : t('answered', { answer: answer(res, t) });
 				}}
-				onDelete={async password => deleted(await send('DELETE', threadsPath(board), { thread_id: thread._id, delete_password: password }))}
+				onDelete={async password => deleted(await send('DELETE', threadsPath(board), { thread_id: thread._id, delete_password: password }), t)}
 			/>
-			<section className="mb-replies replies" aria-label={`Replies (${count})`}>
-				<h4 className="mb-replies__title">{count === 0 ? 'No replies yet' : full ? `${plural(count)}, newest first` : `${plural(count)}${count > shown ? `, newest ${shown} shown` : ''}`}</h4>
+			<section className="mb-replies replies" aria-label={t('replies.label', { count })}>
+				<h4 className="mb-replies__title">{count === 0 ? t('replies.none') : full ? t('replies.full', { count }) : count > shown ? t('replies.someShown', { count, shown }) : t('replies.shown', { count })}</h4>
 				{shown > 0 && (
 					<ol className="mb-replies__list">
 						{thread.replies.map(reply => (
@@ -522,9 +546,9 @@ function Note({ thread, board, index, full, fresh, send, reported, onReported }:
 									onReport={async () => {
 										const res = await send('PUT', repliesPath(board), { thread_id: thread._id, reply_id: reply._id });
 										if (res.ok) onReported(reply._id);
-										return `${res.ok ? 'Reported. ' : ''}The API answered “${answer(res)}”.`;
+										return res.ok ? t('reportedAnswered', { answer: answer(res, t) }) : t('answered', { answer: answer(res, t) });
 									}}
-									onDelete={async password => deleted(await send('DELETE', repliesPath(board), { thread_id: thread._id, reply_id: reply._id, delete_password: password }))}
+									onDelete={async password => deleted(await send('DELETE', repliesPath(board), { thread_id: thread._id, reply_id: reply._id, delete_password: password }), t)}
 								/>
 							</li>
 						))}
@@ -534,7 +558,7 @@ function Note({ thread, board, index, full, fresh, send, reported, onReported }:
 			{!full && (
 				<p className="mb-note__open">
 					<Link to={threadUrl(board, thread._id)} className="mb-open">
-						{count > shown ? `Read all ${count} replies and reply` : 'Open the thread to reply'}
+						{count > shown ? t('open.all', { count }) : t('open.thread')}
 						<Sprite art={arrowRight} scale={2} />
 					</Link>
 				</p>
@@ -554,15 +578,14 @@ function Cork({ children, label }: { children: ReactNode; label: string }) {
 	);
 }
 
-const LOCAL_NOTE = 'Notes here live in this browser only: nobody else can read them, and resetting the project’s data or clearing site data removes them.';
-
 function BoardSign({ board }: { board: string }) {
+	const { t } = useT(messages);
 	return (
 		<div className="mb-head">
 			<h2 className="mb-sign" id="mb-sign">
-				<span className="ps-visually-hidden">Board </span>/b/{board}/
+				<span className="ps-visually-hidden">{t('sign')} </span>/b/{board}/
 			</h2>
-			<p className="mb-local">{LOCAL_NOTE}</p>
+			<p className="mb-local">{t('local')}</p>
 		</div>
 	);
 }
@@ -571,6 +594,7 @@ function BoardSign({ board }: { board: string }) {
 
 function BoardSwitch({ board }: { board: string }) {
 	const navigate = useNavigate();
+	const { t } = useT(messages);
 	const [draft, setDraft] = useState(board);
 	useEffect(() => setDraft(board), [board]);
 	return (
@@ -582,10 +606,10 @@ function BoardSwitch({ board }: { board: string }) {
 				if (name) navigate(boardUrl(name));
 			}}
 		>
-			<Field id="mb-board" label="Board" hint="Each board name is its own noticeboard, with its own address.">
+			<Field id="mb-board" label={t('switch.label')} hint={t('switch.hint')}>
 				{p => <TextInput {...p} mono autoComplete="off" autoCapitalize="off" spellCheck={false} value={draft} onChange={e => setDraft(e.target.value)} />}
 			</Field>
-			<PressButton type="submit">Open board</PressButton>
+			<PressButton type="submit">{t('switch.open')}</PressButton>
 		</form>
 	);
 }
@@ -596,6 +620,8 @@ function BoardView() {
 	const [fresh, setFresh] = useState<string>();
 	const reported = useReported();
 	const { call } = useApi(SLUG);
+	const { t } = useT(messages);
+	const routes = useRoutes();
 	const load = useCallback(async () => {
 		const res = await call<Thread[]>('GET', threadsPath(board), { record: false });
 		setThreads(Array.isArray(res.body) ? res.body : []);
@@ -612,7 +638,7 @@ function BoardView() {
 			className="mb"
 			consoleTitle={
 				<>
-					Noticeboard <span className="mb-board-name">/b/{board}/</span>
+					{t('console.board')} <span className="mb-board-name">/b/{board}/</span>
 				</>
 			}
 			data
@@ -621,7 +647,7 @@ function BoardView() {
 				void load();
 			}}
 			flow={flowFrom(last)}
-			routes={ROUTES}
+			routes={routes}
 			work={
 				<>
 					<BoardSwitch board={board} />
@@ -632,11 +658,11 @@ function BoardView() {
 			below={
 				<section className="ps-be-section mb-board" aria-labelledby="mb-sign">
 					<BoardSign board={board} />
-					<Cork label={`Notes on /b/${board}/`}>
+					<Cork label={t('board.notes', { board })}>
 						{threads === null ? (
-							<p className="mb-slip">Reading the board…</p>
+							<p className="mb-slip">{t('board.reading')}</p>
 						) : threads.length === 0 ? (
-							<p className="mb-slip">Nothing is pinned on /b/{board}/ yet. Write the first note in the form above.</p>
+							<p className="mb-slip">{t('board.empty', { board })}</p>
 						) : (
 							<div className="mb-notes">
 								{threads.map((t, i) => (
@@ -645,7 +671,7 @@ function BoardView() {
 							</div>
 						)}
 					</Cork>
-					{threads && threads.length >= 10 && <p className="mb-local">The board shows the 10 newest threads.</p>}
+					{threads && threads.length >= 10 && <p className="mb-local">{t('board.limit')}</p>}
 				</section>
 			}
 		/>
@@ -657,6 +683,8 @@ function ThreadView() {
 	const [thread, setThread] = useState<Thread | null | undefined>();
 	const reported = useReported();
 	const { call } = useApi(SLUG);
+	const { t, rich } = useT(messages);
+	const routes = useRoutes();
 	const load = useCallback(async () => {
 		const res = await call<Thread | null>('GET', `${repliesPath(board)}?thread_id=${encodeURIComponent(id)}`, { record: false });
 		setThread(res.ok && res.body && typeof res.body === 'object' ? res.body : null);
@@ -667,7 +695,7 @@ function ThreadView() {
 	const back = (
 		<Link to={boardUrl(board)} className="mb-back">
 			<Sprite art={arrowRight} scale={2} flip />
-			Back to /b/{board}/
+			{t('thread.back', { board })}
 		</Link>
 	);
 
@@ -677,7 +705,7 @@ function ThreadView() {
 			className="mb"
 			consoleTitle={
 				<>
-					Thread on <span className="mb-board-name">/b/{board}/</span>
+					{t('console.thread')} <span className="mb-board-name">/b/{board}/</span>
 				</>
 			}
 			data
@@ -686,12 +714,12 @@ function ThreadView() {
 				void load();
 			}}
 			flow={flowFrom(last)}
-			routes={ROUTES}
+			routes={routes}
 			work={
 				<>
 					<p className="mb-crumb">{back}</p>
 					{thread === null ? (
-						<p className="ps-be-note">There is no thread with this id in this browser, so there is nothing to reply to.</p>
+						<p className="ps-be-note">{t('thread.missingForm')}</p>
 					) : (
 						<ApiForms key={`${board}/${id}`} board={board} threadId={id} send={send} onReported={reported.add} />
 					)}
@@ -701,13 +729,11 @@ function ThreadView() {
 			below={
 				<section className="ps-be-section mb-board" aria-labelledby="mb-sign">
 					<BoardSign board={board} />
-					<Cork label="The thread">
+					<Cork label={t('thread.label')}>
 						{thread === undefined ? (
-							<p className="mb-slip">Reading the thread…</p>
+							<p className="mb-slip">{t('thread.reading')}</p>
 						) : thread === null ? (
-							<p className="mb-slip">
-								No thread <code>{id}</code> on /b/{board}/ in this browser. It may have been reset, or the link came from another browser.
-							</p>
+							<p className="mb-slip">{rich('thread.missing', { id, board, code: c => <code>{c}</code> })}</p>
 						) : (
 							<Note thread={thread} board={board} index={0} full send={send} reported={reported.ids} onReported={reported.add} />
 						)}
