@@ -4,6 +4,9 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px 16px;
+	max-width: 100%;
+	/* Below 330 px the legend scrolls inside its box rather than widening the page. */
+	overflow-x: auto;
 }
 .hm-legend-box svg {
 	display: block;

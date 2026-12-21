@@ -299,6 +299,10 @@
 	box-shadow: none;
 }
 
+.tm-ranked {
+	min-width: 0;
+	max-width: 100%;
+}
 .tm-ranked h3 {
 	margin: 0 0 10px;
 	font: 400 32px/1 var(--ps-display);
