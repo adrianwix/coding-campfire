@@ -3,6 +3,8 @@ import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/Bac
 import { PressButton, RequestTicket } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
 import { USE_NODE } from '../../../backend/client';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import { guessFromBrowser } from './src/simulated-ip';
 import './src/ui/header-parser.css';
 
@@ -15,12 +17,21 @@ interface WhoAmI {
 	software?: string;
 }
 
+function regionName(locale: string, code: string, fallback: string) {
+	try {
+		return new Intl.DisplayNames(locale, { type: 'region' }).of(code) ?? fallback;
+	} catch {
+		return fallback;
+	}
+}
+
 /** 17 Request Header Parser: the luggage tag. */
 export default function RequestHeaderParser() {
 	const { last, call } = useApi(SLUG);
 	const [who, setWho] = useState<WhoAmI>();
 	const [swings, setSwings] = useState(0);
 	const { play } = useSound();
+	const { t, rich, locale } = useT(messages);
 
 	const run = async (sound: boolean) => {
 		const res = await call<WhoAmI>('GET', '/api/whoami');
@@ -41,38 +52,33 @@ export default function RequestHeaderParser() {
 	const simulated = !USE_NODE;
 	const guess = simulated ? guessFromBrowser() : undefined;
 
+	const country = guess ? (guess.code ? regionName(locale, guess.code, guess.country) : t('tag.unknown')) : '';
+
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Luggage tag"
+			consoleTitle={t('consoleTitle')}
 			flow={last ? { method: last.method, path: last.path, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
 				{
 					method: 'GET',
 					path: '/api/whoami',
-					does: 'Answers with the IP address, preferred languages (Accept-Language) and software (User-Agent) of whoever asks.',
+					does: t('does'),
 					example: '/api/whoami',
 				},
 			]}
 			work={
 				<>
-					<p className="ps-be-note">
-						Every request carries a label: who sent it, in which languages they read, and with what software. Ask the
-						service to read yours.
-					</p>
+					<p className="ps-be-note">{t('intro')}</p>
 					<div className="ps-be-form__row">
 						<PressButton variant="primary" busy={last?.pending} onClick={() => void run(true)}>
-							Who am I?
+							{t('ask')}
 						</PressButton>
 					</div>
 					{simulated ? (
-						<p className="ps-be-note">
-							<strong>Simulated.</strong> A browser can’t see its own public IP address, so this backend, running in your
-							browser, makes one up. The country is a guess from your browser’s language and time zone; nothing is looked
-							up or sent anywhere.
-						</p>
+						<p className="ps-be-note">{rich('simulated', { strong: c => <strong>{c}</strong> })}</p>
 					) : (
-						<p className="ps-be-note">This is the real address the Node server sees for your request.</p>
+						<p className="ps-be-note">{t('real')}</p>
 					)}
 				</>
 			}
@@ -84,32 +90,32 @@ export default function RequestHeaderParser() {
 							className="hp-tag"
 							data-swing={swings > 1 || undefined}
 							id="whoami-result"
-							aria-label="Luggage tag"
+							aria-label={t('tag.label')}
 						>
 							<div className="hp-tag__edge">
 								<div className="hp-tag__face">
 									<span className="hp-tag__hole" aria-hidden="true" />
 									<dl className="hp-tag__lines">
 								<div className="hp-tag__line">
-									<dt>IP address</dt>
+									<dt>{t('tag.ip')}</dt>
 									<dd>
 										{who?.ipaddress ?? '…'}
 										{who && guess && (
 											<span className="hp-tag__guess">
 												{/* A no-break space keeps the dot with the country when the line wraps. */}
 												{' ·\u00a0'}
-												{guess.country}
-												{guess.code ? ' (guessed)' : ''}
+												{country}
+												{guess.code ? ` ${t('tag.guessed')}` : ''}
 											</span>
 										)}
 									</dd>
 								</div>
 								<div className="hp-tag__line">
-									<dt>Language</dt>
+									<dt>{t('tag.language')}</dt>
 									<dd>{who?.language ?? '…'}</dd>
 								</div>
 								<div className="hp-tag__line">
-									<dt>Software</dt>
+									<dt>{t('tag.software')}</dt>
 									<dd className="hp-tag__ua">{who?.software ?? '…'}</dd>
 								</div>
 									</dl>
