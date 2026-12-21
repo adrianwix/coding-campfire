@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { catFrames, catSitBlink, lantern, stationSign, train, bench } from './characters';
+import { lantern, stationSign, train, bench } from './characters';
+import { companion } from './companion';
 import { bakeFirelight, campWidth, dayLight, layoutCamp, nightLight, paintCamp, paintFireFrame, type CampLight, type Firelight } from './camp';
 import { layoutScene, night, paintCatenary, paintClouds, paintLand, paintSky, paintStation, scene } from './landscape';
 import { distant, isLit, lampGlow, paintNightSky, paintTwinkles, relightCanvas, twinkleStars, type Lit } from './night';
@@ -20,15 +21,13 @@ export function sceneScale(width: number): number {
 	return 2;
 }
 
-// The fire flickers every tick; the cat moves every other tick. Tail swish, then a long rest with one
-// blink: the cat is relaxed, not twitchy.
+// The fire flickers every tick; the companion moves every other tick (see companion.ts).
 const TICK_MS = 120;
-const CAT_SEQUENCE = [0, 1, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0];
-const catArt = [...catFrames, catSitBlink];
+const SEQUENCE = companion.sequence;
 
 /**
  * The campfire station: sky, drifting clouds, mountains, forest, track, catenary, the train at the
- * platform and, past the platform's end, a camp where the ginger cat sits by the fire. Layout is anchored
+ * platform and, past the platform's end, a camp where the companion (see companion.ts) sits by the fire. Layout is anchored
  * on the right edge, so the camp, the station and the train's cab stay in frame at every width; the rear
  * of the train runs off the left edge on phones.
  */
@@ -43,7 +42,7 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 	const dark = useTheme() === 'dark';
 	const [width, setWidth] = useState(0);
 	const { moving, paused, reduced, togglePaused } = useScenery();
-	const tick = useFrames(CAT_SEQUENCE.length * 2 * 4, TICK_MS, moving);
+	const tick = useFrames(SEQUENCE.length * 2 * 4, TICK_MS, moving);
 
 	useLayoutEffect(() => {
 		const el = box.current!;
@@ -60,7 +59,7 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 	const t = size(train);
 	const layout = layoutScene(w, H, t.w, t.h, w < 240 ? 62 : 88, campWidth(w));
 	const camp = layoutCamp(layout);
-	const cat = catArt[CAT_SEQUENCE[Math.floor(tick / 2) % CAT_SEQUENCE.length]];
+	const sprite = companion.frames[SEQUENCE[Math.floor(tick / 2) % SEQUENCE.length]];
 
 	useLayoutEffect(() => {
 		if (!width) return;
@@ -121,12 +120,12 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [width, w, H, dark]);
 
-	// The camp's moving layer: firelight, flames, embers and the cat. Paused or reduced, `tick` stays at 0.
+	// The camp's moving layer: firelight, flames, embers and the companion. Paused or reduced, `tick` stays at 0.
 	useLayoutEffect(() => {
 		const ctx = fire.current?.getContext('2d');
 		const b = baked.current;
 		if (!width || !ctx || !b) return;
-		paintFireFrame(ctx, layout, camp, b.fire, b.light, tick, cat);
+		paintFireFrame(ctx, layout, camp, b.fire, b.light, tick, sprite);
 		const starCtx = stars.current?.getContext('2d');
 		if (starCtx) paintTwinkles(starCtx, layout, b.stars, tick);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,8 +141,8 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 		<div ref={box} className={`ps-scene ${className}`} style={style} data-moving={moving || undefined}>
 			<div className="ps-scene__art" role="img" aria-label={
 					dark
-						? "A red and cream local train waits at a small mountain station under the moon; past the platform's end, a ginger cat sits by a campfire, between a log and a tent."
-						: "A red and cream local train waits at a small mountain station at sunset; past the platform's end, a ginger cat sits by a campfire, between a log and a tent."
+						? `A red and cream local train waits at a small mountain station under the moon; past the platform's end, ${companion.label}.`
+						: `A red and cream local train waits at a small mountain station at sunset; past the platform's end, ${companion.label}.`
 				}>
 				<canvas ref={sky} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
 				<canvas ref={stars} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />

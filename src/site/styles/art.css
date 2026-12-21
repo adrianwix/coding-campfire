@@ -31,7 +31,7 @@
 		transform: translateX(calc(-1 * var(--scene-w)));
 	}
 }
-/* Top right, in the sky: never over the cat or the train. */
+/* Top right, in the sky: never over the camp or the train. */
 .ps-scene__toggle {
 	position: absolute;
 	right: 12px;

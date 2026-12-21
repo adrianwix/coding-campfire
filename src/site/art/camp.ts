@@ -1,4 +1,5 @@
 import { fireLogs, flameFrames, logSeat, tent } from './characters';
+import { companion } from './companion';
 import { conifer, firelight, px, rng, scene, type SceneLayout } from './landscape';
 import { fireGlow, firelit, glowAt, ringAt, type Glow } from './night';
 import { palette, type PaletteKey, type PixelArt } from './palette';
@@ -15,7 +16,7 @@ const size = (art: PixelArt) => ({ w: Math.max(...art.rows.map(r => r.length)), 
 
 /** Columns the camp needs to the right of the platform: room for the tent on wider scenes. */
 export function campWidth(sceneW: number): number {
-	return sceneW < 240 ? 64 : 104;
+	return companion.campWidth[sceneW < 240 ? 0 : 1];
 }
 
 export interface CampLayout {
@@ -28,21 +29,25 @@ export interface CampLayout {
 	/** Centre of the firelight. */
 	lightY: number;
 	logX: number;
-	catX: number;
+	/** Left edge of the fire's companion, and the row its feet stand on. */
+	companionX: number;
+	companionY: number;
 	tentX: number | null;
 }
 
 export function layoutCamp(layout: SceneLayout): CampLayout {
 	const x = layout.platformEnd;
 	const groundY = layout.platformY + 4;
-	const tentX = x + 72;
+	const tentX = x + companion.tentX;
+	const fireX = x + 35;
 	return {
 		x,
 		groundY,
-		fireX: x + 35,
+		fireX,
 		lightY: groundY - 8,
 		logX: x + 3,
-		catX: x + 46,
+		companionX: fireX + companion.dx,
+		companionY: groundY + companion.dy,
 		tentX: tentX + size(tent).w <= layout.w + 2 ? tentX : null,
 	};
 }
@@ -104,7 +109,7 @@ export interface CampLight {
 	/** Half the width and height of the fire's reach, in art pixels. */
 	reachX: number;
 	reachY: number;
-	/** What a day colour at (x, y) becomes in flicker step `flick`; `soft` keeps the cat's stripes legible. */
+	/** What a day colour at (x, y) becomes in flicker step `flick`; `soft` keeps the companion's stripes legible. */
 	colorAt(day: string, x: number, y: number, flick: number, soft?: boolean): string;
 	/** How many embers rise at once. */
 	embers: number;
@@ -208,8 +213,8 @@ const EMBERS = [
 const EMBER_COLOURS = [palette.y, palette.y, palette.o, palette.o, palette.o, palette.r] as const;
 
 /**
- * One frame of the camp's moving layer: the firelight, the flames, the logs in front of them, the cat
- * (lit by the fire) and the embers. `tick` advances every 120 ms; the camp is a still, lit frame at 0.
+ * One frame of the camp's moving layer: the firelight, the flames, the logs in front of them, the
+ * companion (lit by the fire) and the embers. `tick` advances every 120 ms; the camp is a still, lit frame at 0.
  */
 export function paintFireFrame(
 	ctx: CanvasRenderingContext2D,
@@ -218,7 +223,7 @@ export function paintFireFrame(
 	baked: Firelight,
 	light: CampLight,
 	tick: number,
-	cat: PixelArt,
+	sprite: PixelArt,
 ): void {
 	const step = tick % FLICKER.length;
 	const flick = FLICKER[step];
@@ -231,9 +236,8 @@ export function paintFireFrame(
 	paint(ctx, flames, camp.fireX - 7, logsY - size(flames).h + 4);
 	paintLit(ctx, fireLogs, camp.fireX - 10, logsY, light, flick);
 
-	const c = size(cat);
 	// Softly lit, so its stripes and outline still read.
-	paintLit(ctx, cat, camp.catX, camp.groundY - c.h + 1, light, flick, true);
+	paintLit(ctx, sprite, camp.companionX, camp.companionY - size(sprite).h + 1, light, flick, true);
 
 	const top = logsY - 16;
 	for (const ember of EMBERS.slice(0, light.embers)) {

@@ -91,7 +91,7 @@ const FIRE_STRENGTH = [0.4, 0.65, 0.88, 1] as const;
 const fireCache = new Map<string, string>();
 /**
  * A day colour in ring `level` of the fire, over a base of moon and lamplight. Colours the day's
- * `firelight` table knows (grass, earth, stone, wood, the cat) are drawn towards their lit twin there, so
+ * `firelight` table knows (grass, earth, stone, wood, the cat and the tiger) are drawn towards their lit twin there, so
  * night and day firelight are the same gold; anything else is lit by the fire's own colour.
  */
 export function firelit(day: string, level: number, lamp: RGB = NONE): string {
