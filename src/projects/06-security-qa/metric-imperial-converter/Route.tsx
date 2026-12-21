@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { ExampleChips, Field, PressButton, RequestTicket, TextInput } from '../../../site/kit';
+import { useT } from '../../../site/i18n';
 import { useSound } from '../../../site/sound';
+import { messages } from './i18n';
 import './src/ui/converter.css';
 
 const SLUG = 'metric-imperial-converter';
@@ -24,9 +26,10 @@ function needleAngle(value: number | null): number {
 }
 
 function Dial({ value, unit }: { value: number | null; unit?: string }) {
+	const { t, format } = useT(messages);
 	const ticks = Array.from({ length: 13 }, (_, i) => -90 + i * 15);
 	return (
-		<svg className="mc-dial" viewBox="0 0 200 118" role="img" aria-label={value === null ? 'Scale at rest' : `Scale reads ${value} ${unit ?? ''}`}>
+		<svg className="mc-dial" viewBox="0 0 200 118" role="img" aria-label={value === null ? t('dial.rest') : t('dial.reads', { value: format.number(value), unit: unit ?? '' })}>
 			<path d="M10 108 A90 90 0 0 1 190 108 Z" className="mc-dial__face" />
 			{ticks.map((a, i) => {
 				const r = (a * Math.PI) / 180;
@@ -60,6 +63,7 @@ function Dial({ value, unit }: { value: number | null; unit?: string }) {
 
 /** 21 Metric-Imperial Converter: the freight platform scale. */
 export default function MetricImperialConverter() {
+	const { t } = useT(messages);
 	const { last, call } = useApi(SLUG);
 	const [input, setInput] = useState('');
 	const [result, setResult] = useState<Converted | string>();
@@ -79,13 +83,13 @@ export default function MetricImperialConverter() {
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Platform scale"
+			consoleTitle={t('console')}
 			flow={last ? { method: last.method, path: last.path, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
 				{
 					method: 'GET',
 					path: '/api/convert?input=',
-					does: 'Converts gal↔L, lbs↔kg and mi↔km. The number may be a decimal or a fraction; none means 1. Errors: invalid number, invalid unit, invalid number and unit.',
+					does: t('does'),
 					example: '/api/convert?input=4gal',
 				},
 			]}
@@ -99,7 +103,7 @@ export default function MetricImperialConverter() {
 							void convert(input.trim());
 						}}
 					>
-						<Field id="convertField" label="Amount and unit" hint="A number then gal, L, lbs, kg, mi or km, e.g. 3.1mi or 1/2km">
+						<Field id="convertField" label={t('field.label')} hint={t('field.hint')}>
 							{p => (
 								<TextInput
 									{...p}
@@ -114,9 +118,9 @@ export default function MetricImperialConverter() {
 								/>
 							)}
 						</Field>
-						<div className="mc-units" role="group" aria-label="Insert a unit">
+						<div className="mc-units" role="group" aria-label={t('units.group')}>
 							<span className="mc-units__label" aria-hidden="true">
-								Units
+								{t('units.label')}
 							</span>
 							{UNITS.map(u => (
 								<button
@@ -134,7 +138,7 @@ export default function MetricImperialConverter() {
 						</div>
 						<div className="ps-be-form__row">
 							<PressButton id="convert" type="submit" variant="primary" busy={last?.pending}>
-								Convert
+								{t('convert')}
 							</PressButton>
 						</div>
 					</form>
@@ -153,7 +157,7 @@ export default function MetricImperialConverter() {
 						<Dial value={ok ? ok.returnNum : null} unit={ok?.returnUnit} />
 						<div className="mc-readout" aria-live="polite">
 							<p id="result" className={`mc-sentence ${error ? 'is-error' : ''}`}>
-								{ok ? ok.string : (error ?? 'Put something on the scale.')}
+								{ok ? ok.string : (error ?? t('idle'))}
 							</p>
 							{ok && (
 								<p className="mc-tiles">
@@ -162,7 +166,7 @@ export default function MetricImperialConverter() {
 									</span>
 									<span className="mc-arrow">
 										<span aria-hidden="true">→</span>
-										<span className="ps-visually-hidden">converts to</span>
+										<span className="ps-visually-hidden">{t('convertsTo')}</span>
 									</span>
 									<span className="mc-tile mc-tile--to">
 										{ok.returnNum} {ok.returnUnit}
