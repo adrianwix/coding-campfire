@@ -64,3 +64,9 @@ Node + Express + MongoDB apps with Chai tests, originally hosted on Glitch. Each
 | [Personal Library](06-information-security-and-quality-assurance/personal-library) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/06-information-security-and-quality-assurance/information-security-and-quality-assurance-projects/personal-library.english.md) |
 | [Stock Price Checker](06-information-security-and-quality-assurance/stock-price-checker) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/06-information-security-and-quality-assurance/information-security-and-quality-assurance-projects/stock-price-checker.english.md) |
 | [Anonymous Message Board](06-information-security-and-quality-assurance/anonymous-message-board) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/06-information-security-and-quality-assurance/information-security-and-quality-assurance-projects/anonymous-message-board.english.md) |
+
+## Hackathons
+
+| Project | Notes |
+|---|---|
+| [JAMstack Video–Audio Matcher](hackathons/jamstack-video-audio-matcher) | freeCodeCamp JAMstack hackathon, Nov 2018. Team project with Julien Demarque and Ahmed Ihsan Tawfeeq ([original repo](https://github.com/JulienDemarque/JAMstack-hackathon-video-audio-matcher)). |
