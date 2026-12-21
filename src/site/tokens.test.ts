@@ -57,7 +57,7 @@ describe('colour literals', () => {
 		'src/projects/04-data-visualization/treemap-diagram/src/data.ts',
 	];
 	// Being rebuilt on other branches; drop each from this list when it lands.
-	const pending = ['stock-price-checker', 'anonymous-message-board', '07-hackathon', 'src/backend/'];
+	const pending: string[] = [];
 
 	it('appear only in the token, palette and data-scale files', () => {
 		const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src/site', 'src/projects', 'src/backend'], { encoding: 'utf8' })
