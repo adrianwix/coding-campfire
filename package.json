@@ -10,10 +10,23 @@
     "06-information-security-and-quality-assurance/*",
     "hackathons/*"
   ],
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "^15.0.9",
+      "minimatch": "^11.0.20"
+    }
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "mongodb-memory-server": false,
+    "@parcel/watcher": false
   }
 }
