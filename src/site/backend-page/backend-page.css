@@ -230,3 +230,57 @@
 		font-size: 32px;
 	}
 }
+
+/* Tabs: paper buttons in a row; the chosen one is orange and pressed in. */
+.ps-be-tabs {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+.ps-be-tabs__list {
+	display: grid;
+	grid-template-columns: repeat(var(--tabs, 3), minmax(0, 1fr));
+	gap: 8px;
+}
+.ps-be-tab {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 52px;
+	min-width: 0;
+	padding: 6px 12px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	color: var(--ps-ink);
+	font: 700 16px/1.2 var(--ps-sans);
+	text-align: left;
+	box-shadow: 3px 3px 0 var(--ps-ink);
+	cursor: pointer;
+}
+.ps-be-tab:hover {
+	background: var(--ps-active);
+}
+.ps-be-tab[aria-selected='true'] {
+	background: var(--ps-signal);
+	transform: translate(3px, 3px);
+	box-shadow: none;
+}
+.ps-be-tab__badge {
+	display: grid;
+	place-items: center;
+	flex: none;
+	min-width: 28px;
+	height: 28px;
+	padding: 0 4px;
+	background: var(--ps-ink);
+	color: var(--ps-paper);
+	font: 400 24px/1 var(--ps-display);
+}
+.ps-be-tabs__panel[hidden] {
+	display: none;
+}
+@media (max-width: 520px) {
+	.ps-be-tabs__list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
