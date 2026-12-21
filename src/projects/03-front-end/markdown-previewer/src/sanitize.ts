@@ -80,7 +80,7 @@ function clean(parent: Element) {
 }
 
 /** Returns sanitized HTML, with each code block wrapped so it can carry a Copy button. */
-export function sanitize(html: string): string {
+export function sanitize(html: string, copyLabel = 'Copy'): string {
 	const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
 	clean(doc.body);
 	for (const pre of [...doc.body.querySelectorAll('pre')]) {
@@ -89,7 +89,7 @@ export function sanitize(html: string): string {
 		const button = doc.createElement('button');
 		button.type = 'button';
 		button.className = 'md-copy';
-		button.textContent = 'Copy';
+		button.textContent = copyLabel;
 		pre.replaceWith(wrap);
 		wrap.append(button, pre);
 	}

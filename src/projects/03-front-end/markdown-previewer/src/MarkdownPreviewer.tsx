@@ -11,6 +11,8 @@ import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 import { Sprite } from '../../../../site/art/Sprite';
 import { artToDataUrl } from '../../../../site/art/dataUrl';
+import { useT } from '../../../../site/i18n';
+import { messages } from './i18n';
 import { bookmark, ringTile } from './art';
 import { sanitize } from './sanitize';
 // A file of its own, never inlined (the sanitizer refuses data: URLs), so the sample's image can't go dead.
@@ -80,14 +82,13 @@ function useNarrow(): boolean {
 	);
 }
 
-const time = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
 /**
  * A travel notebook: Markdown on the left page, the rendered page on the right, the wire binding
  * between them doubling as the resize handle. On phones the pages become Edit and Preview tabs.
  * The text, the cursor and the split are kept in this browser; a ribbon bookmark moves on each save.
  */
 export default function MarkdownPreviewer() {
+	const { t, format } = useT(messages);
 	const initial = useMemo(readSaved, []);
 	const [text, setText] = useState(initial?.text ?? initText);
 	const [split, setSplit] = useState(initial?.split ?? 0.5);
@@ -102,7 +103,7 @@ export default function MarkdownPreviewer() {
 	// What is in storage now, so a render that changes nothing does not count as a save.
 	const stored = useRef({ text: initial?.text ?? initText, split: initial?.split ?? 0.5 });
 
-	const html = useMemo(() => sanitize(marked.parse(text, { async: false })), [text]);
+	const html = useMemo(() => sanitize(marked.parse(text, { async: false }), t('copy.idle')), [text, t]);
 
 	// Put the cursor back where it was left.
 	useEffect(() => {
@@ -137,9 +138,10 @@ export default function MarkdownPreviewer() {
 			const note = document.createElement('span');
 			note.className = 'md-broken';
 			note.setAttribute('role', 'img');
-			const alt = img.getAttribute('alt') || 'untitled';
-			note.setAttribute('aria-label', `Image could not load: ${alt}`);
-			note.textContent = `Image could not load: ${alt}`;
+			const alt = img.getAttribute('alt') || t('broken.untitled');
+			const label = t('broken.alt', { alt });
+			note.setAttribute('aria-label', label);
+			note.textContent = label;
 			img.replaceWith(note);
 		};
 		const imgs = [...root.querySelectorAll('img')];
@@ -153,7 +155,7 @@ export default function MarkdownPreviewer() {
 			return () => img.removeEventListener('error', onError);
 		});
 		return () => handlers.forEach(off => off?.());
-	}, [html]);
+	}, [html, t]);
 
 	const onPreviewClick = (e: React.MouseEvent) => {
 		const button = (e.target as HTMLElement).closest<HTMLButtonElement>('.md-copy');
@@ -161,11 +163,11 @@ export default function MarkdownPreviewer() {
 		const code = button.parentElement?.querySelector('pre')?.textContent ?? '';
 		navigator.clipboard.writeText(code).then(
 			() => {
-				button.textContent = 'Copied';
-				window.setTimeout(() => (button.textContent = 'Copy'), 1600);
+				button.textContent = t('copy.done');
+				window.setTimeout(() => (button.textContent = t('copy.idle')), 1600);
 			},
 			() => {
-				button.textContent = 'Copy blocked';
+				button.textContent = t('copy.blocked');
 			},
 		);
 	};
@@ -217,7 +219,7 @@ export default function MarkdownPreviewer() {
 		<main className="md">
 			<div className="md-toolbar">
 				{narrow && (
-					<div className="md-tabs" role="tablist" aria-label="Notebook page">
+					<div className="md-tabs" role="tablist" aria-label={t('tabs.label')}>
 						<button
 							type="button"
 							role="tab"
@@ -226,7 +228,7 @@ export default function MarkdownPreviewer() {
 							aria-controls="md-page-source"
 							onClick={() => setTab('edit')}
 						>
-							Edit
+							{t('tabs.edit')}
 						</button>
 						<button
 							type="button"
@@ -236,12 +238,16 @@ export default function MarkdownPreviewer() {
 							aria-controls="md-page-preview"
 							onClick={() => setTab('preview')}
 						>
-							Preview
+							{t('tabs.preview')}
 						</button>
 					</div>
 				)}
 				<p className="md-saved" role="status">
-					{savedAt ? `Saved in this browser at ${time(savedAt)}` : initial ? 'Restored from your last visit' : 'Saves in this browser as you type'}
+					{savedAt
+						? t('saved.at', { time: format.date(savedAt, { hour: '2-digit', minute: '2-digit' }) })
+						: initial
+							? t('saved.restored')
+							: t('saved.idle')}
 				</p>
 				{undo !== null ? (
 					<button
@@ -252,11 +258,11 @@ export default function MarkdownPreviewer() {
 							setUndo(null);
 						}}
 					>
-						Undo restore
+						{t('undo')}
 					</button>
 				) : (
 					<button type="button" className="md-btn" onClick={restoreSample} disabled={text === initText}>
-						Restore sample
+						{t('restore')}
 					</button>
 				)}
 			</div>
@@ -271,7 +277,7 @@ export default function MarkdownPreviewer() {
 						aria-labelledby={narrow ? 'md-tab-edit' : 'md-label-source'}
 					>
 						<label className="md-page__label" id="md-label-source" htmlFor="editor">
-							Markdown
+							{t('source')}
 						</label>
 						<textarea
 							ref={editor}
@@ -290,11 +296,11 @@ export default function MarkdownPreviewer() {
 							className="md-binding"
 							role="separator"
 							aria-orientation="vertical"
-							aria-label="Resize the pages"
+							aria-label={t('binding.label')}
 							aria-valuemin={MIN * 100}
 							aria-valuemax={MAX * 100}
 							aria-valuenow={Math.round(split * 100)}
-							aria-valuetext={`Markdown page ${Math.round(split * 100)}% wide`}
+							aria-valuetext={t('binding.value', { percent: Math.round(split * 100) })}
 							tabIndex={0}
 							onPointerDown={drag}
 							onKeyDown={onHandleKey}
@@ -313,15 +319,14 @@ export default function MarkdownPreviewer() {
 							<Sprite art={bookmark} scale={2} />
 						</span>
 						<h2 className="md-page__label" id="md-label-preview">
-							Preview
+							{t('tabs.preview')}
 						</h2>
 						<div id="preview" ref={preview} className="md-preview" onClick={onPreviewClick} dangerouslySetInnerHTML={{ __html: html }} />
 					</section>
 				</div>
 			</div>
 			<p className="md-note">
-				GitHub-flavoured Markdown, rendered with marked. Raw HTML is cleaned before it is shown.
-				{narrow ? ' Switch pages with Edit and Preview; your cursor stays where you left it.' : ' Drag the binding, or focus it and use the arrow keys, to resize the pages.'}
+				{t('note.base')} {narrow ? t('note.narrow') : t('note.wide')}
 			</p>
 		</main>
 	);
