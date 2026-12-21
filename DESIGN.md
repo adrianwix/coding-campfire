@@ -6,18 +6,32 @@ colors:
   paper-deep: "#FFE9BD"
   paper-card: "#FFFAF0"
   paper-bright: "#FFFCF2"
+  white: "#FFFFFF"
+  paper-dim: "#E9D6C3"
   ink: "#30192A"
   ink-soft: "#5B3F52"
+  ink-mute: "#7D6573"
+  ink-lift: "#4A2B3F"
+  ink-lift-2: "#432638"
   ticket-yellow: "#FFCF53"
+  active-pale: "#FFF6D0"
   signal-orange: "#FF7143"
   deep-red: "#B93412"
+  red-deep: "#7A2210"
   forest: "#286052"
+  forest-deep: "#1C4038"
+  forest-lit: "#3F7F6A"
   focus-blue: "#1665BB"
+  blue: "#3E6FA8"
+  violet: "#5E3F7A"
+  sky: "#8CC4DE"
+  stone: "#A396A4"
+  lamp-on: "#4FD06A"
+  lcd: "#CFE8B4"
+  lcd-ink: "#3D4A33"
   mint: "#BADEAA"
   peach: "#FFBD94"
   butter: "#FFDF89"
-  line-algorithms: "#3E6FA8"
-  line-security: "#5E3F7A"
 typography:
   display:
     fontFamily: "'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif"
@@ -143,7 +157,7 @@ The world rejects intro gates, background music, fake scores, forced travel sequ
 
 ## Colors
 
-A late-afternoon palette: cream paper, plum ink, and a few saturated signal colours, each with one job.
+A late-afternoon palette: cream paper, plum ink, and a few saturated signal colours, each with one job. Each colour below is a `--ps-*` custom property in `src/site/styles/site.css` (Ticket Yellow is `--ps-active`, Signal Orange `--ps-signal`, Deep Red `--ps-link`, Focus Blue `--ps-focus`; the rest share their name here) and a key of `colors` in `src/site/tokens.ts` for TypeScript.
 
 ### Primary
 - **Ticket Yellow** (#FFCF53): the hover and focus fill of tickets, filters, buttons and chips; the "on" state of the Sound switch; text selection. It means "this is under your hand".
@@ -153,9 +167,17 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 - **Deep Red** (#B93412): links, the Next project link, the current breadcrumb, field errors and the APIs line. Cream text on it, never ink.
 - **Forest** (#286052): the Data line, the form `accent-color`, the calculator housing, JSON strings.
 
+- **Pale Ticket Yellow** (#FFF6D0): the face of a focused text field.
+- **Red In Shade** (#7A2210): error text on the LCD green, where Deep Red falls short of AA; the palette's red in shade.
+- **Deep Forest** (#1C4038) and **Forest Lit** (#3F7F6A): the calculator's LCD bezel; a hovered bar in the bar chart.
+
 ### Tertiary
-- **Line colours**: each of the six railway lines owns a stub colour with the text colour that passes AA on it (catalog.ts): Algorithms blue (#3E6FA8, cream text), Front End orange (ink text), Data forest (cream), APIs deep red (cream), Security & QA violet (#5E3F7A, cream), Hackathon yellow (ink).
-- **Mint** (#BADEAA), **Peach** (#FFBD94), **Butter** (#FFDF89): soft fills for source tags, success readouts and drum-pad tones.
+- **Line colours**: each of the six railway lines owns a stub colour with the text colour that passes AA on it (catalog.ts): Algorithms Blue (#3E6FA8, cream text), Front End orange (ink text), Data forest (cream), APIs deep red (cream), Security & QA Violet (#5E3F7A, cream), Hackathon yellow (ink). Violet also marks JSON literals.
+- **Mint** (#BADEAA), **Peach** (#FFBD94), **Butter** (#FFDF89): soft fills on light ground (Live and Your-key source tags, success readouts, drum pads and calculator keys, book spines) and the "ok" and "error" values on dark boards and code.
+- **Sky** (#8CC4DE): section titles in code blocks; the palette's sky blue.
+- **Stone** (#A396A4): an unlit lamp, and the shadow an ink panel casts on paper.
+- **Lamp Green** (#4FD06A): a lit "ok" lamp, always inside a 2 px ink rule.
+- **LCD Green** (#CFE8B4) with **LCD Ink** (#3D4A33): calculator and drum-machine readouts.
 - **Focus Blue** (#1665BB): the focus ring and nothing else.
 
 ### Neutral
@@ -165,11 +187,20 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 - **Paper Bright** (#FFFCF2): text fields and code panels, the palette's highlight.
 - **Ink** (#30192A): all text, every rule and every shadow.
 - **Ink Soft** (#5B3F52): secondary text, hints, ranges, the footer.
+- **Ink Mute** (#7D6573): placeholder text, on paper, card, bright paper and white only (4.8:1 on paper; it fails AA on Paper Deep).
+- **Ink Lift** (#4A2B3F, #432638): the two halves of a split-flap tile and the inner rule of a departure board.
+- **White** (#FFFFFF): a hovered text field, and (at 20 or 45%) the bevel highlight on moulded keys.
+- **Paper Dim** (#E9D6C3): secondary text on ink (board keys, a board's empty line, the characters the Caesar cipher passes through, chart source notes, code comments).
+- **Ink strengths**: `--ps-ink-12` (wells, gridlines, faint fills), `--ps-ink-20` (hairline dividers, bevel shade), `--ps-ink-35` (dashed rules, underlines), `--ps-ink-45` (strong dashed rules). Any other tint is `color-mix` of a token.
 
 ### Named Rules
-**The One Palette Rule.** Every sprite draws from the 27 keys in `src/site/art/palette.ts`. New art adds rows of those keys, never a new hex.
+**The Token Rule.** Every colour in the site and the projects is a `--ps-*` token (in TypeScript, `colors` from `src/site/tokens.ts`), an art colour, or a data scale. Stylesheets never carry a hex, `rgb()` or named colour; tints are the ink and white strengths above or `color-mix` of a token. A new colour is a new token, added to site.css, tokens.ts and this file together. `src/site/tokens.test.ts` checks that site.css and tokens.ts agree and fails on a literal anywhere else.
 
-**The Ink-On-Light Rule.** Ink goes on paper, yellow, orange, mint and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.
+**The One Palette Rule.** Every sprite draws from the 27 keys in `src/site/art/palette.ts`; painted scenery draws from the named `scene` (golden hour) and `dusk` (the drum machine's platform) palettes in `src/site/art/landscape.ts`. New art adds rows of those keys, never a new hex. CSS that draws art (a wooden counter, a stone milestone, a payphone, a notebook's binding) uses the same colours as `--ps-art-<name>` and `--ps-scene-<name>` from `src/site/styles/palette.css`, never the UI tokens' look-alikes.
+
+**The Data-Scale Rule.** A chart's colour scale encodes data, so it is a named constant in that chart's module rather than a token: the choropleth's nine-step ramp and no-data fill (choropleth-map/src/data.ts), the heat map's diverging ramp (heat-map/src/main.ts) and the treemap's platform fills (treemap-diagram/src/data.ts). Marks, outlines and label colours around a scale still come from `colors`.
+
+**The Ink-On-Light Rule.** Ink goes on paper, yellow, orange, mint, peach and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.
 
 ## Typography
 
@@ -202,13 +233,15 @@ Project pages share a project bar (breadcrumbs, title, Next project) and a full-
 Depth is printed, not lit: solid ink shadows offset down and right, with no blur and no spread. Surfaces otherwise sit flat on paper, separated by 2 px ink rules.
 
 **Shadow Vocabulary:**
-- **Pressable** (`box-shadow: 4px 4px 0 #30192A`): tickets, kit buttons, request tickets, the data-view card.
-- **Small control** (`box-shadow: 3px 3px 0 #30192A`): filters, the scenery pause control, chart buttons.
-- **Housing** (`box-shadow: 6px 6px 0 #30192A`): consoles and machine bodies (the kit console, the calculator); drops to 4 px on phones.
-- **Inset well** (`box-shadow: inset 3px 3px 0 rgb(48 25 42 / 0.12)`): text fields.
+- **Drop** (`--ps-drop`, `4px 4px 0 #30192A`): the one hard shadow. Tickets, filters, every button and small control, request tickets, cards, consoles and machine housings, at every width.
+- **Key travel** (`--ps-key`, `0 4px 0 #30192A`): moulded keys (calculator keys, drum pads) sit 4 px up and drop the full 4 px when struck.
+- **Inset well** (`--ps-well`, `inset 3px 3px 0` at 12% ink): text fields and readouts.
+- **Dark panel**: an ink panel on paper (the treemap board) casts the same 4 px offset in Stone, since ink on ink disappears.
 
 ### Named Rules
-**The Press Rule.** A pressable object moves into its shadow on activation (`translate` by the shadow offset, shadow to zero) in two steps over 90 ms. A selected filter stays pressed.
+**The One Shadow Rule.** There is one hard shadow, 4 px (`--ps-shadow`), and everything that lifts off the page casts it; size does not change it and neither does the viewport. Marks inside a drawing (a stamp's print shadow, the milestone's carved letters, a book's shading) are part of the art, not elevation.
+
+**The Press Rule.** A pressable object moves into its shadow on activation (`translate` by `--ps-shadow`, shadow to zero) in two steps over 90 ms. A selected filter stays pressed.
 
 **The Scenery-Outside-The-Plot Rule.** Pixel art may frame a chart (the card's stamp, the page scene) but never sits inside the plot, the legend or the table.
 
@@ -222,7 +255,7 @@ Paper objects are square-cornered. Rounding belongs only to moulded hardware: ca
 A paper ticket with a number, a code-drawn icon, a short name and a coloured side stub naming its line. Paper fill, 2 px ink rule, 4 px shadow, 196 px tall (150 px on phones), punch holes on both sides. Hover and focus fill Ticket Yellow; focus adds a 3 px Focus Blue ring offset 4 px; active presses into the shadow. On phones the stub is dropped.
 
 ### Filters
-A row of 44 px toggle buttons (All plus the six lines). Paper with a 3 px shadow; hover yellow; the pressed one turns Signal Orange and stays pressed. The last filter is restored when returning from a project.
+A row of 44 px toggle buttons (All plus the six lines). Paper with the 4 px shadow; hover yellow; the pressed one turns Signal Orange and stays pressed. The last filter is restored when returning from a project.
 
 ### Buttons (kit)
 48 px tall, 0 20px, Atkinson 700 17 px, paper with the pressable shadow; primary is Signal Orange; quiet is a transparent underlined link-button with no shadow. Hover yellow, active pressed, disabled at 55% opacity. Busy shows three square dots that fill in steps.
@@ -246,7 +279,8 @@ Every chart sits in a Paper Card panel with the pressable shadow: a dashed stamp
 
 ### Do:
 - **Do** draw new pixel art from `palette.ts` keys and render it through `Sprite` at a whole-number scale.
-- **Do** give every pressable object the 2 px ink rule and a hard ink shadow (4 px; 3 px on small controls; 6 px on housings) and press it on activation.
+- **Do** give every pressable object the 2 px ink rule and the one 4 px hard ink shadow (`--ps-drop`) and press it on activation.
+- **Do** take every colour from a `--ps-*` token (or `colors` in TypeScript); add a token, documented here, before adding a colour.
 - **Do** use Ticket Yellow (#FFCF53) for hover and focus fills and a 3 px Focus Blue (#1665BB) outline for keyboard focus.
 - **Do** keep Sound off by default and limit site sounds to short interface cues (triangle tones and filtered noise) quieter than any project's own audio; a project's own instrument, such as the drum pads, always plays, while project cues such as the Pomodoro bell follow the Sound switch.
 - **Do** make reduced motion mean static scenes and instant state changes, and give any looping artwork a pause control.

@@ -64,6 +64,36 @@
           "#F1EEE5"
         ]
       },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "paper-dim": {
+        "role": "neutral",
+        "displayName": "Paper Dim",
+        "canonical": "#E9D6C3",
+        "tonalRamp": [
+          "#100A05",
+          "#2B231B",
+          "#4A4036",
+          "#6B5F53",
+          "#8E8072",
+          "#B2A292",
+          "#D8C6B4",
+          "#FEEBD9"
+        ]
+      },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
@@ -94,6 +124,51 @@
           "#F6EBF2"
         ]
       },
+      "ink-mute": {
+        "role": "neutral",
+        "displayName": "Ink Mute",
+        "canonical": "#7D6573",
+        "tonalRamp": [
+          "#11080E",
+          "#2E2028",
+          "#4E3C46",
+          "#705A67",
+          "#917B88",
+          "#B39EAA",
+          "#D5C3CD",
+          "#F9EAF2"
+        ]
+      },
+      "ink-lift": {
+        "role": "neutral",
+        "displayName": "Ink Lift",
+        "canonical": "#4A2B3F",
+        "tonalRamp": [
+          "#170311",
+          "#361A2C",
+          "#55374A",
+          "#745769",
+          "#94798A",
+          "#B69DAC",
+          "#D8C2CF",
+          "#FBE8F3"
+        ]
+      },
+      "ink-lift-2": {
+        "role": "neutral",
+        "displayName": "Ink Lift 2",
+        "canonical": "#432638",
+        "tonalRamp": [
+          "#170410",
+          "#351B2B",
+          "#543849",
+          "#735868",
+          "#937A89",
+          "#B59DAB",
+          "#D7C2CE",
+          "#FAE9F3"
+        ]
+      },
       "ticket-yellow": {
         "role": "primary",
         "displayName": "Ticket Yellow",
@@ -107,6 +182,21 @@
           "#CFA945",
           "#F9CA51",
           "#FFE97E"
+        ]
+      },
+      "active-pale": {
+        "role": "primary",
+        "displayName": "Pale Ticket Yellow",
+        "canonical": "#FFF6D0",
+        "tonalRamp": [
+          "#0E0B02",
+          "#292515",
+          "#47422F",
+          "#67614B",
+          "#898368",
+          "#ADA587",
+          "#D2CAA8",
+          "#F8EFCA"
         ]
       },
       "signal-orange": {
@@ -139,6 +229,21 @@
           "#FFDCCA"
         ]
       },
+      "red-deep": {
+        "role": "secondary",
+        "displayName": "Red In Shade",
+        "canonical": "#7A2210",
+        "tonalRamp": [
+          "#270000",
+          "#4D0000",
+          "#761F0D",
+          "#964635",
+          "#B56B5B",
+          "#D49283",
+          "#F3B9AC",
+          "#FFE2D6"
+        ]
+      },
       "forest": {
         "role": "secondary",
         "displayName": "Forest",
@@ -154,6 +259,36 @@
           "#DFF4ED"
         ]
       },
+      "forest-deep": {
+        "role": "secondary",
+        "displayName": "Deep Forest",
+        "canonical": "#1C4038",
+        "tonalRamp": [
+          "#00100B",
+          "#092C25",
+          "#274A42",
+          "#4A6961",
+          "#6E8982",
+          "#93ABA5",
+          "#B9CFC9",
+          "#E1F3EE"
+        ]
+      },
+      "forest-lit": {
+        "role": "secondary",
+        "displayName": "Forest Lit",
+        "canonical": "#3F7F6A",
+        "tonalRamp": [
+          "#001008",
+          "#012D21",
+          "#194C3D",
+          "#336E5B",
+          "#55907C",
+          "#7FB29F",
+          "#A9D4C4",
+          "#D4F8EA"
+        ]
+      },
       "focus-blue": {
         "role": "tertiary",
         "displayName": "Focus Blue",
@@ -167,6 +302,111 @@
           "#7FB1F1",
           "#ABD4FF",
           "#D0F2FF"
+        ]
+      },
+      "blue": {
+        "role": "tertiary",
+        "displayName": "Algorithms Line Blue",
+        "canonical": "#3E6FA8",
+        "tonalRamp": [
+          "#000A21",
+          "#092748",
+          "#204672",
+          "#39689F",
+          "#618CC0",
+          "#8CB1DE",
+          "#B5D4FA",
+          "#D8F1FF"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Security & QA Line Violet",
+        "canonical": "#5E3F7A",
+        "tonalRamp": [
+          "#120220",
+          "#311944",
+          "#52356C",
+          "#74588E",
+          "#957DAD",
+          "#B8A4CC",
+          "#D9CAE9",
+          "#F4E9FF"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky",
+        "canonical": "#8CC4DE",
+        "tonalRamp": [
+          "#000E17",
+          "#0B2935",
+          "#254756",
+          "#406779",
+          "#5C8A9F",
+          "#79AEC6",
+          "#9CD2EC",
+          "#C5F7FF"
+        ]
+      },
+      "stone": {
+        "role": "tertiary",
+        "displayName": "Stone",
+        "canonical": "#A396A4",
+        "tonalRamp": [
+          "#0E090E",
+          "#292329",
+          "#473F48",
+          "#675D68",
+          "#8A7E8A",
+          "#ADA0AE",
+          "#D1C5D1",
+          "#F5EAF6"
+        ]
+      },
+      "lamp-on": {
+        "role": "tertiary",
+        "displayName": "Lamp Green",
+        "canonical": "#4FD06A",
+        "tonalRamp": [
+          "#001300",
+          "#003200",
+          "#005311",
+          "#03762B",
+          "#289B45",
+          "#45C260",
+          "#72E786",
+          "#A3FFB1"
+        ]
+      },
+      "lcd": {
+        "role": "tertiary",
+        "displayName": "LCD Green",
+        "canonical": "#CFE8B4",
+        "tonalRamp": [
+          "#070E01",
+          "#1F2912",
+          "#3A472B",
+          "#586746",
+          "#778A63",
+          "#99AD82",
+          "#BBD3A2",
+          "#E0F9C6"
+        ]
+      },
+      "lcd-ink": {
+        "role": "tertiary",
+        "displayName": "LCD Ink",
+        "canonical": "#3D4A33",
+        "tonalRamp": [
+          "#060E02",
+          "#1E2916",
+          "#3A4730",
+          "#596650",
+          "#7B8773",
+          "#9FA997",
+          "#C4CDBD",
+          "#EAF1E5"
         ]
       },
       "mint": {
@@ -213,36 +453,6 @@
           "#ECCE7F",
           "#FFEC9A"
         ]
-      },
-      "line-algorithms": {
-        "role": "tertiary",
-        "displayName": "Algorithms Line Blue",
-        "canonical": "#3E6FA8",
-        "tonalRamp": [
-          "#000A21",
-          "#092748",
-          "#204672",
-          "#39689F",
-          "#618CC0",
-          "#8CB1DE",
-          "#B5D4FA",
-          "#D8F1FF"
-        ]
-      },
-      "line-security": {
-        "role": "tertiary",
-        "displayName": "Security & QA Line Violet",
-        "canonical": "#5E3F7A",
-        "tonalRamp": [
-          "#120220",
-          "#311944",
-          "#52356C",
-          "#74588E",
-          "#957DAD",
-          "#B8A4CC",
-          "#D9CAE9",
-          "#F4E9FF"
-        ]
       }
     },
     "typographyMeta": {
@@ -281,24 +491,24 @@
     },
     "shadows": [
       {
-        "name": "pressable",
+        "name": "drop",
         "value": "4px 4px 0 #30192A",
-        "purpose": "Tickets, kit buttons, request tickets, data-view card."
+        "purpose": "The one hard shadow (--ps-drop): every pressable object, card, console and housing. Pressed objects translate by 4px and lose it."
       },
       {
-        "name": "small-control",
-        "value": "3px 3px 0 #30192A",
-        "purpose": "Filters, scenery pause control, chart buttons."
-      },
-      {
-        "name": "housing",
-        "value": "6px 6px 0 #30192A",
-        "purpose": "Consoles and machine bodies; 4px on phones."
+        "name": "key",
+        "value": "0 4px 0 #30192A",
+        "purpose": "Moulded keys (--ps-key: calculator keys, drum pads) travel straight down 4px on press."
       },
       {
         "name": "inset-well",
         "value": "inset 3px 3px 0 rgb(48 25 42 / 0.12)",
-        "purpose": "Text fields."
+        "purpose": "Text fields and readouts (--ps-well)."
+      },
+      {
+        "name": "dark-panel",
+        "value": "4px 4px 0 #A396A4",
+        "purpose": "An ink panel on paper casts its 4px shadow in Stone, since ink on ink disappears (the treemap board)."
       }
     ],
     "motion": [
@@ -374,7 +584,7 @@
       "refersTo": "filter",
       "description": "Index line filter toggle; the chosen one turns orange and stays pressed.",
       "html": "<div class=\"ds-filters\"><button class=\"ds-filter\" aria-pressed=\"true\">All</button><button class=\"ds-filter\" aria-pressed=\"false\">Front End</button></div>",
-      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-filters{display:flex;gap:8px;}.ds-filter{min-height:44px;padding:0 14px;border:2px solid #30192a;background:#fff3d6;color:#30192a;font:700 16px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;cursor:pointer;box-shadow:3px 3px 0 #30192a;transition:transform 90ms steps(2,end),box-shadow 90ms steps(2,end);}.ds-filter:hover{background:#ffcf53;}.ds-filter:focus-visible{outline:3px solid #1665bb;outline-offset:3px;}.ds-filter:active,.ds-filter[aria-pressed='true']{transform:translate(3px,3px);box-shadow:0 0 0 #30192a;}.ds-filter[aria-pressed='true']{background:#ff7143;}"
+      "css": ":host{--ps-paper:#fff3d6;--ps-ink:#30192a;--ps-active:#ffcf53;--ps-signal:#ff7143;--ps-link:#b93412;--ps-focus:#1665bb;}.ds-filters{display:flex;gap:8px;}.ds-filter{min-height:44px;padding:0 14px;border:2px solid #30192a;background:#fff3d6;color:#30192a;font:700 16px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif;cursor:pointer;box-shadow:4px 4px 0 #30192a;transition:transform 90ms steps(2,end),box-shadow 90ms steps(2,end);}.ds-filter:hover{background:#ffcf53;}.ds-filter:focus-visible{outline:3px solid #1665bb;outline-offset:3px;}.ds-filter:active,.ds-filter[aria-pressed='true']{transform:translate(4px,4px);box-shadow:0 0 0 #30192a;}.ds-filter[aria-pressed='true']{background:#ff7143;}"
     },
     {
       "name": "Button",
@@ -437,13 +647,23 @@
     ],
     "rules": [
       {
+        "name": "The Token Rule",
+        "body": "Every colour in the site and the projects is a `--ps-*` token (in TypeScript, `colors` from `src/site/tokens.ts`), an art colour, or a data scale. Stylesheets never carry a hex, `rgb()` or named colour; tints are the ink and white strengths above or `color-mix` of a token. A new colour is a new token, added to site.css, tokens.ts and this file together. `src/site/tokens.test.ts` checks that site.css and tokens.ts agree and fails on a literal anywhere else.",
+        "section": "colors"
+      },
+      {
         "name": "The One Palette Rule",
-        "body": "Every sprite draws from the 27 keys in `src/site/art/palette.ts`. New art adds rows of those keys, never a new hex.",
+        "body": "Every sprite draws from the 27 keys in `src/site/art/palette.ts`; painted scenery draws from the named `scene` (golden hour) and `dusk` (the drum machine's platform) palettes in `src/site/art/landscape.ts`. New art adds rows of those keys, never a new hex. CSS that draws art (a wooden counter, a stone milestone, a payphone, a notebook's binding) uses the same colours as `--ps-art-<name>` and `--ps-scene-<name>` from `src/site/styles/palette.css`, never the UI tokens' look-alikes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data-Scale Rule",
+        "body": "A chart's colour scale encodes data, so it is a named constant in that chart's module rather than a token: the choropleth's nine-step ramp and no-data fill (choropleth-map/src/data.ts), the heat map's diverging ramp (heat-map/src/main.ts) and the treemap's platform fills (treemap-diagram/src/data.ts). Marks, outlines and label colours around a scale still come from `colors`.",
         "section": "colors"
       },
       {
         "name": "The Ink-On-Light Rule",
-        "body": "Ink goes on paper, yellow, orange, mint and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.",
+        "body": "Ink goes on paper, yellow, orange, mint, peach and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.",
         "section": "colors"
       },
       {
@@ -452,8 +672,13 @@
         "section": "typography"
       },
       {
+        "name": "The One Shadow Rule",
+        "body": "There is one hard shadow, 4 px (`--ps-shadow`), and everything that lifts off the page casts it; size does not change it and neither does the viewport. Marks inside a drawing (a stamp's print shadow, the milestone's carved letters, a book's shading) are part of the art, not elevation.",
+        "section": "elevation"
+      },
+      {
         "name": "The Press Rule",
-        "body": "A pressable object moves into its shadow on activation (`translate` by the shadow offset, shadow to zero) in two steps over 90 ms. A selected filter stays pressed.",
+        "body": "A pressable object moves into its shadow on activation (`translate` by `--ps-shadow`, shadow to zero) in two steps over 90 ms. A selected filter stays pressed.",
         "section": "elevation"
       },
       {
@@ -464,7 +689,8 @@
     ],
     "dos": [
       "Do draw new pixel art from `palette.ts` keys and render it through `Sprite` at a whole-number scale.",
-      "Do give every pressable object the 2 px ink rule and a hard ink shadow (4 px; 3 px on small controls; 6 px on housings) and press it on activation.",
+      "Do give every pressable object the 2 px ink rule and the one 4 px hard ink shadow (`--ps-drop`) and press it on activation.",
+      "Do take every colour from a `--ps-*` token (or `colors` in TypeScript); add a token, documented here, before adding a colour.",
       "Do use Ticket Yellow (#FFCF53) for hover and focus fills and a 3 px Focus Blue (#1665BB) outline for keyboard focus.",
       "Do keep Sound off by default and limit site sounds to short interface cues (triangle tones and filtered noise) quieter than any project's own audio; a project's own instrument, such as the drum pads, always plays, while project cues such as the Pomodoro bell follow the Sound switch.",
       "Do make reduced motion mean static scenes and instant state changes, and give any looping artwork a pause control.",
