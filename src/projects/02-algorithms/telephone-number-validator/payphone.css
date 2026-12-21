@@ -1,6 +1,8 @@
 /* 04 Telephone Number Validator: a red station payphone with a small LCD, and a stack of torn tickets. */
 
 .tel-phone {
+	/* The payphone keeps its day paint at night, a lit object on the dark wall. */
+	color-scheme: light;
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	gap: 0;

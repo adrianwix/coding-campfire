@@ -14,14 +14,15 @@ import {
 } from './tiger';
 
 /*
- * Who keeps the hero's campfire company. A design study: the ginger cat ships; the two tigers are
- * options. Switch the scene with `CAMP_COMPANION`; in development, `?companion=tiger-lounging` (or
- * `tiger-sitting`, `cat`) on the index overrides it for side-by-side looks.
+ * Who keeps the hero's campfire company. The sitting tiger ships; the ginger cat (still the station
+ * cat everywhere else on the site) and the lounging tiger are the alternatives. Switch the scene with
+ * `CAMP_COMPANION`; in development, `?companion=cat` (or `tiger-lounging`, `tiger-sitting`) on the
+ * index overrides it for side-by-side looks.
  */
 
 export type CompanionId = 'cat' | 'tiger-lounging' | 'tiger-sitting';
 
-export const CAMP_COMPANION: CompanionId = 'cat';
+export const CAMP_COMPANION: CompanionId = 'tiger-sitting';
 
 export interface Companion {
 	/** Idle frames, all one size; `sequence` indexes them. */

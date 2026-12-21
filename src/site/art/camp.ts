@@ -1,6 +1,7 @@
 import { fireLogs, flameFrames, logSeat, tent } from './characters';
 import { companion } from './companion';
 import { conifer, firelight, px, rng, scene, type SceneLayout } from './landscape';
+import { fireGlow, firelit, glowAt, ringAt, type Glow } from './night';
 import { palette, type PaletteKey, type PixelArt } from './palette';
 import { paint } from './pixels';
 
@@ -103,6 +104,46 @@ function lit(color: string, level: 0 | 1 | 2): string {
 	return firelight[color]?.[level - 1] ?? color;
 }
 
+/** How the camp is lit: by day the fire warms the colours near it; at night it is the only warm light. */
+export interface CampLight {
+	/** Half the width and height of the fire's reach, in art pixels. */
+	reachX: number;
+	reachY: number;
+	/** What a day colour at (x, y) becomes in flicker step `flick`; `soft` keeps the companion's stripes legible. */
+	colorAt(day: string, x: number, y: number, flick: number, soft?: boolean): string;
+	/** How many embers rise at once. */
+	embers: number;
+	/** How much longer (ticks) an ember lives, and so how much higher it climbs. */
+	emberLife: number;
+	/** Pixels the fire does not change: what makes its own light, and what is too far away to catch it. */
+	keep?: (day: string, x: number, y: number) => boolean;
+}
+
+export function dayLight(camp: CampLayout): CampLight {
+	return {
+		reachX: REACH_X + 2,
+		reachY: REACH_Y + 1,
+		colorAt: (day, x, y, flick, soft) => lit(day, Math.min(soft ? 1 : 2, lightLevel(x, y, camp, flick)) as 0 | 1 | 2),
+		embers: 5,
+		emberLife: 0,
+	};
+}
+
+/** The camp at night, under the moon: `others` are the scene's other lamps, which the fire's light adds to. */
+export function nightLight(camp: CampLayout, others: readonly Glow[] = [], keep?: CampLight['keep']): CampLight {
+	return {
+		keep,
+		reachX: 72,
+		reachY: 33,
+		colorAt: (day, x, y, flick, soft) => {
+			const ring = ringAt(fireGlow(camp.fireX, camp.lightY, flick), x, y);
+			return firelit(day, soft ? Math.min(2, ring) : ring, glowAt(others, x, y));
+		},
+		embers: EMBERS.length,
+		emberLife: 14,
+	};
+}
+
 const hex = (data: Uint8ClampedArray, i: number) =>
 	`#${((1 << 24) | (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]).toString(16).slice(1).toUpperCase()}`;
 
@@ -114,14 +155,14 @@ export interface Firelight {
 }
 
 /**
- * Paints the firelight onto the land once per flicker step, reading the land canvas's own pixels, so
- * every frame after that is a single `putImageData`.
+ * Paints the firelight onto the land once per flicker step, reading the land canvas's own (day) pixels,
+ * so every frame after that is a single `putImageData`.
  */
-export function bakeFirelight(land: CanvasRenderingContext2D, layout: SceneLayout, camp: CampLayout): Firelight {
-	const x0 = Math.max(0, camp.fireX - REACH_X - 3);
-	const y0 = Math.max(0, camp.lightY - REACH_Y - 2);
-	const x1 = Math.min(layout.w, camp.fireX + REACH_X + 3);
-	const y1 = Math.min(layout.h, camp.lightY + REACH_Y + 2);
+export function bakeFirelight(land: CanvasRenderingContext2D, layout: SceneLayout, camp: CampLayout, light: CampLight): Firelight {
+	const x0 = Math.max(0, camp.fireX - light.reachX - 1);
+	const y0 = Math.max(0, camp.lightY - light.reachY - 1);
+	const x1 = Math.min(layout.w, camp.fireX + light.reachX + 1);
+	const y1 = Math.min(layout.h, camp.lightY + light.reachY + 1);
 	const base = land.getImageData(x0, y0, x1 - x0, y1 - y0);
 	const frames = new Map<number, ImageData>();
 	for (const flick of new Set(FLICKER)) {
@@ -130,9 +171,9 @@ export function bakeFirelight(land: CanvasRenderingContext2D, layout: SceneLayou
 			for (let x = 0; x < base.width; x++) {
 				const i = (y * base.width + x) * 4;
 				if (base.data[i + 3] === 0) continue;
-				const level = lightLevel(x0 + x, y0 + y, camp, flick);
 				const from = hex(base.data, i);
-				const to = lit(from, level);
+				if (light.keep?.(from, x0 + x, y0 + y)) continue;
+				const to = light.colorAt(from, x0 + x, y0 + y, flick);
 				if (to === from) continue;
 				out.data[i] = parseInt(to.slice(1, 3), 16);
 				out.data[i + 1] = parseInt(to.slice(3, 5), 16);
@@ -146,24 +187,28 @@ export function bakeFirelight(land: CanvasRenderingContext2D, layout: SceneLayou
 }
 
 /** Pixel art through the firelight. */
-function paintLit(ctx: CanvasRenderingContext2D, art: PixelArt, x0: number, y0: number, camp: CampLayout, flick: number, most: 1 | 2 = 2): void {
+function paintLit(ctx: CanvasRenderingContext2D, art: PixelArt, x0: number, y0: number, light: CampLight, flick: number, soft = false): void {
 	art.rows.forEach((row, y) => {
 		for (let x = 0; x < row.length; x++) {
 			const key = row[x];
 			if (key === '.' || key === ' ') continue;
-			ctx.fillStyle = lit(palette[key as PaletteKey], Math.min(most, lightLevel(x0 + x, y0 + y, camp, flick)) as 0 | 1 | 2);
+			ctx.fillStyle = light.colorAt(palette[key as PaletteKey], x0 + x, y0 + y, flick, soft);
 			ctx.fillRect(x0 + x, y0 + y, 1, 1);
 		}
 	});
 }
 
 // Embers: each rises from the flames on its own column and phase, yellow, then orange, then red, then gone.
+// The last three rise only at night, when the sky is dark enough to show them.
 const EMBERS = [
 	{ phase: 0, drift: -1, life: 22 },
 	{ phase: 7, drift: 1, life: 26 },
 	{ phase: 13, drift: 0, life: 18 },
 	{ phase: 19, drift: 2, life: 24 },
 	{ phase: 29, drift: -2, life: 20 },
+	{ phase: 4, drift: 3, life: 28 },
+	{ phase: 23, drift: -3, life: 25 },
+	{ phase: 35, drift: 1, life: 30 },
 ];
 const EMBER_COLOURS = [palette.y, palette.y, palette.o, palette.o, palette.o, palette.r] as const;
 
@@ -175,26 +220,28 @@ export function paintFireFrame(
 	ctx: CanvasRenderingContext2D,
 	layout: SceneLayout,
 	camp: CampLayout,
-	light: Firelight,
+	baked: Firelight,
+	light: CampLight,
 	tick: number,
 	sprite: PixelArt,
 ): void {
 	const step = tick % FLICKER.length;
 	const flick = FLICKER[step];
 	ctx.clearRect(0, 0, layout.w, layout.h);
-	ctx.putImageData(light.frames.get(flick)!, light.x, light.y);
+	ctx.putImageData(baked.frames.get(flick)!, baked.x, baked.y);
 
 	const flames = flameFrames[step];
 	const logs = size(fireLogs);
 	const logsY = camp.groundY - logs.h + 1;
 	paint(ctx, flames, camp.fireX - 7, logsY - size(flames).h + 4);
-	paintLit(ctx, fireLogs, camp.fireX - 10, logsY, camp, flick);
+	paintLit(ctx, fireLogs, camp.fireX - 10, logsY, light, flick);
 
 	// Softly lit, so its stripes and outline still read.
-	paintLit(ctx, sprite, camp.companionX, camp.companionY - size(sprite).h + 1, camp, flick, 1);
+	paintLit(ctx, sprite, camp.companionX, camp.companionY - size(sprite).h + 1, light, flick, true);
 
 	const top = logsY - 16;
-	for (const e of EMBERS) {
+	for (const ember of EMBERS.slice(0, light.embers)) {
+		const e = { ...ember, life: ember.life + light.emberLife };
 		const age = (tick + e.phase) % (e.life + 6);
 		if (age >= e.life) continue;
 		const rise = Math.floor(age * 1.1);

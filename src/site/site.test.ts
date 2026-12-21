@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lines, nextStop, stopForPath, stops } from './catalog';
+import { lines, nextStop, prevStop, stopForPath, stops } from './catalog';
 import { layerProjectCss } from './useInjectedCss';
 import { toPaths } from './art/pixels';
 import { icons } from './art/icons';
@@ -21,6 +21,10 @@ describe('catalog', () => {
 	it('wraps Next project from 26 to 01', () => {
 		expect(nextStop('drum-machine').project.slug).toBe('javascript-calculator');
 		expect(nextStop('video-audio-matcher').number).toBe('01');
+	});
+	it('wraps Previous project from 01 to 26', () => {
+		expect(prevStop('drum-machine').project.slug).toBe('markdown-previewer');
+		expect(prevStop('palindrome-checker').number).toBe('26');
 	});
 	it('finds the stop for nested paths', () => {
 		expect(stopForPath('/video-audio-matcher/match/3')?.number).toBe('26');

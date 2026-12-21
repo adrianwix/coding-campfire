@@ -144,7 +144,7 @@ components:
 
 The site is a small mountain station at the end of the day. The index is the ticket office: six railway lines, one per curriculum section, each carrying numbered paper tickets 01 to 26 that open a working project in one click. Every project page is a stop on that line, rebuilt as an object you would find there (a ticket machine, a carriage window, a postcard on the counter, a map board), but the object always serves the working project and never stands in for it.
 
-The materials are warm paper, dark plum ink and pixel art drawn in code. Everything pressable is cut from paper with a 2 px ink rule and a hard offset shadow, and it presses into the page when activated. The pixel art comes from one shared palette at whole-number scales, so the train, the ginger cat and the 26 ticket icons all look like one place. The motion is stepped, the way sprites move, and it stops completely for visitors who ask for reduced motion.
+The materials are warm paper, dark plum ink and pixel art drawn in code. Everything pressable is cut from paper with a 2 px ink rule and a hard offset shadow, and it presses into the page when activated. The pixel art comes from one shared palette at whole-number scales, so the train, the ginger cat, the campfire tiger and the 26 ticket icons all look like one place. The motion is stepped, the way sprites move, and it stops completely for visitors who ask for reduced motion.
 
 The world rejects intro gates, background music, fake scores, forced travel sequences and decoration inside data. The product truth (audiences, scope, the in-browser backends) lives in PRODUCT.md; the binding brief is `design/pixel-station/IMPECCABLE.md`; the sixteen designed-but-unbuilt screens are in `design/pixel-station/screens.md`.
 
@@ -164,7 +164,7 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 - **Signal Orange** (#FF7143): the chosen state (the active filter, the primary kit button), the Front End line, the outbound request parcel.
 
 ### Secondary
-- **Deep Red** (#B93412): links, the Next project link, the current breadcrumb, field errors and the APIs line. Cream text on it, never ink.
+- **Deep Red** (#B93412): links, the Previous and Next project links, the project number on its sign, field errors and the APIs line. Cream text on it, never ink.
 - **Forest** (#286052): the Data line, the form `accent-color`, the calculator housing, JSON strings.
 
 - **Pale Ticket Yellow** (#FFF6D0): the face of a focused text field.
@@ -202,6 +202,19 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 
 **The Ink-On-Light Rule.** Ink goes on paper, yellow, orange, mint, peach and butter; cream goes on deep red, forest, blue and violet. Line colours carry their paired text colour from catalog.ts.
 
+### Night
+
+The station after dark: the same tokens with a second value, set as `light-dark(<day>, <night>)` in site.css and as `nightColors` in tokens.ts (site.test.ts keeps them equal). The page follows the system's colour scheme until the visitor uses the Day/Night switch in the header (stored as `pixel-station:theme`; choosing the system's own scheme again clears it). An inline script in index.html sets `<html data-theme>` before the first paint.
+
+- **Paper becomes night ink** (#1C1320 page, #150E18 recessed, #251A2A card, #2B1F30 fields), warm plum rather than grey. **Ink becomes parchment** (#F3E4C8, soft #CDB9A5, mute #A7907F).
+- **Every fill flips its lightness and keeps its hue**, so the Ink-On-Light Rule holds unchanged: the light fills (yellow #7D5512, orange #B0441C, mint #2E4A33, peach #5A2E22, butter #4F3E16) go deep and carry parchment; the dark fills (link #FF8F6E, forest #8FC7A8, blue #8EB4E6, violet #C3A6E0) go light and carry night ink. Focus is #78AEF5. Lit objects (LCD, lamp, stone, sky) are the same day and night.
+- **Shadows** are cast in `--ps-cast`, the page's ink resolved on `<html>`: parchment at night.
+- **The Day-Object Rule.** Boards, code panels and machines (departure boards, the till, the payphone, the calculator, the cipher wheel, the milestone, the mirror, the choropleth's counties) keep their day colours at night: they set `color-scheme: light` (or the `.ps-day` class), so the tokens inside them resolve to day. Their shadow still follows the page.
+- **Charts** draw page-facing marks with `vars` (CSS variables, through `style`), so they switch live; marks on a data colour keep the fixed hex. The data scales do not change.
+- **Glyphs.** A one-colour sprite in ink or link red is a glyph (`.ps-glyph`): at night it takes the text colour or the night link.
+- **The hero at night** is relit, not redrawn: the land, the train and the camp are painted in day colours and lit again by moonlight (`night.moonlight` plus `night.ambient`), by the platform lantern and by the fire (`night.fire`, four dithered rings, drawn towards the day `firelight` twins). Window glass, the headlamp and the lantern keep their day colours. A deep-blue sky (`night.skyBands`) with seeded stars, a few that twinkle, a full moon, embers that climb higher than by day. Paused or reduced, it is one lit frame.
+- The thank-you vignettes and the project paintings (the pomodoro window, the observation car) stay as painted: lit pictures on the dark page.
+
 ## Typography
 
 **Display Font:** Jersey 10 (fallback Atkinson Hyperlegible Next, system-ui), self-hosted woff2. A chunky bitmap face for headings, ticket numbers, line names and timer or calculator digits only.
@@ -226,7 +239,7 @@ Content sits in a 1280 px column with fluid gutters of 16–48 px (`clamp(16px, 
 
 The index is six railway lines, each a heading row (marker, name, range, a sleeper track in the line colour) above a ticket grid: five columns down to 981 px (20 px gaps, 16 px below 1180 px, where the stub narrows to 28 px), three columns to 641 px, then two compact columns with 14 px gaps where the side stubs disappear before any label shrinks. On wide screens (1180 px and up) the hero title sits in the sky above and left of the train; narrower, it stacks above the scene.
 
-Project pages share a project bar (breadcrumbs, title, Next project) and a full-width stage. Spacing steps are 4, 8, 12, 16, 20, 24, 32 and 48 px; sections of the index open with 36 px (28 px on phones). Every interactive target is at least 44 px tall.
+Project pages share the project strip, a sign (icon, number, title, Previous and Next) and a full-width stage. Spacing steps are 4, 8, 12, 16, 20, 24, 32 and 48 px; sections of the index open with 36 px (28 px on phones). Every interactive target is at least 44 px tall.
 
 ## Elevation & Depth
 
@@ -263,11 +276,13 @@ A row of 44 px toggle buttons (All plus the six lines). Paper with the 4 px shad
 ### Inputs
 48 px fields on Paper Bright with a 2 px ink rule and an inset well, caret in Deep Red. Focus turns the fill pale yellow and adds the 3 px focus ring; invalid swaps the rule to Deep Red with a square error mark and a bold message below.
 
-### Chrome: header, project bar, Sound switch
-A paper header with a 2 px bottom rule: the train-and-wordmark brand, a tagline (hidden below 860 px), Projects, and the Sound switch. Sound is a toggle button showing "Sound off" by default; on, it fills Ticket Yellow. The project bar holds breadcrumbs, the 64/40 px title and a Deep Red "Next project" link whose arrow steps 4 px right on hover. The chrome is reset in the `chrome-reset` cascade layer so a project's CSS in the `project` layer cannot restyle it.
+### Chrome: header, project strip, sign, Sound switch
+A paper header with a 2 px bottom rule: the train-and-wordmark brand, a tagline (hidden below 860 px), Projects, and the Sound switch. Sound is a toggle button showing "Sound off" by default; on, it fills Ticket Yellow. On project pages a Paper Deep strip under the header holds all 26 projects as miniature tickets (icon, number, short name, the line's stub), grouped under their line's name, which rides along the left edge while its tickets are in view; the current one is lit Ticket Yellow and lifted on the hard shadow, and sits centred. It is one tab stop (arrow keys, Home and End move along it); the square scroll buttons are for pointers and hide on phones. Below it the sign: the project's icon, its Deep Red number and the 64/40 px title, with Deep Red "Previous" and "Next project" links whose arrows step 4 px outward on hover.
+
+Page transitions run through view transitions and are stepped like the rest of the motion: opening a ticket hops its icon up into the sign in four frames (160 ms) while the new page, opaque from the first frame, settles up 8, 4, 0 px; closing hops it back into the ticket, at the index's remembered scroll position; between projects the new page slides in from the direction of travel in four 8 px steps. The old page never lingers, so there is no blank or double-exposed frame, the new page is usable at once, and reduced motion is an instant cut. The chrome is reset in the `chrome-reset` cascade layer so a project's CSS in the `project` layer cannot restyle it.
 
 ### Campfire station and pause control
-The hero is layered pixel art (a later golden-hour sky, clouds, mountains, catenary, train, platform) drawn in code. Past the platform's end sits the camp, the scene's warm focal point: a stand of firs, a log seat, a campfire, the ginger cat facing it and, on scenes 240 art pixels wide or more, a canvas tent. Layout is anchored on the right edge, so the camp, the station and the train's cab stay in frame at every width. The firelight is painted, not blurred: each colour within reach of the fire swaps for its lit twin from `firelight` in `src/site/art/landscape.ts`, in two rings with an ordered-dither edge, and the ring breathes with the flames. Flames flicker and embers rise on a 120 ms tick, and clouds drift, only while scenery moves; the "Pause scenery" control sits top right in the sky, clear of the train and the camp, and the choice persists. Paused or with reduced motion, the scene is a single lit frame.
+The hero is layered pixel art (a later golden-hour sky, clouds, mountains, catenary, train, platform) drawn in code. Past the platform's end sits the camp, the scene's warm focal point: a stand of firs, a log seat, a campfire, a young tiger sitting up facing it (`src/site/art/tiger.ts`, chosen by `CAMP_COMPANION` in `src/site/art/companion.ts`; the ginger cat stays the station cat in the projects and thank-you scenes) and, on scenes 240 art pixels wide or more, a canvas tent. Layout is anchored on the right edge, so the camp, the station and the train's cab stay in frame at every width. The firelight is painted, not blurred: each colour within reach of the fire swaps for its lit twin from `firelight` in `src/site/art/landscape.ts`, in two rings with an ordered-dither edge, and the ring breathes with the flames. Flames flicker and embers rise on a 120 ms tick, the tiger flicks its tail, blinks and twitches an ear, and clouds drift, only while scenery moves; the "Pause scenery" control sits top right in the sky, clear of the train and the camp, and the choice persists. Paused or with reduced motion, the scene is a single lit frame.
 
 ### Data-view card
 Every chart sits in a Paper Card panel with the pressable shadow: a dashed stamp with the ticket icon, a 40 px title, a description, a persistent selection strip in tabular mono, a controls row, the plot, and an accessible table. Selection is a moved outline, never a sound per mark.

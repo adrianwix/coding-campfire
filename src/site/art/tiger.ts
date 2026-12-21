@@ -1,7 +1,8 @@
 import type { PixelArt } from './palette';
 
 /*
- * The tiger: a design study for the camp companion in place of the ginger cat (see companion.ts).
+ * The tiger who sits by the hero's campfire (see companion.ts); the ginger cat stays the station cat
+ * everywhere else.
  * Burnt-orange coat (C) with a lighter back (c), ink stripes (k), a white muzzle, cheek ruff, brows and
  * chest (w), amber eyes (y) and a rose nose (E). Both poses face left, towards the fire. Frames of a pose
  * share its size and differ only in the pixels `frame` patches, so they swap pixel for pixel.

@@ -1,0 +1,296 @@
+/* The project strip (every project in one scrolling row) and the project's sign (icon, number, title,
+   Previous and Next). Chrome: unlayered, pixel units, safe from a project's own CSS. */
+
+/* The same chrome footing as the header (chrome.css), written out here so import order can't matter. */
+.ps-strip,
+.ps-head {
+	display: block;
+	margin: 0;
+	padding: 0 var(--ps-gutter);
+	color: var(--ps-ink);
+	background: var(--ps-paper);
+	font: 400 17px/1.5 var(--ps-sans);
+	text-align: left;
+	letter-spacing: normal;
+}
+
+/* ---------------------------------------------------------------- strip */
+
+.ps-strip {
+	background: var(--ps-paper-deep);
+	border-bottom: var(--ps-rule) solid var(--ps-ink);
+}
+.ps-strip__inner {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 12px;
+	max-width: var(--ps-max);
+	margin: 0 auto;
+	padding: 8px 0 10px;
+}
+
+.ps-strip__viewport {
+	position: relative;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	/* Room for the focus ring and the lit ticket's shadow inside the scroller's clip. */
+	padding: 4px 8px 8px 4px;
+	scroll-padding-inline: 24px;
+}
+.ps-strip__viewport::-webkit-scrollbar {
+	display: none;
+}
+
+.ps-strip__lines,
+.ps-strip__items {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ps-strip__lines {
+	gap: 24px;
+	width: max-content;
+}
+.ps-strip__line {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.ps-strip__items {
+	gap: 8px;
+}
+
+/* The line's name rides along the left edge while its tickets are in view. */
+.ps-strip__label {
+	position: sticky;
+	left: 0;
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding-right: 8px;
+	background: var(--ps-paper-deep);
+	color: var(--ps-ink-soft);
+	font: 700 13px/1 var(--ps-sans);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.ps-strip__marker {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--line);
+}
+
+/* A ticket in miniature: icon, number and short name, with the line's stub on the right. */
+.ps-strip__item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 52px;
+	padding-left: 6px;
+	color: var(--ps-ink);
+	background: var(--ps-paper-card);
+	border: var(--ps-rule) solid var(--ps-ink);
+	text-decoration: none;
+	white-space: nowrap;
+	/* Fill, lift and shadow change together, in one step. */
+	transition:
+		background-color var(--ps-press) steps(1, start),
+		transform var(--ps-press) steps(1, start),
+		box-shadow var(--ps-press) steps(1, start);
+}
+.ps-strip__icon {
+	display: block;
+	flex: none;
+}
+.ps-strip__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-right: 2px;
+}
+.ps-strip__num {
+	font: 400 20px/1 var(--ps-display);
+	font-variant-numeric: tabular-nums;
+}
+.ps-strip__name {
+	font: 700 14px/1.1 var(--ps-sans);
+}
+.ps-strip__stub {
+	align-self: stretch;
+	flex: none;
+	width: 10px;
+	border-left: var(--ps-rule) dashed var(--ps-ink);
+	background: var(--line);
+}
+.ps-strip__item:hover {
+	background: var(--ps-active-pale);
+}
+.ps-strip__item:focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 2px;
+}
+/* The project you're on: lit and lifted, like a ticket held up. */
+.ps-strip__item[aria-current='page'] {
+	background: var(--ps-active);
+	box-shadow: var(--ps-drop);
+	transform: translate(-2px, -2px);
+}
+.ps-strip__item:not([aria-current]):active {
+	transform: translate(2px, 2px);
+}
+
+.ps-strip__scroll {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	margin: 0 0 12px;
+	padding: 0;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper-card);
+	box-shadow: var(--ps-drop);
+	cursor: pointer;
+	transition:
+		transform var(--ps-press) steps(2, end),
+		box-shadow var(--ps-press) steps(2, end),
+		opacity var(--ps-press) linear;
+}
+.ps-strip__scroll svg {
+	display: block;
+}
+.ps-strip__scroll:hover:not(:disabled) {
+	background: var(--ps-active);
+}
+.ps-strip__scroll:active:not(:disabled) {
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
+	box-shadow: 0 0 0 var(--ps-ink);
+}
+.ps-strip__scroll:disabled {
+	cursor: default;
+	opacity: 0.35;
+	box-shadow: none;
+}
+
+/* Phones scroll the strip by touch; the buttons would only take room from the tickets. */
+@media (max-width: 560px) {
+	.ps-strip__inner {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 6px 0 6px;
+	}
+	.ps-strip__scroll {
+		display: none;
+	}
+	.ps-strip__viewport {
+		margin-inline: calc(var(--ps-gutter) * -1);
+		padding-left: var(--ps-gutter);
+		padding-right: var(--ps-gutter);
+	}
+	.ps-strip__item {
+		height: 48px;
+	}
+}
+
+/* ---------------------------------------------------------------- sign */
+
+.ps-head__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 8px 32px;
+	max-width: var(--ps-max);
+	margin: 0 auto;
+	padding: 24px 0 24px;
+}
+.ps-head__sign {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	min-width: 0;
+}
+.ps-head__icon {
+	display: block;
+	flex: none;
+}
+.ps-head__icon svg {
+	display: block;
+}
+.ps-head__title {
+	margin: 0;
+	min-width: 0;
+	font: 400 64px/0.95 var(--ps-display);
+	letter-spacing: 0.005em;
+	color: var(--ps-ink);
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.ps-head__num {
+	display: inline-block;
+	margin-right: 0.12em;
+	color: var(--ps-link);
+	font-variant-numeric: tabular-nums;
+}
+.ps-head__title:focus {
+	outline: none;
+}
+.ps-head__title:focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 4px;
+}
+
+.ps-head__steps {
+	display: flex;
+	align-items: center;
+	gap: 4px 24px;
+}
+.ps-step {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	color: var(--ps-link);
+	font: 700 17px/1 var(--ps-sans);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 6px;
+	text-decoration-color: color-mix(in srgb, var(--ps-link) 45%, transparent);
+	white-space: nowrap;
+}
+.ps-step:hover {
+	text-decoration-color: currentColor;
+}
+.ps-step__arrow {
+	display: block;
+	transition: transform 120ms steps(2, end);
+}
+.ps-step--next:hover .ps-step__arrow {
+	transform: translateX(4px);
+}
+.ps-step--prev:hover .ps-step__arrow {
+	transform: translateX(-4px);
+}
+
+@media (max-width: 720px) {
+	.ps-head__inner {
+		padding: 14px 0 6px;
+		gap: 2px 24px;
+	}
+	.ps-head__sign {
+		gap: 12px;
+	}
+	.ps-head__icon svg {
+		width: 40px;
+		height: 40px;
+	}
+	.ps-head__title {
+		font-size: 40px;
+	}
+}

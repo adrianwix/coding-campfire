@@ -57,6 +57,8 @@
 		drop-shadow(0 -2px 0 var(--ps-ink)) drop-shadow(var(--ps-drop));
 }
 .rn-stone__face {
+	/* Carved stone: the face and its letters keep their day colours at night. */
+	color-scheme: light;
 	position: relative;
 	container-type: inline-size;
 	padding: 52px 28px 30px;
@@ -89,6 +91,8 @@
 	background: color-mix(in srgb, var(--ps-art-stone) 60%, var(--ps-art-highlight));
 }
 .rn-base {
+	/* Grass at the foot of the stone, by day and by night. */
+	color-scheme: light;
 	height: 14px;
 	margin: 0 -10px;
 	background: var(--ps-art-leaf);
