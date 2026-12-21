@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { ExampleChips, Field, PressButton, RequestTicket, SourceTag, StatusLamp, TextInput } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import { fetchLivePrice } from './src/core';
 import './src/ui/stock.css';
 
@@ -22,8 +24,8 @@ type Answer = { stockData: StockData | StockData[] } | { error: string };
  * 2018, US/Eastern. Shown only on request and only labeled as a sample, never as a live price.
  */
 const SAMPLE = [
-	{ stock: 'GOOG', close: '1188.385', at: '28 Sep 2018, 12:55' },
-	{ stock: 'MSFT', close: '114.215', at: '28 Sep 2018, 13:00' },
+	{ stock: 'GOOG', close: 1188.385, at: Date.UTC(2018, 8, 28, 12, 55) },
+	{ stock: 'MSFT', close: 114.215, at: Date.UTC(2018, 8, 28, 13, 0) },
 ];
 
 /** What a direct look at freeCodeCamp's quote proxy found for one symbol. */
@@ -47,20 +49,21 @@ type Diagnosis =
 
 interface Row {
 	stock: string;
-	price?: string;
+	price?: number;
 	likes?: number;
 	/** Likes minus the other stock's, when comparing two. */
 	rel?: number;
 	/** Why there's no price, shown in the price cell. */
-	missing?: string;
+	missing?: { key: 'noPrice' | 'notAnswered' | 'checking' } | { answer: string };
 }
 
-const priceText = (p: StockData['price']) => (typeof p === 'number' ? p.toFixed(2) : Number(p['4. close']).toFixed(2));
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
-const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const priceOf = (p: StockData['price']) => (typeof p === 'number' ? p : Number(p['4. close']));
 
 /** 24 Stock Price Checker: the ticker departure board. */
 export default function StockPriceChecker() {
+	const { t, rich, format } = useT(messages);
+	const money = (n: number, digits = 2) => `$${format.number(n, { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+	const signed = (n: number) => (n > 0 ? `+${format.number(n)}` : n < 0 ? `−${format.number(-n)}` : format.number(0));
 	const { last, call } = useApi(SLUG);
 	const { play } = useSound();
 	const [rows, setRows] = useState<Row[]>([]);
@@ -78,14 +81,14 @@ export default function StockPriceChecker() {
 		if (id !== seq.current) return;
 		if (control !== 'ok') {
 			setDiagnosis({ kind: control === 'unknown' ? 'down' : 'unreachable', answer });
-			setRows(rs => rs.map(r => ({ ...r, missing: 'No price' })));
+			setRows(rs => rs.map(r => ({ ...r, missing: { key: 'noPrice' as const } })));
 			return;
 		}
 		const found = await Promise.all(stocks.map(probe));
 		if (id !== seq.current) return;
 		const unknown = stocks.filter((_, i) => found[i] === 'unknown').map(s => s.toUpperCase());
 		setDiagnosis({ kind: 'symbol', answer, unknown });
-		setRows(rs => rs.map(r => ({ ...r, missing: unknown.includes(r.stock) ? answer : 'Not answered' })));
+		setRows(rs => rs.map(r => ({ ...r, missing: unknown.includes(r.stock) ? { answer } : { key: 'notAnswered' as const } })));
 	};
 
 	const ask = async (stocks: string[], like: boolean) => {
@@ -104,7 +107,7 @@ export default function StockPriceChecker() {
 			setRows(
 				list.map((d, i) => ({
 					stock: d.stock.toUpperCase(),
-					price: priceText(d.price),
+					price: priceOf(d.price),
 					likes: d.likes,
 					rel: list.length === 2 ? d.likes - list[1 - i].likes : undefined,
 				})),
@@ -114,7 +117,7 @@ export default function StockPriceChecker() {
 			setSample(false);
 		} else {
 			const answer = body && typeof body === 'object' && 'error' in body ? body.error : String(body);
-			setRows(stocks.map(s => ({ stock: s.toUpperCase(), missing: 'Checking…' })));
+			setRows(stocks.map(s => ({ stock: s.toUpperCase(), missing: { key: 'checking' as const } })));
 			setFetchedAt(null);
 			void diagnose(stocks, answer, id);
 		}
@@ -133,17 +136,17 @@ export default function StockPriceChecker() {
 	const outage = diagnosis?.kind === 'down' || diagnosis?.kind === 'unreachable' ? diagnosis : null;
 	const feed: { state: 'ok' | 'warn' | 'working'; text: string } | null =
 		fetchedAt || diagnosis?.kind === 'symbol'
-			? { state: 'ok', text: 'Price feed live' }
+			? { state: 'ok', text: t('feed.live') }
 			: diagnosis?.kind === 'checking'
-				? { state: 'working', text: 'Checking the feed…' }
+				? { state: 'working', text: t('feed.checking') }
 				: outage
-					? { state: 'warn', text: 'Price feed down' }
+					? { state: 'warn', text: t('feed.down') }
 					: null;
 
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Ticker board"
+			consoleTitle={t('consoleTitle')}
 			data
 			onReset={() => {
 				seq.current++;
@@ -152,20 +155,20 @@ export default function StockPriceChecker() {
 				setFetchedAt(null);
 				setSample(false);
 			}}
-			note="Prices come straight from freeCodeCamp’s stock quote proxy. Likes count once per browser, not per IP address: this backend runs in your browser and can’t see an IP."
+			note={t('note')}
 			flow={last ? { method: last.method, path: last.path, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
 				{
 					method: 'GET',
 					path: '/api/stock-prices?stock=',
-					does: 'Answers { stockData } with the stock, its latest price from the quote proxy and its likes. like=true adds this browser’s like once. Two stock parameters answer an array.',
+					does: t('route.does'),
 					example: '/api/stock-prices?stock=GOOG&stock=MSFT&like=true',
 				},
 			]}
 			work={
 				<>
 					<form id="testForm2" className="ps-be-form" onSubmit={submit}>
-						<Field id="sp-one" label="One symbol" hint="A Nasdaq ticker, e.g. GOOG">
+						<Field id="sp-one" label={t('one.label')} hint={t('one.hint')}>
 							{p => (
 								<TextInput
 									{...p}
@@ -181,10 +184,10 @@ export default function StockPriceChecker() {
 						</Field>
 						<div className="ps-be-form__row">
 							<label className="ps-be-check">
-								<input type="checkbox" name="like" value="true" /> Like (one like per visitor)
+								<input type="checkbox" name="like" value="true" /> {t('one.like')}
 							</label>
 							<PressButton type="submit" variant="primary" busy={last?.pending}>
-								Get price
+								{t('one.submit')}
 							</PressButton>
 						</div>
 					</form>
@@ -197,22 +200,22 @@ export default function StockPriceChecker() {
 					/>
 					<form id="testForm" className="ps-be-form sp-compare" onSubmit={submit}>
 						<fieldset className="sp-fieldset">
-							<legend className="sp-legend">Compare two symbols</legend>
+							<legend className="sp-legend">{t('compare.legend')}</legend>
 							<div className="ps-be-form__pair">
-								<Field id="sp-a" label="First">
+								<Field id="sp-a" label={t('compare.first')}>
 									{p => <TextInput {...p} name="stock" mono required autoComplete="off" spellCheck={false} defaultValue="GOOG" />}
 								</Field>
-								<Field id="sp-b" label="Second">
+								<Field id="sp-b" label={t('compare.second')}>
 									{p => <TextInput {...p} name="stock" mono required autoComplete="off" spellCheck={false} defaultValue="MSFT" />}
 								</Field>
 							</div>
 						</fieldset>
 						<div className="ps-be-form__row">
 							<label className="ps-be-check">
-								<input type="checkbox" name="like" value="true" /> Like both
+								<input type="checkbox" name="like" value="true" /> {t('compare.like')}
 							</label>
 							<PressButton type="submit" busy={last?.pending}>
-								Compare
+								{t('compare.submit')}
 							</PressButton>
 						</div>
 					</form>
@@ -223,27 +226,27 @@ export default function StockPriceChecker() {
 					<section className="sp-board" aria-labelledby="sp-board-title">
 						<div className="sp-board__head">
 							<h3 className="sp-board__title" id="sp-board-title">
-								Prices
+								{t('board.title')}
 							</h3>
 							{feed && <StatusLamp state={feed.state}>{feed.text}</StatusLamp>}
 						</div>
 						<div aria-live="polite" aria-atomic="true">
 							{rows.length === 0 ? (
-								<p className="sp-board__empty">Ask for a symbol to put it on the board.</p>
+								<p className="sp-board__empty">{t('board.empty')}</p>
 							) : (
 								<table className="sp-board__table">
 									<thead>
 										<tr>
-											<th scope="col">Stock</th>
+											<th scope="col">{t('board.stock')}</th>
 											<th scope="col" className="is-num">
-												Price
+												{t('board.price')}
 											</th>
 											<th scope="col" className="is-num">
-												Likes
+												{t('board.likes')}
 											</th>
 											{comparing && (
 												<th scope="col" className="is-num">
-													<abbr title="Likes compared with the other stock">± other</abbr>
+													<abbr title={t('board.otherTitle')}>{t('board.versus')}</abbr>
 												</th>
 											)}
 										</tr>
@@ -252,8 +255,8 @@ export default function StockPriceChecker() {
 										{rows.map(r => (
 											<tr key={r.stock}>
 												<th scope="row">{r.stock}</th>
-												<td className={`is-num ${r.price ? '' : 'is-none'}`}>{r.price ? `$${r.price}` : r.missing}</td>
-												<td className="is-num">{r.likes ?? '–'}</td>
+												<td className={`is-num ${r.price !== undefined ? '' : 'is-none'}`}>{r.price !== undefined ? money(r.price) : r.missing && ('key' in r.missing ? t(`board.${r.missing.key}`) : r.missing.answer)}</td>
+												<td className="is-num">{r.likes === undefined ? '–' : format.number(r.likes)}</td>
 												{comparing && <td className="is-num">{r.rel === undefined ? '–' : signed(r.rel)}</td>}
 											</tr>
 										))}
@@ -262,16 +265,16 @@ export default function StockPriceChecker() {
 							)}
 							{fetchedAt && (
 								<p className="sp-board__source">
-									Latest price from freeCodeCamp’s quote proxy, fetched at {clock(fetchedAt)}. Not a trading quote.
+									{t('board.source', { time: format.date(fetchedAt, { timeStyle: 'medium' }) })}
 								</p>
 							)}
 							{diagnosis?.kind === 'symbol' && (
 								<p className="sp-board__source">
-									The service answered <q>{diagnosis.answer}</q>.{' '}
+									{rich('board.answered', { answer: diagnosis.answer, q: c => <q>{c}</q> })}{' '}
 									{diagnosis.unknown.length > 0
-										? `The quote proxy doesn’t know ${diagnosis.unknown.join(' or ')}.`
-										: 'The quote proxy knows these symbols now, so try again.'}
-									{comparing && ' When either symbol is unknown, the whole request gets no prices.'}
+										? t('board.unknown', { symbols: format.list(diagnosis.unknown, { type: 'disjunction' }) })
+										: t('board.known')}
+									{comparing && ` ${t('board.wholeRequest')}`}
 								</p>
 							)}
 						</div>
@@ -281,49 +284,38 @@ export default function StockPriceChecker() {
 							<header className="sp-notice__head">
 								<span className="sp-notice__light" aria-hidden="true" />
 								<h3 className="sp-notice__title" id="sp-notice-title">
-									Price source unavailable
+									{t('notice.title')}
 								</h3>
 							</header>
 							<div className="sp-notice__body">
 								{outage.kind === 'down' ? (
-									<p>
-										freeCodeCamp’s quote proxy is answering <q>{outage.answer}</q> for every stock. This page asked it
-										directly for {CONTROL}, a symbol it has always known, and got the same answer: the price source is
-										down, not your symbol. That’s outside this site, and prices come back here as soon as the proxy does.
-									</p>
+									<p>{rich('notice.down', { answer: outage.answer, symbol: CONTROL, q: c => <q>{c}</q> })}</p>
 								) : (
-									<p>
-										freeCodeCamp’s quote proxy can’t be reached from this browser: you may be offline, or something is
-										blocking <code>freecodecamp.rocks</code>. The service answered <q>{outage.answer}</q>.
-									</p>
+									<p>{rich('notice.unreachable', { answer: outage.answer, q: c => <q>{c}</q>, code: c => <code>{c}</code> })}</p>
 								)}
-								<p>
-									{liked
-										? 'Your like still reached the database and was counted; you’ll see it with the next price.'
-										: 'Likes still count: the database works, only the price is missing.'}
-								</p>
+								<p>{liked ? t('notice.liked') : t('notice.notLiked')}</p>
 								<PressButton variant="quiet" aria-expanded={sample} aria-controls="sp-sample" onClick={() => setSample(s => !s)}>
-									{sample ? 'Hide the 2018 sample' : 'Show sample prices from 2018'}
+									{sample ? t('notice.hideSample') : t('notice.showSample')}
 								</PressButton>
 								<div className="sp-sample" id="sp-sample" hidden={!sample}>
-									<SourceTag source="example">Sample data, not a live price</SourceTag>
+									<SourceTag source="example">{t('notice.sampleTag')}</SourceTag>
 									<table className="sp-sample__table">
-										<caption>Closing prices recorded in this project’s test fixture in 2018</caption>
+										<caption>{t('notice.caption')}</caption>
 										<thead>
 											<tr>
-												<th scope="col">Stock</th>
+												<th scope="col">{t('board.stock')}</th>
 												<th scope="col" className="is-num">
-													Close
+													{t('notice.close')}
 												</th>
-												<th scope="col">Recorded (US/Eastern)</th>
+												<th scope="col">{t('notice.recorded')}</th>
 											</tr>
 										</thead>
 										<tbody>
 											{SAMPLE.map(s => (
 												<tr key={s.stock}>
 													<th scope="row">{s.stock}</th>
-													<td className="is-num">${s.close}</td>
-													<td>{s.at}</td>
+													<td className="is-num">{money(s.close, 3)}</td>
+													<td>{format.date(s.at, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })}</td>
 												</tr>
 											))}
 										</tbody>
