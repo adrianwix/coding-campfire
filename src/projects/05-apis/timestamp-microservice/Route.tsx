@@ -4,6 +4,8 @@ import { DepartureBoard, ExampleChips, Field, PressButton, RequestTicket, TextIn
 import { Sprite } from '../../../site/art/Sprite';
 import { useReducedMotion } from '../../../site/art/useScenery';
 import { useSound } from '../../../site/sound';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import { clockArt } from './src/ui/clockArt';
 import './src/ui/timestamp.css';
 
@@ -46,6 +48,7 @@ function useSteppedMinutes(target: number | null, reduced: boolean): number | nu
 
 /** 16 Timestamp Microservice: the station clock. */
 export default function Timestamp() {
+	const { t } = useT(messages);
 	const { last, call } = useApi(SLUG);
 	const [date, setDate] = useState('');
 	const [stamp, setStamp] = useState<Stamp>();
@@ -75,13 +78,13 @@ export default function Timestamp() {
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Station clock"
+			consoleTitle={t('consoleTitle')}
 			flow={last ? { method: last.method, path: last.path, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
 				{
 					method: 'GET',
 					path: '/api/timestamp/:date?',
-					does: 'Parses a date, or Unix time in seconds, and answers with Unix milliseconds and the UTC date. No date means now.',
+					does: t('route.does'),
 					example: '/api/timestamp/2015-12-25',
 				},
 			]}
@@ -97,8 +100,8 @@ export default function Timestamp() {
 					>
 						<Field
 							id="date_input"
-							label="Date or Unix time"
-							hint="A date such as 2015-12-25, or Unix time in seconds. Leave it empty for the time now."
+							label={t('field.label')}
+							hint={t('field.hint')}
 						>
 							{p => (
 								<TextInput
@@ -115,12 +118,12 @@ export default function Timestamp() {
 						</Field>
 						<div className="ps-be-form__row">
 							<PressButton type="submit" variant="primary" busy={last?.pending}>
-								Get timestamp
+								{t('submit')}
 							</PressButton>
 						</div>
 					</form>
 					<ExampleChips
-						examples={[{ value: '', label: 'now' }, '2015-12-25', '1451001600', '05 October 2011, GMT', 'this-is-not-a-date']}
+						examples={[{ value: '', label: t('now') }, '2015-12-25', '1451001600', '05 October 2011, GMT', 'this-is-not-a-date']}
 						onPick={value => {
 							setDate(value);
 							void run(value);
@@ -142,9 +145,9 @@ export default function Timestamp() {
 						</p>
 					</div>
 					<DepartureBoard
-						title="Platform clock"
+						title={t('board.title')}
 						flipKey={stamp ? `${stamp.unix}` : undefined}
-						empty="Pick a date or press Get timestamp"
+						empty={t('board.empty')}
 						rows={
 							!stamp
 								? []
@@ -153,7 +156,7 @@ export default function Timestamp() {
 											{ label: 'UTC', value: stamp.utc },
 											{ label: 'Unix ms', value: String(stamp.unix), mono: true },
 										]
-									: [{ label: 'Date', value: 'Not a date this service can read', tone: 'error' }]
+									: [{ label: t('board.date'), value: t('board.invalid'), tone: 'error' }]
 						}
 					/>
 					<RequestTicket {...ticketProps(last, EXAMPLE)} />
