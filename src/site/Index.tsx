@@ -1,25 +1,149 @@
-import { Link } from 'react-router';
-import { sections } from './projects';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
+import { isFilter, lines, stopsOnLine, type Line, type Stop } from './catalog';
+import { readIndexMemory, writeIndexMemory } from './indexMemory';
+import { useSound } from './sound';
 import { useDocumentTitle } from './useDocumentTitle';
+import { RailwayScene } from './art/RailwayScene';
+import { Sprite } from './art/Sprite';
+import { icons } from './art/icons';
+import './styles/index.css';
+
+function Ticket({ stop }: { stop: Stop }) {
+	const { play } = useSound();
+	const style = { '--line': stop.line.color, '--line-text': stop.line.text } as CSSProperties;
+	return (
+		<li className="ps-ticket-slot">
+			<Link
+				to={`/${stop.project.slug}`}
+				className="ps-ticket"
+				data-slug={stop.project.slug}
+				style={style}
+				onClick={() => {
+					writeIndexMemory({ slug: stop.project.slug });
+					play('open');
+				}}
+			>
+				<span className="ps-ticket__main">
+					<span className="ps-ticket__num">{stop.number}</span>
+					<span className="ps-ticket__icon">
+						<Sprite art={icons[stop.project.slug]} scale={4} />
+					</span>
+					<span className="ps-ticket__name">{stop.short}</span>
+				</span>
+				<span className="ps-ticket__stub" aria-hidden="true">
+					<span>{stop.line.name}</span>
+				</span>
+			</Link>
+		</li>
+	);
+}
+
+function LineRow({ line }: { line: Line }) {
+	const stops = stopsOnLine(line.id);
+	const first = stops[0].number;
+	const last = stops[stops.length - 1].number;
+	const style = { '--line': line.color, '--line-text': line.text } as CSSProperties;
+	return (
+		<section className="ps-line" aria-labelledby={`line-${line.id}`} style={style}>
+			<div className="ps-line__head">
+				<span className="ps-line__marker" aria-hidden="true" />
+				<h3 className="ps-line__name" id={`line-${line.id}`}>
+					{line.name}
+				</h3>
+				<span className="ps-line__range">
+					<span className="ps-visually-hidden">Tickets </span>
+					{first === last ? first : `${first}–${last}`}
+				</span>
+				<span className="ps-line__track" aria-hidden="true" />
+			</div>
+			<ol className="ps-line__tickets">
+				{stops.map(stop => (
+					<Ticket key={stop.project.slug} stop={stop} />
+				))}
+			</ol>
+		</section>
+	);
+}
+
+const filters = [{ id: 'all', name: 'All' }, ...lines.map(l => ({ id: l.id, name: l.name }))];
 
 export function Index() {
-	useDocumentTitle('coding-campfire');
+	useDocumentTitle('Pixel Station · freeCodeCamp projects by Adrian Wix');
+	const [params, setParams] = useSearchParams();
+	const location = useLocation();
+	const navType = useNavigationType();
+	const { play } = useSound();
+	const listRef = useRef<HTMLDivElement>(null);
+	const requested = params.get('line');
+	const filter = isFilter(requested) ? requested : 'all';
+
+	useEffect(() => writeIndexMemory({ filter }), [filter]);
+
+	// Coming back from a project (header link, breadcrumb or Back): focus the ticket the visitor left from.
+	useLayoutEffect(() => {
+		const state = location.state as { focus?: string } | null;
+		const slug = state?.focus ?? (navType === 'POP' ? readIndexMemory().slug : null);
+		const ticket = slug ? listRef.current?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`) : null;
+		if (ticket) {
+			ticket.focus({ preventScroll: true });
+			ticket.scrollIntoView({ block: 'center' });
+		} else if (location.hash === '#projects') {
+			document.getElementById('projects')?.scrollIntoView();
+		}
+		// Only on arrival.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [location.key]);
+
+	const choose = (id: string) => {
+		play('tap');
+		setParams(id === 'all' ? {} : { line: id }, { replace: true, preventScrollReset: true });
+	};
+
 	return (
-		<main style={{ maxWidth: 760, margin: '0 auto', padding: '2rem 1rem', font: '16px/1.5 system-ui, sans-serif' }}>
-			<h1>freeCodeCamp projects</h1>
-			<p>My certification projects from the 2018–2019 curriculum, in one app.</p>
-			{sections.map(section => (
-				<section key={section.id} id={section.id}>
-					<h2>{section.title}</h2>
-					<ul>
-						{section.projects.map(project => (
-							<li key={project.slug}>
-								<Link to={`/${project.slug}`}>{project.title}</Link>
-							</li>
+		<main className="ps-index-page">
+			<section className="ps-hero" aria-labelledby="ps-hero-title">
+				<div className="ps-hero__copy">
+					<h1 className="ps-hero__title" id="ps-hero-title">
+						Project Express
+					</h1>
+					<p className="ps-hero__sub">The start of my developer journey from 2018, with a new coat of paint.</p>
+				</div>
+				<RailwayScene className="ps-hero__scene" />
+			</section>
+
+			<section className="ps-index" id="projects" aria-labelledby="ps-index-title">
+				<div className="ps-index__head">
+					<h2 className="ps-index__title" id="ps-index-title">
+						Project index
+					</h2>
+					<div className="ps-filters" role="group" aria-label="Show line">
+						{filters.map(f => (
+							<button
+								key={f.id}
+								type="button"
+								className="ps-filter"
+								aria-pressed={filter === f.id}
+								onClick={() => choose(f.id)}
+							>
+								{f.name}
+							</button>
 						))}
-					</ul>
-				</section>
-			))}
+					</div>
+				</div>
+				<p className="ps-visually-hidden" role="status">
+					{filter === 'all'
+						? 'Showing all 26 projects.'
+						: `Showing the ${lines.find(l => l.id === filter)!.name} line: ${stopsOnLine(filter).length} ${stopsOnLine(filter).length === 1 ? 'project' : 'projects'}.`}
+				</p>
+				<div ref={listRef} className="ps-index__lines">
+					{lines
+						.filter(line => filter === 'all' || filter === line.id)
+						.map(line => (
+							<LineRow key={line.id} line={line} />
+						))}
+				</div>
+			</section>
 		</main>
 	);
 }

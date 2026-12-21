@@ -1,0 +1,79 @@
+/* Pixel artwork shared across pages: the railway scene and the pause control. */
+
+.ps-scene {
+	position: relative;
+	overflow: hidden;
+	width: 100%;
+	background: #ffedbf;
+}
+.ps-scene__art {
+	position: absolute;
+	inset: 0;
+}
+.ps-scene__layer {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+}
+.ps-scene__clouds {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	will-change: transform;
+}
+.ps-scene__cat {
+	position: absolute;
+	display: block;
+}
+@keyframes ps-drift {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(calc(-1 * var(--scene-w)));
+	}
+}
+.ps-scene__toggle {
+	position: absolute;
+	right: 12px;
+	bottom: 12px;
+	z-index: 2;
+}
+
+.ps-scenery-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 0 14px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	color: var(--ps-ink);
+	font: 700 15px/1 var(--ps-sans);
+	box-shadow: 3px 3px 0 var(--ps-ink);
+	cursor: pointer;
+}
+.ps-scenery-toggle:hover {
+	background: var(--ps-active);
+}
+.ps-scenery-toggle:active {
+	transform: translate(3px, 3px);
+	box-shadow: none;
+}
+.ps-scenery-toggle svg {
+	display: block;
+}
+@media (max-width: 520px) {
+	.ps-scenery-toggle {
+		padding: 0 12px;
+	}
+	.ps-scenery-toggle span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
