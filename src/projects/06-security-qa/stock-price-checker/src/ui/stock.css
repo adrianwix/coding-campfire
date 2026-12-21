@@ -1,0 +1,113 @@
+/* 24 Stock Price Checker: a departure board of tickers, and the price-source outage notice. */
+
+.sp-compare {
+	padding-top: 20px;
+	border-top: var(--ps-rule) dashed var(--ps-ink);
+}
+.sp-fieldset {
+	display: grid;
+	gap: 12px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.sp-board {
+	padding: 16px 18px 18px;
+	background: var(--ps-ink);
+	color: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+}
+.sp-board__title {
+	margin: 0 0 12px;
+	font: 400 26px/1 var(--ps-display);
+	color: var(--ps-active);
+}
+.sp-board__empty {
+	margin: 0;
+	font: 400 17px/1.4 var(--ps-sans);
+	color: var(--ps-paper-deep);
+}
+.sp-board__table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0 8px;
+	margin-top: -8px;
+}
+.sp-board__table thead th {
+	padding: 0 12px;
+	text-align: left;
+	font: 700 14px/1.2 var(--ps-sans);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ps-paper-deep);
+}
+.sp-board__table tbody th,
+.sp-board__table tbody td {
+	padding: 10px 12px;
+	background: linear-gradient(var(--ps-ink-lift) 50%, var(--ps-ink-lift-2) 50%);
+	text-align: left;
+	font: 700 20px/1.2 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+.sp-board__table .is-num {
+	text-align: right;
+}
+.sp-board__table td.is-none {
+	color: var(--ps-peach);
+	font-family: var(--ps-sans);
+	font-size: 18px;
+}
+.sp-board__rows td,
+.sp-board__rows th {
+	animation: sp-flap 180ms steps(3, end);
+}
+@keyframes sp-flap {
+	0% { transform: scaleY(0.2); }
+	50% { transform: scaleY(0.6); }
+	100% { transform: scaleY(1); }
+}
+
+.sp-outage {
+	display: grid;
+	gap: 10px;
+	justify-items: start;
+	padding: 16px 18px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) dashed var(--ps-ink);
+}
+.sp-outage p {
+	margin: 0;
+	font: 400 16px/1.5 var(--ps-sans);
+}
+.sp-outage .ps-k-lamp {
+	font-family: var(--ps-sans);
+	font-size: 17px;
+}
+.sp-sample {
+	display: grid;
+	gap: 10px;
+	width: 100%;
+}
+.sp-sample__table {
+	width: 100%;
+	border-collapse: collapse;
+	font: 400 16px/1.4 var(--ps-sans);
+}
+.sp-sample__table caption {
+	margin-bottom: 6px;
+	text-align: left;
+	font-weight: 700;
+}
+.sp-sample__table th,
+.sp-sample__table td {
+	padding: 8px 10px;
+	border: var(--ps-rule) dashed var(--ps-ink);
+	text-align: left;
+}
+.sp-sample__table .is-num {
+	text-align: right;
+	font-family: var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
