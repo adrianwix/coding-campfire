@@ -3,6 +3,8 @@ import { apiBase, apiFetch, USE_NODE, workerControls } from '../../../backend/cl
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
 import { ExampleChips, Field, PressButton, RequestTicket, TextInput } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
+import { useT } from '../../../site/i18n';
+import { messages } from './i18n';
 import './src/ui/url-shortener.css';
 
 const SLUG = 'url-shortener-microservice';
@@ -26,24 +28,25 @@ async function visit(short: string, e: MouseEvent) {
 }
 
 function Plate({ link, flips }: { link: Created; flips: number }) {
+	const { t } = useT(messages);
 	const [copied, setCopied] = useState('');
 	const full = new URL(shortHref(link.short_url), window.location.href).href;
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(full);
-			setCopied('Short link copied.');
+			setCopied(t('plate.copied'));
 		} catch {
-			setCopied('Copying was blocked; select the link to copy it.');
+			setCopied(t('plate.blocked'));
 		}
 	};
 	return (
 		<div className="us-plate-wrap">
 			<div key={flips} className="us-plate" data-flip={flips > 0 || undefined}>
-				<span className="us-plate__word">Platform</span>
+				<span className="us-plate__word">{t('plate.word')}</span>
 				<span className="us-plate__number">{link.short_url}</span>
 			</div>
 			<p className="us-plate__to">
-				<span className="us-plate__label">Goes to</span>
+				<span className="us-plate__label">{t('plate.goesTo')}</span>
 				<span className="us-plate__url">{link.original_url}</span>
 			</p>
 			<p className="us-plate__short">
@@ -51,9 +54,9 @@ function Plate({ link, flips }: { link: Created; flips: number }) {
 			</p>
 			<div className="ps-be-form__row">
 				<a className="ps-k-button ps-k-button--secondary" href={shortHref(link.short_url)} onClick={e => void visit(link.short_url, e)}>
-					<span>Open</span>
+					<span>{t('plate.open')}</span>
 				</a>
-				<PressButton onClick={copy}>Copy</PressButton>
+				<PressButton onClick={copy}>{t('plate.copy')}</PressButton>
 				<span className="us-copied" role="status">
 					{copied}
 				</span>
@@ -69,6 +72,7 @@ export default function UrlShortener() {
 	const [created, setCreated] = useState<Created[]>([]);
 	const [invalid, setInvalid] = useState(false);
 	const { play } = useSound();
+	const { t } = useT(messages);
 
 	const shorten = async (value: string) => {
 		const res = await call<Created | { error: string }>('POST', '/api/shorturl/new', { body: { url: value } });
@@ -87,22 +91,22 @@ export default function UrlShortener() {
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Platform numbers"
+			consoleTitle={t('consoleTitle')}
 			data
 			onReset={() => setCreated([])}
-			note="Each host name is checked with DNS-over-HTTPS, so the name you enter is sent to cloudflare-dns.com."
+			note={t('note')}
 			flow={last ? { method: last.method, path: last.path, body: last.body, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
 				{
 					method: 'POST',
 					path: '/api/shorturl/new',
-					does: 'Checks that the host name resolves, stores the URL and answers with its short number. Form field: url.',
+					does: t('routes.create'),
 					example: 'url=https://www.freecodecamp.org',
 				},
 				{
 					method: 'GET',
 					path: '/api/shorturl/:shorturl',
-					does: 'Redirects to the stored URL, or answers 404 with {"url":"Url not found"}.',
+					does: t('routes.visit'),
 					example: '/api/shorturl/1',
 				},
 			]}
@@ -118,9 +122,9 @@ export default function UrlShortener() {
 					>
 						<Field
 							id="url_input"
-							label="Address to shorten"
-							hint="A full address starting with http:// or https://"
-							error={invalid ? 'That address can’t be shortened: use a full address starting with http:// or https:// whose host exists.' : undefined}
+							label={t('field.label')}
+							hint={t('field.hint')}
+							error={invalid ? t('field.error') : undefined}
 						>
 							{p => (
 								<TextInput
@@ -138,7 +142,7 @@ export default function UrlShortener() {
 						</Field>
 						<div className="ps-be-form__row">
 							<PressButton type="submit" variant="primary" busy={last?.pending}>
-								Shorten
+								{t('shorten')}
 							</PressButton>
 						</div>
 					</form>
@@ -158,10 +162,10 @@ export default function UrlShortener() {
 					) : (
 						<div className="us-plate-wrap">
 							<div className="us-plate us-plate--blank" aria-hidden="true">
-								<span className="us-plate__word">Platform</span>
+								<span className="us-plate__word">{t('plate.word')}</span>
 								<span className="us-plate__number">–</span>
 							</div>
-							<p className="ps-be-note">Shorten an address and it gets the next platform number.</p>
+							<p className="ps-be-note">{t('plate.blank')}</p>
 						</div>
 					)}
 					<RequestTicket {...ticketProps(last, EXAMPLE)} />
@@ -171,12 +175,12 @@ export default function UrlShortener() {
 				<section className="ps-be-section" aria-labelledby="us-links-title">
 					<div className="ps-be-section__head">
 						<h2 className="ps-be-section__title" id="us-links-title">
-							Your short links
+							{t('links.title')}
 						</h2>
-						<p className="ps-be-note">Made in this visit, newest first. The links themselves stay in this browser’s database.</p>
+						<p className="ps-be-note">{t('links.note')}</p>
 					</div>
 					{created.length === 0 ? (
-						<p className="us-empty">No short links yet.</p>
+						<p className="us-empty">{t('links.empty')}</p>
 					) : (
 						<ul id="short-urls" className="us-links">
 							{created.map(c => (
@@ -188,7 +192,7 @@ export default function UrlShortener() {
 										/api/shorturl/{c.short_url}
 									</a>
 									<span className="us-links__to">
-										<span className="ps-visually-hidden">redirects to </span>
+										<span className="ps-visually-hidden">{t('links.redirectsTo')}</span>
 										{c.original_url}
 									</span>
 								</li>
