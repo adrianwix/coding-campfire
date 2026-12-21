@@ -1,6 +1,8 @@
 import { palette, type PaletteKey, type PixelArt } from './palette';
 
 export interface PixelPath {
+	/** The palette key, so CSS can retint one colour of a sprite (`[data-px='k']`). */
+	key: PaletteKey;
 	fill: string;
 	d: string;
 }
@@ -32,7 +34,7 @@ export function toPaths(art: PixelArt): { w: number; h: number; paths: PixelPath
 			x = end;
 		}
 	});
-	const paths = [...byKey].map(([key, parts]) => ({ fill: palette[key as PaletteKey], d: parts.join('') }));
+	const paths = [...byKey].map(([key, parts]) => ({ key: key as PaletteKey, fill: palette[key as PaletteKey], d: parts.join('') }));
 	const result = { w, h, paths };
 	cache.set(art.rows, result);
 	return result;

@@ -31,7 +31,7 @@ export function Sprite({ art, scale = 1, className, style, label, flip }: Sprite
 		>
 			<g transform={flip ? `translate(${w} 0) scale(-1 1)` : undefined}>
 				{paths.map(p => (
-					<path key={p.fill} fill={p.fill} d={p.d} />
+					<path key={p.key} data-px={p.key} fill={p.fill} d={p.d} />
 				))}
 			</g>
 		</svg>

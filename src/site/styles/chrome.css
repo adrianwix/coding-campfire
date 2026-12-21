@@ -268,3 +268,12 @@
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
+
+/* Interface sprites drawn in ink or link red take the theme's ink and link, so they read at night too. */
+.ps-chrome [data-px='k'],
+.ps-scenery-toggle [data-px='k'] {
+	fill: var(--ps-ink);
+}
+.ps-chrome [data-px='r'] {
+	fill: var(--ps-link);
+}

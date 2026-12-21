@@ -45,49 +45,57 @@
 
 :root {
 	/*
+	 * Two themes, day and night. The page follows the system (`color-scheme: light dark`) until the theme
+	 * switch or the inline script in index.html sets `data-theme` on <html>. Each colour token is
+	 * `light-dark(<day>, <night>)`, so it resolves against the colour scheme of the element that uses it:
+	 * a board that keeps its day colours at night sets `color-scheme: light` (see `.ps-day`).
+	 */
+	color-scheme: light dark;
+
+	/*
 	 * Colour tokens. Every UI colour in the site and the projects is one of these (or `transparent` /
 	 * `currentColor`); pixel art draws from `--ps-art-*` (palette.css, mirrored from art/palette.ts).
 	 * TypeScript that needs a hex (charts, canvas) imports the same values from `src/site/tokens.ts`;
 	 * site.test.ts keeps the two in step.
 	 */
-	--ps-paper: #fff3d6;
-	--ps-paper-deep: #ffe9bd;
-	--ps-paper-card: #fffaf0;
-	--ps-paper-bright: #fffcf2;
-	--ps-white: #ffffff;
-	--ps-paper-dim: #e9d6c3;
-	--ps-ink: #30192a;
-	--ps-ink-soft: #5b3f52;
-	--ps-ink-mute: #7d6573;
-	--ps-ink-lift: #4a2b3f;
-	--ps-ink-lift-2: #432638;
-	--ps-active: #ffcf53;
-	--ps-active-pale: #fff6d0;
-	--ps-signal: #ff7143;
-	--ps-link: #b93412;
+	--ps-paper: light-dark(#fff3d6, #1c1320);
+	--ps-paper-deep: light-dark(#ffe9bd, #150e18);
+	--ps-paper-card: light-dark(#fffaf0, #251a2a);
+	--ps-paper-bright: light-dark(#fffcf2, #2b1f30);
+	--ps-white: light-dark(#ffffff, #352839);
+	--ps-paper-dim: light-dark(#e9d6c3, #5e4757);
+	--ps-ink: light-dark(#30192a, #f3e4c8);
+	--ps-ink-soft: light-dark(#5b3f52, #cdb9a5);
+	--ps-ink-mute: light-dark(#7d6573, #a7907f);
+	--ps-ink-lift: light-dark(#4a2b3f, #e4d2b3);
+	--ps-ink-lift-2: light-dark(#432638, #dcc9a9);
+	--ps-active: light-dark(#ffcf53, #7d5512);
+	--ps-active-pale: light-dark(#fff6d0, #33261c);
+	--ps-signal: light-dark(#ff7143, #a23e1a);
+	--ps-link: light-dark(#b93412, #ff8f6e);
 	--ps-red-deep: var(--ps-art-red-shade);
-	--ps-forest: #286052;
-	--ps-forest-lit: #3f7f6a;
+	--ps-forest: light-dark(#286052, #8fc7a8);
+	--ps-forest-lit: light-dark(#3f7f6a, #b0dcc2);
 	--ps-forest-deep: var(--ps-art-forest-deep);
-	--ps-blue: #3e6fa8;
+	--ps-blue: light-dark(#3e6fa8, #8eb4e6);
 	--ps-sky: var(--ps-art-sky);
-	--ps-violet: #5e3f7a;
+	--ps-violet: light-dark(#5e3f7a, #c3a6e0);
 	--ps-stone: var(--ps-art-stone);
 	--ps-lamp-on: #4fd06a;
 	--ps-lcd: #cfe8b4;
 	--ps-lcd-ink: #3d4a33;
-	--ps-mint: #badeaa;
-	--ps-peach: #ffbd94;
-	--ps-butter: #ffdf89;
-	--ps-focus: #1665bb;
+	--ps-mint: light-dark(#badeaa, #2e4a33);
+	--ps-peach: light-dark(#ffbd94, #5a2e22);
+	--ps-butter: light-dark(#ffdf89, #4f3e16);
+	--ps-focus: light-dark(#1665bb, #78aef5);
 
 	/* Ink and highlight at fixed strengths: hairlines, wells, dashed rules, bevels. */
 	--ps-ink-12: color-mix(in srgb, var(--ps-ink) 12%, transparent);
 	--ps-ink-20: color-mix(in srgb, var(--ps-ink) 20%, transparent);
 	--ps-ink-35: color-mix(in srgb, var(--ps-ink) 35%, transparent);
 	--ps-ink-45: color-mix(in srgb, var(--ps-ink) 45%, transparent);
-	--ps-white-20: color-mix(in srgb, var(--ps-white) 20%, transparent);
-	--ps-white-45: color-mix(in srgb, var(--ps-white) 45%, transparent);
+	--ps-white-20: color-mix(in srgb, var(--ps-art-highlight) 20%, transparent);
+	--ps-white-45: color-mix(in srgb, var(--ps-art-highlight) 45%, transparent);
 
 	--ps-display: 'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 	--ps-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -106,6 +114,14 @@
 	--ps-max: 1280px;
 	--ps-gutter: clamp(16px, 3.2vw, 48px);
 	--ps-press: 90ms;
+}
+
+:root[data-theme='light'],
+.ps-day {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
 }
 
 @layer base {

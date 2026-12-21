@@ -7,6 +7,7 @@ import { SoundProvider, useSound } from './sound';
 import { Sprite } from './art/Sprite';
 import { arrowRight, campfire, speakerOff, speakerOn } from './art/ui';
 import { useDocumentTitle } from './useDocumentTitle';
+import { ThemeToggle } from './ThemeToggle';
 import './styles/site.css';
 import './styles/palette.css';
 import './styles/chrome.css';
@@ -45,6 +46,7 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 					>
 						Projects
 					</Link>
+					<ThemeToggle />
 					<SoundToggle />
 				</nav>
 			</div>
