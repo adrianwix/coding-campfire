@@ -13,6 +13,8 @@ import { Sprite } from '../../../../site/art/Sprite';
 import { artToDataUrl } from '../../../../site/art/dataUrl';
 import { bookmark, ringTile } from './art';
 import { sanitize } from './sanitize';
+// A file of its own, never inlined (the sanitizer refuses data: URLs), so the sample's image can't go dead.
+import sampleImage from '../media/sample-train.svg?no-inline';
 
 // Only the languages a notebook is likely to hold, so highlight.js stays small.
 for (const [name, lang] of Object.entries({ bash, css, javascript, json, markdown, python, typescript, xml })) {
@@ -44,11 +46,23 @@ interface Saved {
 	split: number;
 }
 
+/**
+ * Saved notes from before may hold the sample's old image link (a goo.gl short link that no longer
+ * resolves) or an earlier build's file name for the train; point both at the current file.
+ */
+const SAMPLE_IMAGE_LINE = `![The Pixel Station train, drawn in pixels](${sampleImage})`;
+
+function reviveSampleImage(text: string): string {
+	return text
+		.replace('![React Logo w/ Text](https://goo.gl/Umyytc)', SAMPLE_IMAGE_LINE)
+		.replace(/[^\s()]*\/sample-train[\w.-]*\.svg(\?[^\s()]*)?/g, sampleImage);
+}
+
 function readSaved(): Saved | null {
 	try {
 		const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<Saved> | null;
 		if (!raw || typeof raw.text !== 'string') return null;
-		return { text: raw.text, cursor: Number(raw.cursor) || 0, split: Math.min(MAX, Math.max(MIN, Number(raw.split) || 0.5)) };
+		return { text: reviveSampleImage(raw.text), cursor: Number(raw.cursor) || 0, split: Math.min(MAX, Math.max(MIN, Number(raw.split) || 0.5)) };
 	} catch {
 		return null;
 	}
@@ -342,5 +356,5 @@ const Editor = (props) => {
 > bar
 > baz
 ---
-![React Logo w/ Text](https://goo.gl/Umyytc)
+${SAMPLE_IMAGE_LINE}
 `;
