@@ -4,6 +4,8 @@ import { layerProjectCss } from './useInjectedCss';
 import { toPaths } from './art/pixels';
 import { icons } from './art/icons';
 import * as characters from './art/characters';
+import * as tiger from './art/tiger';
+import { companions } from './art/companion';
 import * as ui from './art/ui';
 import { padIcons } from '../projects/03-front-end/drum-machine/src/padIcons';
 import type { PixelArt } from './art/palette';
@@ -51,8 +53,17 @@ describe('pixel art', () => {
 	});
 	it('draws characters and pad icons with palette keys only', () => {
 		for (const [name, art] of Object.entries(characters)) if ('rows' in art) check(name, art as PixelArt);
+		for (const [name, art] of Object.entries(tiger)) check(name, art);
 		for (const [name, art] of Object.entries(padIcons)) check(name, art);
 		for (const [name, art] of Object.entries(ui)) check(name, art);
+	});
+	it('keeps each camp companion\'s frames one size, with a valid idle loop', () => {
+		for (const [id, { frames, sequence }] of Object.entries(companions)) {
+			const sizes = new Set(frames.map(f => `${f.rows[0].length}×${f.rows.length}`));
+			expect(sizes.size, id).toBe(1);
+			for (const f of frames) for (const row of f.rows) expect(row.length, id).toBe(f.rows[0].length);
+			expect(sequence.every(i => i >= 0 && i < frames.length), id).toBe(true);
+		}
 	});
 	it('merges runs into one path per colour', () => {
 		const { w, h, paths } = toPaths({ rows: ['kk.', '.kp'] });
