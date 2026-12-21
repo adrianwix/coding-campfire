@@ -25,7 +25,15 @@ You receive several frames sampled from one video, in order. For each frame, ret
 (objects, scenery, setting, activities, mood, weather, time of day) as lowercase single English words, most prominent first, about 10-15 per frame. \
 Use plain common words such as "desert", "tree", "traffic", "snow", "city", "sunset", "no person". \
 When a frame clearly shows something that one of these reference terms describes, use that exact term: ${GenreToDescriptive.map((g) => g.descriptive).join(' ').split(/\s+/).join(' ')}. \
+Only use a reference term when it is true of the frame: for example "no person" only when no people are visible, "many" only for crowds or many objects. \
 Return exactly one entry per frame, in the same order.`;
+
+const PEOPLE = new Set(['person', 'people', 'man', 'woman', 'men', 'women', 'child', 'children', 'adult', 'boy', 'girl', 'crowd']);
+
+/** The model sometimes tags "no person" next to a person; the genre matcher relies on that term being true. */
+function dropContradictions(concepts: string[]): string[] {
+  return concepts.some((c) => PEOPLE.has(c)) ? concepts.filter((c) => c !== 'no person') : concepts;
+}
 
 let client: Anthropic | undefined;
 function getClient(): Anthropic {
@@ -88,7 +96,9 @@ export async function analyzeFrames(rawFrames: unknown): Promise<AnalyzeResponse
     }
     return {
       frames: response.parsed_output.frames.map((f) => ({
-        concepts: f.concepts.map((c) => c.trim().toLowerCase()).filter((c) => c.length >= 3),
+        concepts: dropContradictions(
+          f.concepts.map((c) => c.trim().toLowerCase()).filter((c) => c.length >= 3),
+        ),
       })),
     };
   } catch (err) {
