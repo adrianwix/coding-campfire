@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import $ from 'jquery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faTwitterSquare } from '@fortawesome/free-brands-svg-icons'
-import { Quote, dangerouslySetInnerHTML } from './types';
+import type { Quote, dangerouslySetInnerHTML } from './types';
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.sass';
 
@@ -19,14 +18,9 @@ const App: React.FC = () => {
 	 * @description API request to https://quotesondesign.com and set Quote using the result
 	 */
 	async function getQuote(): Promise<void> {
-		$.ajax({
-			dataType: 'json',
-			cache: false,
-			url,
-			success: (data: Quote[]) => {
-				setQuote(data[0])
-			}
-		});
+		const response = await fetch(url, { cache: 'no-store' });
+		const data: Quote[] = await response.json();
+		setQuote(data[0]);
 	}
 
 	/**
@@ -80,7 +74,7 @@ const App: React.FC = () => {
 						<FontAwesomeIcon icon={faTwitterSquare} />
 					</a>
 
-					<button id="new-quote" className="btn" onClick={getQuote}> New Quote</button>
+					<button id="new-quote" className="btn" onClick={() => getQuote()}> New Quote</button>
 				</div>
 			</div>
 		</div >

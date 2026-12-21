@@ -1,6 +1,8 @@
-const folder: string = '/media/'
+import type { KeyConfig } from './types/DrumPadTypes'
 
-const config = [
+const folder = '/media/'
+
+const config: KeyConfig[] = [
     {
         padKeyCode: 81,
         padKey: 'Q',

@@ -45,3 +45,12 @@ h1
   justify-content: center
   #timerClock
     margin-right: 80px
+// Bootstrap 5 compatibility: .row children no longer default to auto width / no gutter
+.row > :not([class*="col"])
+  width: auto
+  max-width: none
+  padding: 0
+  margin-top: 0
+// Bootstrap 4 gave .col-auto position: relative; #start is positioned against it
+.clockButtoms > .col-auto
+  position: relative

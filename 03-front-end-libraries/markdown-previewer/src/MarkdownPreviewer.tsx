@@ -1,27 +1,24 @@
 import React, { useState } from "react";
-import marked from "marked";
-import * as hljs from "highlight.js";
+import { Marked, Renderer } from "marked";
+import hljs from "highlight.js";
 import "./App.scss";
 import "highlight.js/styles/atom-one-dark.css";
 
 import Editor from "./components/Editor";
 import Preview from "./components/Preview";
 
-hljs.initHighlightingOnLoad();
+const renderer = new Renderer();
 
-const renderer = new marked.Renderer();
-
-renderer.link = function(href, title, text) {
+renderer.link = function({ href, title, tokens }) {
+	const text = this.parser.parseInline(tokens);
 	return `<a target="_blank" href="${href}" title="${title}">${text}</a>`;
 };
 
-marked.setOptions({
-	renderer,
-	highlight: function(code) {
-		return hljs.highlightAuto(code).value;
-	},
-	breaks: true
-});
+renderer.code = function({ text }) {
+	return `<pre><code class="hljs">${hljs.highlightAuto(text).value}</code></pre>\n`;
+};
+
+const marked = new Marked({ renderer, breaks: true });
 
 const MarkdownPreviewer: React.FC = () => {
 	const [text, setText] = useState(initText);
@@ -29,7 +26,7 @@ const MarkdownPreviewer: React.FC = () => {
 	return (
 		<div className="flex" id="app">
 			<Editor value={text} modifyText={e => setText(e.target.value)} />
-			<Preview marked={{ __html: marked(text) }} />
+			<Preview marked={{ __html: marked.parse(text, { async: false }) }} />
 		</div>
 	);
 };

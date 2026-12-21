@@ -1,7 +1,7 @@
 import { PropTypes as DrumPadProps, KeyConfig } from './DrumPadTypes'
 
 export interface State {
-    config: any
+    config: KeyConfig[]
     display: string
     volume: number
     power: boolean
@@ -29,5 +29,5 @@ export interface ChangePower {
 }
 
 export interface RenderDrumPad {
-    (props: KeyConfig, index: number): JSX.Element
+    (props: KeyConfig, index: number): React.JSX.Element
 }

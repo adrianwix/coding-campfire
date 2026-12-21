@@ -6,9 +6,9 @@ import config from './config'
 import { DrumMachineInterface, State } from './types/DrumMachineTypes'
 import { KeyConfig } from './types/DrumPadTypes'
 
-class DrumMachine extends React.Component<any, State>
+class DrumMachine extends React.Component<object, State>
     implements DrumMachineInterface {
-    state = {
+    state: State = {
         config: config,
         display: '',
         volume: 0.5,
@@ -48,7 +48,7 @@ class DrumMachine extends React.Component<any, State>
         })
     }
 
-    renderDrumPad = (props: KeyConfig, index: number): JSX.Element => {
+    renderDrumPad = (props: KeyConfig, index: number): React.JSX.Element => {
         return (
             <DrumPad
                 key={index}
