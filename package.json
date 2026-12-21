@@ -1,0 +1,19 @@
+{
+  "name": "coding-campfire",
+  "private": true,
+  "description": "My freeCodeCamp certification projects (2018–2019), modernized with TypeScript",
+  "workspaces": [
+    "02-javascript-algorithms-and-data-structures/*",
+    "03-front-end-libraries/*",
+    "04-data-visualization/*",
+    "05-apis-and-microservices/*",
+    "06-information-security-and-quality-assurance/*",
+    "hackathons/*"
+  ],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  }
+}
