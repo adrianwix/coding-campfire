@@ -141,7 +141,7 @@ export function loadState(parent: HTMLElement) {
 	const el = document.createElement('p');
 	el.className = 'dv-state';
 	return {
-		loading(text = 'Loading the dataset from freeCodeCamp…') {
+		loading(text = 'Loading the dataset…') {
 			el.replaceChildren(text);
 			parent.append(el);
 		},

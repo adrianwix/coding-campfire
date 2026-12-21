@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { Sprite } from '../../../../site/art/Sprite';
 import { catSit } from '../../../../site/art/characters';
 import { useSound } from '../../../../site/sound';
-import { formatSales, loadDataset, makers, platformOf, platforms, VIDEO_GAMES, type Dataset, type Game } from './data';
+import { formatSales, loadDataset, makers, platformOf, platforms, VIDEO_GAMES_SOURCE, type Dataset, type Game } from './data';
 import { mount, type TreemapController } from './main';
 
 function Swatch({ fill }: { fill: string }) {
@@ -285,7 +285,7 @@ export default function TreemapDiagram() {
 					<figcaption className="tm-board__source">
 						Sales are in millions of copies, as given in the source. Labels appear on tiles large enough to read them.
 						Source:{' '}
-						<a id="source" href={VIDEO_GAMES}>
+						<a id="source" href={VIDEO_GAMES_SOURCE}>
 							freeCodeCamp’s video game sales dataset
 						</a>
 						.

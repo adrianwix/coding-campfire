@@ -1,10 +1,14 @@
 /**
- * The charts' remote datasets and the one cache they are fetched through, so a prefetch on hover and
+ * The charts' datasets (copies in public/data/) and the one cache they are fetched through, so a prefetch on hover and
  * the chart's own load share a single request. A failed fetch is dropped from the cache, so Retry
  * really retries.
  */
 
-export const DATASETS = {
+/**
+ * Where each dataset was copied from (see public/data/README.md): kept for attribution links only. The
+ * site never loads these.
+ */
+export const DATASET_SOURCES = {
 	gdp: 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/GDP-data.json',
 	cyclists: 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json',
 	temperature: 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json',
@@ -16,6 +20,18 @@ export const DATASETS = {
 	videoGames:
 		'https://raw.githubusercontent.com/freeCodeCamp/testable-projects-fcc/a80ce8f9/src/data/tree_map/video-game-sales-data.json',
 } as const;
+
+/** The repo's copies in public/data/, served by the site itself under its base path. */
+const local = (file: string) => `${import.meta.env.BASE_URL}data/${file}`;
+
+export const DATASETS = {
+	gdp: local('gdp.json'),
+	cyclists: local('cyclists.json'),
+	temperature: local('global-temperature.json'),
+	counties: local('counties.json'),
+	education: local('education.json'),
+	videoGames: local('video-game-sales.json'),
+} as const satisfies Record<keyof typeof DATASET_SOURCES, string>;
 
 /** Which datasets each chart route needs. */
 export const datasetsBySlug: Record<string, readonly string[]> = {

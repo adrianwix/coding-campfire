@@ -1,4 +1,4 @@
-import { DATASETS, fetchJson } from '../../../../site/datasets';
+import { DATASETS, DATASET_SOURCES, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 
 export interface GameNode {
@@ -22,6 +22,8 @@ export interface Game {
 }
 
 export const VIDEO_GAMES = DATASETS.videoGames;
+/** Attribution link: where the copy in public/data/ came from. */
+export const VIDEO_GAMES_SOURCE = DATASET_SOURCES.videoGames;
 
 export interface Platform {
 	id: string;
