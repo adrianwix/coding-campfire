@@ -27,6 +27,8 @@ const TOP_STRIP = 60;
 const SPEED_MIN = 0.5;
 const SPEED_MAX = 2;
 const SPEED_STEP = 0.25;
+/** Matches the .rf-stage__more transition in flow.css. */
+const STAGE_OPEN_MS = 260;
 
 interface View {
 	cx: number;
@@ -104,12 +106,18 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 	// Keep the current stage in view inside the list itself, never by scrolling the page.
 	const stagesRef = useRef<HTMLOListElement>(null);
 	useEffect(() => {
-		const list = stagesRef.current;
-		const item = list?.children[pos.k] as HTMLElement | undefined;
-		if (!list || !item || list.scrollHeight <= list.clientHeight) return;
-		// The list is position: relative, so offsetTop is already measured from its top.
-		const top = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
-		list.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+		const follow = () => {
+			const list = stagesRef.current;
+			const item = list?.children[pos.k] as HTMLElement | undefined;
+			if (!list || !item || list.scrollHeight <= list.clientHeight) return;
+			// The list is position: relative, so offsetTop is already measured from its top.
+			const top = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+			list.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+		};
+		if (reduced) return follow();
+		// Wait for the stage text to finish opening, so the list scrolls to where the stage ends up.
+		const id = window.setTimeout(follow, STAGE_OPEN_MS);
+		return () => window.clearTimeout(id);
 	}, [pos.k, reduced]);
 
 	// One bell when the response reaches the browser.
@@ -498,7 +506,12 @@ export function RequestFlow({ service, request, title, level = 3 }: RequestFlowP
 							<span className="rf-stage__num">{String(i + 1).padStart(2, '0')}</span>
 							<span className="rf-stage__title">{s.title}</span>
 						</button>
-						{i === pos.k && <p className="rf-stage__desc">{s.desc}</p>}
+						{/* Every stage carries its text; only the current one is open, and it slides rather than snaps. */}
+						<div className="rf-stage__more" aria-hidden={i !== pos.k}>
+							<div className="rf-stage__clip">
+								<p className="rf-stage__desc">{s.desc}</p>
+							</div>
+						</div>
 					</li>
 				))}
 			</ol>
