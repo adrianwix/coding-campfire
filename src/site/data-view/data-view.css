@@ -1,0 +1,346 @@
+/* Pixel Station data views: the chart card, strip, plot, tooltip, legend and table. Import with
+   `?inline` and pass to ChartHost's styles, so it lives in the `project` layer of that route only. */
+
+.dv-page {
+	display: block;
+	max-width: calc(var(--ps-max) + 2 * var(--ps-gutter));
+	margin: 0 auto;
+	padding: 8px var(--ps-gutter) 0;
+}
+.dv {
+	position: relative;
+	padding: 24px 28px 22px;
+	background: #fffaf0;
+	border: var(--ps-rule) solid var(--ps-ink);
+	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	color: var(--ps-ink);
+	font: 400 17px/1.5 var(--ps-sans);
+}
+
+/* Header: the ticket stamp, title, description. */
+.dv-head {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin-bottom: 18px;
+}
+.dv-stamp {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 84px;
+	height: 84px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) dashed var(--ps-ink);
+}
+.dv-stamp svg {
+	display: block;
+}
+.dv-title {
+	margin: 0;
+	font: 400 40px/1 var(--ps-display);
+	color: var(--ps-ink);
+	text-wrap: balance;
+}
+.dv-description {
+	max-width: 70ch;
+	margin: 6px 0 0;
+	font: 400 16px/1.45 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+
+/* The persistent selection readout. */
+.dv-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 14px;
+	min-height: 48px;
+	padding: 8px 14px;
+	margin-bottom: 14px;
+	background: var(--ps-paper);
+	border: var(--ps-rule) solid var(--ps-ink);
+	font: 400 16px/1.35 var(--ps-sans);
+}
+.dv-strip__part {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.dv-strip__part--strong {
+	font: 700 18px/1.2 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+a.dv-strip__part {
+	color: var(--ps-link);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.dv-swatch {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	border: 2px solid var(--ps-ink);
+}
+
+/* Controls row above a plot (legends, filters, windows). */
+.dv-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 20px;
+	margin-bottom: 12px;
+}
+.dv-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font: 400 15px/1.3 var(--ps-sans);
+}
+.dv-legend li {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.dv-hint {
+	margin: 0;
+	font: 400 14px/1.4 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.dv-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 12px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	color: var(--ps-ink);
+	font: 700 15px/1 var(--ps-sans);
+	box-shadow: 3px 3px 0 var(--ps-ink);
+	cursor: pointer;
+}
+.dv-button:hover {
+	background: var(--ps-active);
+}
+.dv-button:active {
+	transform: translate(3px, 3px);
+	box-shadow: none;
+}
+.dv-button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+	transform: none;
+	box-shadow: 3px 3px 0 var(--ps-ink);
+}
+
+/* The plot. */
+.dv-plot {
+	position: relative;
+	min-height: 200px;
+	touch-action: pan-y;
+	-webkit-tap-highlight-color: transparent;
+}
+.dv-plot svg {
+	display: block;
+	overflow: visible;
+}
+.dv-plot:focus {
+	outline: none;
+}
+.dv-plot:focus-visible {
+	outline: 3px solid var(--ps-focus);
+	outline-offset: 6px;
+}
+.dv-plot text {
+	font: 400 13px/1 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+	fill: var(--ps-ink);
+}
+.dv-plot .dv-axis-title {
+	font: 700 13px/1 var(--ps-sans);
+	fill: var(--ps-ink);
+}
+.dv-plot .domain,
+.dv-plot .tick line {
+	stroke: var(--ps-ink);
+}
+.dv-plot .dv-grid line {
+	stroke: rgb(48 25 42 / 0.12);
+	shape-rendering: crispEdges;
+}
+.dv-plot .dv-grid .domain {
+	display: none;
+}
+.dv-state {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	min-height: 200px;
+	margin: 0;
+	justify-content: center;
+	font: 400 16px/1.4 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+
+.dv-tooltip {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 3;
+	display: grid;
+	gap: 2px;
+	max-width: 260px;
+	padding: 8px 12px;
+	background: var(--ps-ink);
+	color: var(--ps-paper);
+	font: 400 14px/1.35 var(--ps-sans);
+	box-shadow: 3px 3px 0 rgb(48 25 42 / 0.35);
+	pointer-events: none;
+	visibility: hidden;
+}
+.dv-tooltip strong {
+	font: 700 15px/1.3 var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Footer: units, notes, sources. */
+.dv-foot {
+	display: grid;
+	gap: 4px;
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: var(--ps-rule) dashed rgb(48 25 42 / 0.35);
+	font: 400 15px/1.45 var(--ps-sans);
+	color: var(--ps-ink-soft);
+}
+.dv-foot p {
+	margin: 0;
+}
+.dv-foot a {
+	color: var(--ps-link);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* The accessible table, collapsed until asked for. */
+.dv-table {
+	margin-top: 16px;
+}
+.dv-table summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 0 14px;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+	font: 700 15px/1 var(--ps-sans);
+	cursor: pointer;
+	list-style: none;
+	box-shadow: 3px 3px 0 var(--ps-ink);
+}
+.dv-table summary::-webkit-details-marker {
+	display: none;
+}
+.dv-table summary::before {
+	content: '';
+	width: 0;
+	height: 0;
+	border-left: 7px solid var(--ps-ink);
+	border-top: 5px solid transparent;
+	border-bottom: 5px solid transparent;
+}
+.dv-table[open] summary::before {
+	transform: rotate(90deg);
+}
+.dv-table summary:hover {
+	background: var(--ps-active);
+}
+.dv-table__scroll {
+	max-height: 420px;
+	margin-top: 12px;
+	overflow: auto;
+	border: var(--ps-rule) solid var(--ps-ink);
+	background: var(--ps-paper);
+}
+.dv-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font: 400 15px/1.35 var(--ps-sans);
+}
+.dv-table caption {
+	padding: 10px 12px;
+	text-align: left;
+	font-weight: 700;
+}
+.dv-table th,
+.dv-table td {
+	padding: 6px 12px;
+	border-bottom: 1px solid rgb(48 25 42 / 0.15);
+	text-align: left;
+	vertical-align: top;
+}
+.dv-table thead th {
+	position: sticky;
+	top: 0;
+	background: var(--ps-active);
+	border-bottom: var(--ps-rule) solid var(--ps-ink);
+}
+.dv-table tbody th {
+	font-weight: 700;
+	white-space: nowrap;
+}
+.dv-table .dv-num {
+	text-align: right;
+	font-family: var(--ps-mono);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+	.dv-page {
+		padding-top: 0;
+	}
+	.dv {
+		padding: 16px 14px 16px;
+	}
+	.dv-head {
+		align-items: flex-start;
+		gap: 12px;
+		margin-bottom: 14px;
+	}
+	.dv-stamp {
+		width: 64px;
+		height: 64px;
+	}
+	.dv-stamp svg {
+		width: 40px;
+		height: 40px;
+	}
+	.dv-title {
+		font-size: 30px;
+	}
+	.dv-description {
+		font-size: 15px;
+	}
+	.dv-strip {
+		padding: 8px 10px;
+		font-size: 15px;
+	}
+	.dv-strip__part--strong {
+		font-size: 16px;
+	}
+}
+
+.dv-strip:empty {
+	display: none;
+}
