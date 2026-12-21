@@ -8,6 +8,7 @@ import * as tiger from './art/tiger';
 import { companions } from './art/companion';
 import * as ui from './art/ui';
 import { padIcons } from '../projects/03-front-end/drum-machine/src/padIcons';
+import * as djTiger from '../projects/03-front-end/drum-machine/src/djTiger';
 import type { PixelArt } from './art/palette';
 
 describe('catalog', () => {
@@ -58,6 +59,7 @@ describe('pixel art', () => {
 	it('draws characters and pad icons with palette keys only', () => {
 		for (const [name, art] of Object.entries(characters)) if ('rows' in art) check(name, art as PixelArt);
 		for (const [name, art] of Object.entries(tiger)) check(name, art);
+		for (const [name, art] of Object.entries(djTiger)) check(name, art);
 		for (const [name, art] of Object.entries(padIcons)) check(name, art);
 		for (const [name, art] of Object.entries(ui)) check(name, art);
 	});

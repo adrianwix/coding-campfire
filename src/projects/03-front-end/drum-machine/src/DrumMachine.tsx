@@ -106,7 +106,7 @@ export default function DrumMachine() {
 					<div
 						className="dm-scene-frame"
 						role="img"
-						aria-label="A ginger cat in a green hoodie and headphones DJs on a station platform at dusk, a train waiting behind."
+						aria-label="A young tiger in a green hoodie and headphones DJs on a station platform at dusk, a train waiting behind."
 					>
 						<DjScene hit={hit} compact={compact} />
 					</div>
