@@ -88,6 +88,12 @@ export function nextStop(slug: string): Stop {
 	return stops[(i + 1) % stops.length];
 }
 
+/** The previous project in index order, wrapping from 01 back to 26. */
+export function prevStop(slug: string): Stop {
+	const i = stops.findIndex(s => s.project.slug === slug);
+	return stops[(i - 1 + stops.length) % stops.length];
+}
+
 /** The stop a pathname belongs to (`/drum-machine`, `/video-audio-matcher/match/1`). */
 export function stopForPath(pathname: string): Stop | undefined {
 	const first = pathname.replace(/^\/+/, '').split('/')[0];

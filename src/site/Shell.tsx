@@ -1,16 +1,19 @@
-import { useEffect, useRef } from 'react';
-import { canPrefetchIdle, intentHandlers, preloadProject, whenIdle } from './prefetch';
+import { useEffect, useLayoutEffect, useRef, ViewTransition } from 'react';
+import { intentHandlers } from './prefetch';
 import { Link, Outlet, useLocation } from 'react-router';
-import { nextStop, stopForPath, type Stop } from './catalog';
+import { stopForPath, type Stop } from './catalog';
+import { navDirection, pageKey } from './navDirection';
+import { ProjectHead, ProjectStrip } from './ProjectNav';
 import { countRoute, indexHref, writeIndexMemory } from './indexMemory';
 import { SoundProvider, useSound } from './sound';
 import { Sprite } from './art/Sprite';
-import { arrowRight, campfire, speakerOff, speakerOn } from './art/ui';
+import { campfire, speakerOff, speakerOn } from './art/ui';
 import { useDocumentTitle } from './useDocumentTitle';
 import './styles/site.css';
 import './styles/palette.css';
 import './styles/chrome.css';
 import './styles/art.css';
+import './styles/transitions.css';
 
 const repo = 'https://github.com/adrianwix/coding-campfire';
 
@@ -52,46 +55,6 @@ function SiteHeader({ stop }: { stop?: Stop }) {
 	);
 }
 
-function ProjectBar({ stop }: { stop: Stop }) {
-	const next = nextStop(stop.project.slug);
-	const back = indexHref();
-	// The Next project link's page is the likeliest next stop: fetch its chunk when the browser is idle.
-	useEffect(() => {
-		if (!canPrefetchIdle()) return;
-		return whenIdle(() => preloadProject(next.project.slug, { data: false }));
-	}, [next.project.slug]);
-	return (
-		<div className="ps-chrome ps-projectbar">
-			<div className="ps-projectbar__inner">
-				<nav aria-label="Breadcrumb" className="ps-crumbs">
-					<ol>
-						<li>
-							<Link to={{ ...back, hash: '#projects' }} state={{ focus: stop.project.slug }}>
-								Projects
-							</Link>
-						</li>
-						<li aria-current="page">
-							<span className="ps-visually-hidden">Ticket </span>
-							{stop.number}
-						</li>
-					</ol>
-				</nav>
-				<div className="ps-projectbar__row">
-					<h1 className="ps-projectbar__title" id="ps-project-title" tabIndex={-1}>
-						{stop.project.title}
-					</h1>
-					<Link className="ps-next" to={`/${next.project.slug}`} {...intentHandlers(next.project.slug)}>
-						<span>
-							Next project<span className="ps-visually-hidden">: {next.number} {next.project.title}</span>
-						</span>
-						<Sprite art={arrowRight} scale={2} className="ps-next__arrow" />
-					</Link>
-				</div>
-			</div>
-		</div>
-	);
-}
-
 function SiteFooter({ stop }: { stop?: Stop }) {
 	return (
 		<footer className="ps-chrome ps-footer">
@@ -122,19 +85,27 @@ function ProjectTitle({ stop }: { stop: Stop }) {
 export function Shell() {
 	const { pathname } = useLocation();
 	const stop = stopForPath(pathname);
+	const page = pageKey(pathname);
 	const lastPath = useRef(pathname);
+	const lastPage = useRef(page);
 
-	// Each project page reached by navigation starts at the top with focus on its title, so screen
-	// readers announce it. A page loaded directly keeps the browser's normal starting focus.
-	useEffect(() => {
+	// Runs inside the view transition's update, before the new page is captured: the direction is set
+	// for the transition's CSS, and a project page reached by navigation is captured at the top, with
+	// focus on its title so screen readers announce it. A page loaded directly keeps the browser's
+	// normal starting focus. (Index restores its own scroll position.)
+	useLayoutEffect(() => {
 		if (lastPath.current === pathname) return;
 		lastPath.current = pathname;
 		countRoute();
+		if (lastPage.current !== page) {
+			document.documentElement.dataset.nav = navDirection(lastPage.current, page);
+			lastPage.current = page;
+		}
 		if (stop) {
 			window.scrollTo(0, 0);
 			document.getElementById('ps-project-title')?.focus({ preventScroll: true });
 		}
-	}, [pathname, stop]);
+	}, [pathname, page, stop]);
 
 	useEffect(() => {
 		if (stop) writeIndexMemory({ slug: stop.project.slug });
@@ -147,11 +118,17 @@ export function Shell() {
 					Skip to content
 				</a>
 				<SiteHeader stop={stop} />
-				{stop && <ProjectBar stop={stop} />}
+				{stop && <ProjectStrip stop={stop} />}
 				{stop && <ProjectTitle stop={stop} />}
-				<div className="ps-stage" id="content" data-route={stop?.project.slug ?? 'index'}>
-					<Outlet />
-				</div>
+				{/* One page per project (nested routes stay on it); entering and leaving one is the transition. */}
+				<ViewTransition key={page} default="none" enter="ps-vt-page" exit="ps-vt-page">
+					<div className="ps-page" id="content">
+						{stop && <ProjectHead stop={stop} />}
+						<div className="ps-stage" data-route={stop?.project.slug ?? 'index'}>
+							<Outlet />
+						</div>
+					</div>
+				</ViewTransition>
 				<SiteFooter stop={stop} />
 			</div>
 		</SoundProvider>

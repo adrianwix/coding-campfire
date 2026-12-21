@@ -164,7 +164,7 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 - **Signal Orange** (#FF7143): the chosen state (the active filter, the primary kit button), the Front End line, the outbound request parcel.
 
 ### Secondary
-- **Deep Red** (#B93412): links, the Next project link, the current breadcrumb, field errors and the APIs line. Cream text on it, never ink.
+- **Deep Red** (#B93412): links, the Previous and Next project links, the project number on its sign, field errors and the APIs line. Cream text on it, never ink.
 - **Forest** (#286052): the Data line, the form `accent-color`, the calculator housing, JSON strings.
 
 - **Pale Ticket Yellow** (#FFF6D0): the face of a focused text field.
@@ -226,7 +226,7 @@ Content sits in a 1280 px column with fluid gutters of 16–48 px (`clamp(16px, 
 
 The index is six railway lines, each a heading row (marker, name, range, a sleeper track in the line colour) above a ticket grid: five columns down to 981 px (20 px gaps, 16 px below 1180 px, where the stub narrows to 28 px), three columns to 641 px, then two compact columns with 14 px gaps where the side stubs disappear before any label shrinks. On wide screens (1180 px and up) the hero title sits in the sky to the left of the train; narrower, it stacks above the scene.
 
-Project pages share a project bar (breadcrumbs, title, Next project) and a full-width stage. Spacing steps are 4, 8, 12, 16, 20, 24, 32 and 48 px; sections of the index open with 36 px (28 px on phones). Every interactive target is at least 44 px tall.
+Project pages share the project strip, a sign (icon, number, title, Previous and Next) and a full-width stage. Spacing steps are 4, 8, 12, 16, 20, 24, 32 and 48 px; sections of the index open with 36 px (28 px on phones). Every interactive target is at least 44 px tall.
 
 ## Elevation & Depth
 
@@ -263,8 +263,10 @@ A row of 44 px toggle buttons (All plus the six lines). Paper with the 4 px shad
 ### Inputs
 48 px fields on Paper Bright with a 2 px ink rule and an inset well, caret in Deep Red. Focus turns the fill pale yellow and adds the 3 px focus ring; invalid swaps the rule to Deep Red with a square error mark and a bold message below.
 
-### Chrome: header, project bar, Sound switch
-A paper header with a 2 px bottom rule: the train-and-wordmark brand, a tagline (hidden below 860 px), Projects, and the Sound switch. Sound is a toggle button showing "Sound off" by default; on, it fills Ticket Yellow. The project bar holds breadcrumbs, the 64/40 px title and a Deep Red "Next project" link whose arrow steps 4 px right on hover. The chrome is reset in the `chrome-reset` cascade layer so a project's CSS in the `project` layer cannot restyle it.
+### Chrome: header, project strip, sign, Sound switch
+A paper header with a 2 px bottom rule: the train-and-wordmark brand, a tagline (hidden below 860 px), Projects, and the Sound switch. Sound is a toggle button showing "Sound off" by default; on, it fills Ticket Yellow. On project pages a Paper Deep strip under the header holds all 26 projects as miniature tickets (icon, number, short name, the line's stub), grouped under their line's name, which rides along the left edge while its tickets are in view; the current one is lit Ticket Yellow and lifted on the hard shadow, and sits centred. It is one tab stop (arrow keys, Home and End move along it); the square scroll buttons are for pointers and hide on phones. Below it the sign: the project's icon, its Deep Red number and the 64/40 px title, with Deep Red "Previous" and "Next project" links whose arrows step 4 px outward on hover.
+
+Page transitions run through view transitions and are stepped like the rest of the motion: opening a ticket hops its icon up into the sign in four frames (160 ms) while the new page, opaque from the first frame, settles up 8, 4, 0 px; closing hops it back into the ticket, at the index's remembered scroll position; between projects the new page slides in from the direction of travel in four 8 px steps. The old page never lingers, so there is no blank or double-exposed frame, the new page is usable at once, and reduced motion is an instant cut. The chrome is reset in the `chrome-reset` cascade layer so a project's CSS in the `project` layer cannot restyle it.
 
 ### Railway scene and pause control
 The hero is layered pixel art (sky, clouds, mountains, catenary, train, platform, cat) drawn in code. Clouds drift only while scenery moves; the "Pause scenery" control sits top right in the sky, clear of the train and cat, and the choice persists. Reduced motion shows the static scene.

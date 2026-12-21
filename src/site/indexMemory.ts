@@ -9,14 +9,25 @@ const KEY = 'pixel-station:index';
 export interface IndexMemory {
 	filter: string;
 	slug: string | null;
+	/**
+	 * Where the index was when the visitor last left it: the ticket at the top of the view (or the one
+	 * clicked) and its distance from the viewport's top, with the plain scroll offset as a fallback.
+	 */
+	scroll: { y: number; anchor: string | null; top: number };
 }
+
+const noScroll = { y: 0, anchor: null, top: 0 };
 
 export function readIndexMemory(): IndexMemory {
 	try {
 		const raw = JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Partial<IndexMemory>;
-		return { filter: isFilter(raw.filter ?? null) ? raw.filter! : 'all', slug: raw.slug ?? null };
+		return {
+			filter: isFilter(raw.filter ?? null) ? raw.filter! : 'all',
+			slug: raw.slug ?? null,
+			scroll: typeof raw.scroll?.y === 'number' ? raw.scroll : noScroll,
+		};
 	} catch {
-		return { filter: 'all', slug: null };
+		return { filter: 'all', slug: null, scroll: noScroll };
 	}
 }
 
