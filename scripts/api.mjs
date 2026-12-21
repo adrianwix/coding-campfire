@@ -35,6 +35,6 @@ if (!server) {
 }
 
 const tsx = path.join(root, 'node_modules', '.bin', 'tsx');
-const child = spawn(tsx, [...(watch ? ['watch'] : []), server.entry], { cwd: server.dir, stdio: 'inherit' });
+const child = spawn(tsx, [...(watch ? ['watch'] : []), server.entry], { cwd: server.dir, stdio: 'inherit', env: { ...process.env, ALLOW_RESET: process.env.ALLOW_RESET ?? '1' } });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
 child.on('exit', code => process.exit(code ?? 0));
