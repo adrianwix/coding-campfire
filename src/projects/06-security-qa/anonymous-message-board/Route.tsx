@@ -134,7 +134,7 @@ const ticketFrom = (last: ApiCall | undefined) => {
 
 /* ------------------------------------------------------------------ forms */
 
-const PASSWORD_HINT = 'Needed to delete it later. It is kept in this browser’s database as typed, so don’t reuse a real password.';
+const PASSWORD_HINT = 'Needed to delete it later. It is stored hashed in this browser’s database, never as typed.';
 
 /** A password field with a Show toggle; the toggle never submits. */
 function PasswordInput({ id, describedBy, invalid, name, autoComplete }: { id: string; describedBy?: string; invalid?: true; name: string; autoComplete: string }) {

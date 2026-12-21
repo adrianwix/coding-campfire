@@ -117,7 +117,9 @@ describe('Functional Tests', () => {
         assert.isBoolean(data.reported);
         // Reply - Password
         assert.exists(data.delete_password);
-        assert.equal(data.delete_password, '123');
+        // Stored hashed, never as typed.
+        assert.notEqual(data.delete_password, '123');
+        assert.match(data.delete_password, /^pbkdf2-sha256\$/);
       });
     });
 
