@@ -96,7 +96,8 @@ export default function RequestHeaderParser() {
 										{who?.ipaddress ?? '…'}
 										{who && guess && (
 											<span className="hp-tag__guess">
-												{' · '}
+												{/* A no-break space keeps the dot with the country when the line wraps. */}
+												{' ·\u00a0'}
 												{guess.country}
 												{guess.code ? ' (guessed)' : ''}
 											</span>
