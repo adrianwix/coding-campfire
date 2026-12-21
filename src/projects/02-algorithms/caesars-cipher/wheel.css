@@ -1,0 +1,62 @@
+/* 03 Caesars Cipher: a brass cipher wheel from the signal box. */
+
+.cc-wheel {
+	display: grid;
+	justify-items: center;
+	gap: 14px;
+	margin: 0;
+}
+.cc-wheel__disc {
+	position: relative;
+	width: 320px;
+	height: 320px;
+	filter: drop-shadow(4px 4px 0 var(--ps-ink));
+}
+.cc-wheel__art,
+.cc-wheel__letters {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.cc-letter {
+	font: 700 4.4px/1 var(--ps-mono);
+	fill: var(--ps-ink);
+	text-anchor: middle;
+	dominant-baseline: central;
+}
+.cc-lit {
+	stroke: var(--ps-ink);
+	stroke-width: 0.5;
+}
+/* The outer ring is brass yellow already, so its lit letter is a paper-white plate. */
+.cc-lit--outer {
+	fill: #fffcf2;
+}
+.cc-lit--inner {
+	fill: var(--ps-signal);
+}
+.cc-wheel__caption {
+	max-width: 36ch;
+	font: 400 16px/1.45 var(--ps-sans);
+	text-align: center;
+}
+.cc-wheel__caption strong {
+	font-family: var(--ps-mono);
+}
+.cc-pass {
+	color: #a396a4;
+}
+.cc-status {
+	align-self: center;
+	font: 700 15px/1.3 var(--ps-sans);
+}
+
+/* Phones: the wheel moves under the output at scale 3 (letters stay at 13 px). */
+@media (max-width: 640px) {
+	.cc-wheel__disc {
+		width: 240px;
+		height: 240px;
+	}
+}
