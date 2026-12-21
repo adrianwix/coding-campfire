@@ -19,7 +19,8 @@ late 2018.
 
 ## Front End Libraries
 
-React apps (Create React App). Run with `yarn && yarn start` inside the project folder.
+The first four are React apps (Create React App): run with `yarn && yarn start` inside the project folder.
+The Pomodoro Clock was built on CodePen with p5.js: open its `index.html` in a browser.
 
 | Project | Spec |
 |---|---|
@@ -27,6 +28,7 @@ React apps (Create React App). Run with `yarn && yarn start` inside the project 
 | [Markdown Previewer](03-front-end-libraries/markdown-previewer) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/03-front-end-libraries/front-end-libraries-projects/build-a-markdown-previewer.english.md) |
 | [Drum Machine](03-front-end-libraries/drum-machine) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/03-front-end-libraries/front-end-libraries-projects/build-a-drum-machine.english.md) |
 | [JavaScript Calculator](03-front-end-libraries/javascript-calculator) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/03-front-end-libraries/front-end-libraries-projects/build-a-javascript-calculator.english.md) |
+| [Pomodoro Clock](03-front-end-libraries/pomodoro-clock) | [spec](https://github.com/freeCodeCamp/freeCodeCamp/blob/746925eb4bc8c465ba67dc9096d649f7df917529/curriculum/challenges/english/03-front-end-libraries/front-end-libraries-projects/build-a-pomodoro-clock.english.md) |
 
 ## Data Visualization
 

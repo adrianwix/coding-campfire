@@ -1,0 +1,67 @@
+* {
+  color: white;
+  font-family: "Roboto Mono", monospace;
+}
+
+body {
+  background: black;
+}
+
+h1 {
+  text-align: center;
+  color: white;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  font-size: 40px;
+  text-align: center;
+}
+.row .number {
+  position: relative;
+}
+.row .number #hour {
+  color: #2e4791;
+}
+.row .number #minute {
+  color: #822d9f;
+}
+.row .number #second {
+  color: #ac2837;
+}
+
+.clockButtoms {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+.clockButtoms:first-child {
+  position: relative;
+}
+.clockButtoms #start {
+  position: absolute;
+  bottom: -30px;
+  left: calc(50% - 37px);
+  background: #9532ba;
+  border-radius: 10px;
+  font-size: 25px;
+  transition-duration: 0.5s;
+}
+.clockButtoms #start:hover {
+  color: #9532ba;
+  background: black;
+  cursor: pointer;
+}
+
+#sessionMinus:hover, #sessionPlus:hover, #breakMinus:hover, #breakPlus:hover {
+  cursor: pointer;
+}
+
+.superContainer {
+  display: flex;
+  justify-content: center;
+}
+.superContainer #timerClock {
+  margin-right: 80px;
+}
