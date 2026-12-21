@@ -102,3 +102,7 @@ export function loadDataset(): Promise<Dataset> {
 }
 
 export const formatSales = (v: number) => v.toFixed(2).replace(/0$/, '');
+
+/** Sales as a locale-formatted number: one to two decimals, as the source prints them. */
+export const salesFormat = (number: (v: number, o?: Intl.NumberFormatOptions) => string) => (v: number) =>
+	number(v, { minimumFractionDigits: 1, maximumFractionDigits: 2 });

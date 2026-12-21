@@ -1,7 +1,11 @@
 import * as d3 from 'd3';
 // selection.interrupt() comes from d3-transition's side effect, which the 'd3' bundle (sideEffects: false) drops in production.
 import 'd3-transition';
-import { formatSales, gameKey, platformOf, type GameNode } from './data';
+import { chartText } from '../../../../site/data-view/frame';
+import { messages } from '../i18n';
+import { salesFormat, gameKey, platformOf, type GameNode } from './data';
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export interface TreemapController {
 	/** Platforms to show at full strength; an empty set shows them all. */
@@ -46,6 +50,8 @@ export function wrapLabel(name: string, width: number, height: number): string[]
  * tile.
  */
 export function mount(root: HTMLElement, data: GameNode, width: number, onPick: (key: string) => void): TreemapController {
+	const { t, format } = chartText(messages);
+	const formatSales = salesFormat(format.number);
 	const height = Math.round(width >= 900 ? width * 0.6 : width >= 560 ? width * 0.85 : width * 1.35);
 	const chart = root.querySelector<HTMLElement>('#chart')!;
 
@@ -91,7 +97,7 @@ export function mount(root: HTMLElement, data: GameNode, width: number, onPick: 
 			tooltip
 				.style('display', 'block')
 				.attr('data-value', d.data.value ?? null)
-				.html(`<strong>${d.data.name}</strong><span>${platform.name} · ${formatSales(Number(d.data.value))} million</span>`)
+				.html(`<strong>${esc(d.data.name)}</strong><span>${esc(t('tooltip', { platform: platform.name, sales: formatSales(Number(d.data.value)) }))}</span>`)
 				.classed('tooltip--left', x > box.width * 0.6)
 				.classed('tooltip--up', y > box.height * 0.75)
 				.style('left', `${x}px`)

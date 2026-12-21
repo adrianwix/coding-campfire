@@ -449,3 +449,6 @@
 		display: none !important;
 	}
 }
+.tm-ranked thead .num {
+	white-space: normal;
+}
