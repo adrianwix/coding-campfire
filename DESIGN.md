@@ -224,7 +224,7 @@ A late-afternoon palette: cream paper, plum ink, and a few saturated signal colo
 
 Content sits in a 1280 px column with fluid gutters of 16–48 px (`clamp(16px, 3.2vw, 48px)`); the hero scene and the chrome rules run full bleed. All chrome and kit sizes are in pixels, so a project's own root font size cannot reshape them.
 
-The index is six railway lines, each a heading row (marker, name, range, a sleeper track in the line colour) above a ticket grid: five columns down to 981 px (20 px gaps, 16 px below 1180 px, where the stub narrows to 28 px), three columns to 641 px, then two compact columns with 14 px gaps where the side stubs disappear before any label shrinks. On wide screens (1180 px and up) the hero title sits in the sky to the left of the train; narrower, it stacks above the scene.
+The index is six railway lines, each a heading row (marker, name, range, a sleeper track in the line colour) above a ticket grid: five columns down to 981 px (20 px gaps, 16 px below 1180 px, where the stub narrows to 28 px), three columns to 641 px, then two compact columns with 14 px gaps where the side stubs disappear before any label shrinks. On wide screens (1180 px and up) the hero title sits in the sky above and left of the train; narrower, it stacks above the scene.
 
 Project pages share a project bar (breadcrumbs, title, Next project) and a full-width stage. Spacing steps are 4, 8, 12, 16, 20, 24, 32 and 48 px; sections of the index open with 36 px (28 px on phones). Every interactive target is at least 44 px tall.
 
@@ -266,8 +266,8 @@ A row of 44 px toggle buttons (All plus the six lines). Paper with the 4 px shad
 ### Chrome: header, project bar, Sound switch
 A paper header with a 2 px bottom rule: the train-and-wordmark brand, a tagline (hidden below 860 px), Projects, and the Sound switch. Sound is a toggle button showing "Sound off" by default; on, it fills Ticket Yellow. The project bar holds breadcrumbs, the 64/40 px title and a Deep Red "Next project" link whose arrow steps 4 px right on hover. The chrome is reset in the `chrome-reset` cascade layer so a project's CSS in the `project` layer cannot restyle it.
 
-### Railway scene and pause control
-The hero is layered pixel art (sky, clouds, mountains, catenary, train, platform, cat) drawn in code. Clouds drift only while scenery moves; the "Pause scenery" control sits top right in the sky, clear of the train and cat, and the choice persists. Reduced motion shows the static scene.
+### Campfire station and pause control
+The hero is layered pixel art (a later golden-hour sky, clouds, mountains, catenary, train, platform) drawn in code. Past the platform's end sits the camp, the scene's warm focal point: a stand of firs, a log seat, a campfire, the ginger cat facing it and, on scenes 240 art pixels wide or more, a canvas tent. Layout is anchored on the right edge, so the camp, the station and the train's cab stay in frame at every width. The firelight is painted, not blurred: each colour within reach of the fire swaps for its lit twin from `firelight` in `src/site/art/landscape.ts`, in two rings with an ordered-dither edge, and the ring breathes with the flames. Flames flicker and embers rise on a 120 ms tick, and clouds drift, only while scenery moves; the "Pause scenery" control sits top right in the sky, clear of the train and the camp, and the choice persists. Paused or with reduced motion, the scene is a single lit frame.
 
 ### Data-view card
 Every chart sits in a Paper Card panel with the pressable shadow: a dashed stamp with the ticket icon, a 40 px title, a description, a persistent selection strip in tabular mono, a controls row, the plot, and an accessible table. Selection is a moved outline, never a sound per mark.

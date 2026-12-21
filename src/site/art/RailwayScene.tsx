@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { catFrames, catSitBlink, lantern, stationSign, train, bench } from './characters';
-import { layoutScene, paintCatenary, paintClouds, paintLand, paintSky, paintStation } from './landscape';
+import { bakeFirelight, campWidth, layoutCamp, paintCamp, paintFireFrame, type Firelight } from './camp';
+import { layoutScene, paintCatenary, paintClouds, paintLand, paintSky, paintStation, scene } from './landscape';
 import { paint } from './pixels';
-import { Sprite } from './Sprite';
 import { SceneryToggle } from './SceneryToggle';
 import { useFrames, useScenery } from './useScenery';
 import type { PixelArt } from './palette';
@@ -17,24 +17,28 @@ export function sceneScale(width: number): number {
 	return 2;
 }
 
-// Tail swish, then a long rest with one blink: the cat is relaxed, not twitchy.
+// The fire flickers every tick; the cat moves every other tick. Tail swish, then a long rest with one
+// blink: the cat is relaxed, not twitchy.
+const TICK_MS = 120;
 const CAT_SEQUENCE = [0, 1, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0];
 const catArt = [...catFrames, catSitBlink];
 
 /**
- * The golden-hour railway: sky, drifting clouds, mountains, forest, track, catenary, the train at the
- * platform and the ginger cat waiting on it. Layout is anchored on the platform at the right edge, so
- * the train's cab and the cat stay in frame at every width; the rear of the train runs off the left
- * edge on phones.
+ * The campfire station: sky, drifting clouds, mountains, forest, track, catenary, the train at the
+ * platform and, past the platform's end, a camp where the ginger cat sits by the fire. Layout is anchored
+ * on the right edge, so the camp, the station and the train's cab stay in frame at every width; the rear
+ * of the train runs off the left edge on phones.
  */
 export function RailwayScene({ children, className = '' }: { children?: ReactNode; className?: string }) {
 	const box = useRef<HTMLDivElement>(null);
 	const sky = useRef<HTMLCanvasElement>(null);
 	const clouds = useRef<HTMLCanvasElement>(null);
 	const land = useRef<HTMLCanvasElement>(null);
+	const fire = useRef<HTMLCanvasElement>(null);
+	const light = useRef<Firelight | null>(null);
 	const [width, setWidth] = useState(0);
 	const { moving, paused, reduced, togglePaused } = useScenery();
-	const step = useFrames(CAT_SEQUENCE.length, 240, moving);
+	const tick = useFrames(CAT_SEQUENCE.length * 2 * 4, TICK_MS, moving);
 
 	useLayoutEffect(() => {
 		const el = box.current!;
@@ -49,10 +53,9 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 	const H = (width || 1024) >= 1180 ? 150 : 120;
 	const w = Math.max(1, Math.ceil((width || 1024) / scale));
 	const t = size(train);
-	const layout = layoutScene(w, H, t.w, t.h, w < 240 ? 62 : 88);
-	const cat = size(catFrames[0]);
-	const catX = layout.platformX + 4;
-	const catY = layout.platformY - cat.h + 1;
+	const layout = layoutScene(w, H, t.w, t.h, w < 240 ? 62 : 88, campWidth(w));
+	const camp = layoutCamp(layout);
+	const cat = catArt[CAT_SEQUENCE[Math.floor(tick / 2) % CAT_SEQUENCE.length]];
 
 	useLayoutEffect(() => {
 		if (!width) return;
@@ -65,24 +68,36 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 			ctx.clearRect(0, 0, cw, H);
 			fn(ctx);
 		};
-		draw(sky.current, w, ctx => paintSky(ctx, layout));
+		draw(sky.current, w, ctx => paintSky(ctx, layout, { bands: scene.lateSkyBands, sunRise: 18 }));
 		draw(clouds.current, w * 2, ctx => paintClouds(ctx, w, H));
 		draw(land.current, w, ctx => {
 			paintLand(ctx, layout);
+			paintCamp(ctx, layout, camp);
 			paintCatenary(ctx, layout);
 			paint(ctx, train, layout.trainX, layout.railY - t.h);
 			paintStation(ctx, layout);
+			const end = layout.platformEnd;
 			const s = size(stationSign);
 			const signX = layout.platformX + 22;
-			if (signX + s.w < w - 10) paint(ctx, stationSign, signX, layout.platformY - s.h);
+			if (signX + s.w < end - 10) paint(ctx, stationSign, signX, layout.platformY - s.h);
 			const b = size(bench);
 			const benchX = layout.platformX + 50;
-			if (benchX + b.w < w - 9) paint(ctx, bench, benchX, layout.platformY - b.h + 1);
+			if (benchX + b.w < end - 9) paint(ctx, bench, benchX, layout.platformY - b.h + 1);
 			const l = size(lantern);
 			paint(ctx, lantern, layout.platformX + 14, layout.platformY - 32 - l.h + 1);
+			light.current = bakeFirelight(ctx, layout, camp);
 		});
+		draw(fire.current, w, () => {});
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [width, w, H]);
+
+	// The camp's moving layer: firelight, flames, embers and the cat. Paused or reduced, `tick` stays at 0.
+	useLayoutEffect(() => {
+		const ctx = fire.current?.getContext('2d');
+		if (!width || !ctx || !light.current) return;
+		paintFireFrame(ctx, layout, camp, light.current, tick, cat);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [width, w, H, tick]);
 
 	const style = {
 		'--scene-scale': scale,
@@ -92,26 +107,24 @@ export function RailwayScene({ children, className = '' }: { children?: ReactNod
 
 	return (
 		<div ref={box} className={`ps-scene ${className}`} style={style} data-moving={moving || undefined}>
-			<div className="ps-scene__art" role="img" aria-label="A red and cream local train waits at a small mountain station at sunset; a ginger cat sits on the platform watching it.">
+			<div className="ps-scene__art" role="img" aria-label="A red and cream local train waits at a small mountain station at sunset; past the platform's end, a ginger cat sits by a campfire, between a log and a tent.">
 				<canvas ref={sky} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
 				<div
 					className="ps-scene__clouds"
 					style={{
 						width: w * 2 * scale,
 						// One art pixel per step, so the clouds never land between pixels.
-						animation: reduced ? 'none' : `ps-drift ${w * 0.9}s steps(${w}) infinite`,
+						animationName: reduced ? 'none' : 'ps-drift',
+						animationDuration: `${w * 0.9}s`,
+						animationTimingFunction: `steps(${w})`,
+						animationIterationCount: 'infinite',
 						animationPlayState: moving ? 'running' : 'paused',
 					}}
 				>
 					<canvas ref={clouds} className="ps-scene__layer ps-pixelated" style={{ width: w * 2 * scale, height: H * scale }} />
 				</div>
 				<canvas ref={land} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
-				<Sprite
-					art={catArt[CAT_SEQUENCE[step]]}
-					scale={scale}
-					className="ps-scene__cat"
-					style={{ left: catX * scale, top: catY * scale }}
-				/>
+				<canvas ref={fire} className="ps-scene__layer ps-pixelated" style={{ width: w * scale, height: H * scale }} />
 			</div>
 			{children}
 			<SceneryToggle paused={paused} reduced={reduced} onToggle={togglePaused} className="ps-scene__toggle" />
