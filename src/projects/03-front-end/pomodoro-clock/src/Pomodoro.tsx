@@ -7,7 +7,9 @@ import { pauseIcon, playIcon } from '../../../../site/art/ui';
 import { useFrames, useScenery } from '../../../../site/art/useScenery';
 import type { PixelArt } from '../../../../site/art/palette';
 import { carriageLayout, hollow, NEAR, paintCarriage, steamFrames } from './art';
-import { clampLength, DEFAULT_BREAK, DEFAULT_FOCUS, format, secondsLeft, type Phase } from './timer';
+import { clampLength, DEFAULT_BREAK, DEFAULT_FOCUS, format as clock, secondsLeft, type Phase } from './timer';
+import { useT } from '../../../../site/i18n';
+import { messages } from '../i18n';
 import bellUrl from '../media/bell.wav?url';
 
 const tomato = icons['pomodoro-clock'];
@@ -15,7 +17,6 @@ const emptyTomato = hollow(tomato);
 const minus: PixelArt = { rows: ['........', '........', '........', 'kkkkkkkk', 'kkkkkkkk', '........', '........', '........'] };
 const plus: PixelArt = { rows: ['...kk...', '...kk...', '...kk...', 'kkkkkkkk', 'kkkkkkkk', '...kk...', '...kk...', '...kk...'] };
 const SEGMENTS = 20;
-const names: Record<Phase, string> = { focus: 'Focus', break: 'Break' };
 
 function useMedia(query: string): boolean {
 	return useSyncExternalStore(
@@ -31,6 +32,7 @@ function useMedia(query: string): boolean {
 
 /** The carriage window: the valley outside, the tiger asleep on the sill (awake on a break), steam from the mug. */
 function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean; split: boolean }) {
+	const { t } = useT(messages);
 	const box = useRef<HTMLDivElement>(null);
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const [width, setWidth] = useState(0);
@@ -68,11 +70,7 @@ function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean;
 			<div
 				className="pm-window__art"
 				role="img"
-				aria-label={
-					awake
-						? 'Through a train window, a golden-hour valley. The young tiger on the sill is awake for the break.'
-						: 'Through a train window, a golden-hour valley. The young tiger sleeps on the sill beside a steaming mug.'
-				}
+				aria-label={awake ? t('art.awake') : t('art.asleep')}
 			>
 				<canvas ref={canvas} className="pm-window__layer ps-pixelated" style={{ width: L.w * s, height: L.h * s }} />
 				<Sprite
@@ -98,6 +96,7 @@ function Carriage({ awake, compact, split }: { awake: boolean; compact: boolean;
  * their -increment/-decrement buttons, #timer-label, #time-left, #start_stop, #reset and #beep.
  */
 export default function Pomodoro() {
+	const { t, rich, format } = useT(messages);
 	const compact = useMedia('(max-width: 640px)');
 	const split = useMedia('(min-width: 901px)');
 	const [focusLen, setFocusLen] = useState(DEFAULT_FOCUS);
@@ -146,9 +145,9 @@ export default function Pomodoro() {
 			setRinging(false);
 			setNow(at);
 			setDeadline(at + minutes * 60_000);
-			setAnnounce(ended === 'focus' ? `Focus finished. ${minutes} minute break started.` : `Break over. ${minutes} minute focus started.`);
+			setAnnounce(ended === 'focus' ? t('announce.toBreak', { minutes }) : t('announce.toFocus', { minutes }));
 		}, 1000);
-	}, [running, timeLeft, phase]);
+	}, [running, timeLeft, phase, t]);
 
 	useEffect(() => () => window.clearTimeout(switchTimer.current), []);
 
@@ -165,13 +164,13 @@ export default function Pomodoro() {
 			} else setRemaining(timeLeft);
 			setRunning(false);
 			setRinging(false);
-			setAnnounce('Paused.');
+			setAnnounce(t('announce.paused'));
 		} else {
 			const at = Date.now();
 			setNow(at);
 			setDeadline(at + remaining * 1000);
 			setRunning(true);
-			setAnnounce(`${names[phase]} running.`);
+			setAnnounce(t(`announce.running.${phase}`));
 		}
 	};
 
@@ -185,12 +184,12 @@ export default function Pomodoro() {
 		setRemaining(DEFAULT_FOCUS * 60);
 		setCompleted(0);
 		setRinging(false);
-		setAnnounce('Reset to 25 minutes focus, 5 minutes break.');
+		setAnnounce(t('announce.reset'));
 		if (beep.current) {
 			beep.current.pause();
 			beep.current.currentTime = 0;
 		}
-	}, []);
+	}, [t]);
 
 	const adjust = (which: Phase, delta: number) => {
 		if (running) return;
@@ -209,7 +208,7 @@ export default function Pomodoro() {
 		return (
 			<div className="pm-length">
 				<span id={`${id}-label`} className="pm-length__name">
-					{names[which]}
+					{t(`phase.${which}`)}
 				</span>
 				<button
 					type="button"
@@ -217,12 +216,12 @@ export default function Pomodoro() {
 					className="pm-step"
 					onClick={() => adjust(which, -1)}
 					aria-disabled={running || value <= 1}
-					aria-label={`Shorter ${names[which].toLowerCase()}`}
+					aria-label={t(`shorter.${which}`)}
 				>
 					<Sprite art={minus} scale={2} />
 				</button>
 				<span className="pm-length__value">
-					<span id={`${id}-length`}>{value}</span> min
+					{rich('min', { value: <span id={`${id}-length`}>{format.number(value)}</span> })}
 				</span>
 				<button
 					type="button"
@@ -230,7 +229,7 @@ export default function Pomodoro() {
 					className="pm-step"
 					onClick={() => adjust(which, 1)}
 					aria-disabled={running || value >= 60}
-					aria-label={`Longer ${names[which].toLowerCase()}`}
+					aria-label={t(`longer.${which}`)}
 				>
 					<Sprite art={plus} scale={2} />
 				</button>
@@ -246,11 +245,11 @@ export default function Pomodoro() {
 					<div className="pm-phase">
 						<Sprite art={tomato} scale={2} className="pm-phase__icon" />
 						<h2 id="timer-label" className="pm-phase__name">
-							{names[phase]}
+							{t(`phase.${phase}`)}
 						</h2>
 					</div>
 					<div id="time-left" className="pm-time" role="timer" data-ringing={ringing || undefined}>
-						{format(timeLeft)}
+						{clock(timeLeft)}
 					</div>
 					<div className="pm-progress" aria-hidden="true">
 						{Array.from({ length: SEGMENTS }, (_, i) => (
@@ -260,27 +259,27 @@ export default function Pomodoro() {
 					<div className="pm-actions">
 						<button type="button" id="start_stop" className="pm-start" onClick={startStop}>
 							<Sprite art={running ? pauseIcon : playIcon} scale={3} className="pm-start__icon" />
-							{running ? 'Pause' : started ? 'Resume' : 'Start'}
+							{running ? t('pause') : started ? t('resume') : t('start')}
 						</button>
 						<button type="button" id="reset" className="pm-reset" onClick={reset}>
-							Reset
+							{t('reset')}
 						</button>
 					</div>
 					{lengthRow('focus', focusLen)}
 					{lengthRow('break', breakLen)}
-					<p className="pm-note">{running ? 'Lengths lock while the timer runs.' : 'Set the lengths, then start.'}</p>
+					<p className="pm-note">{running ? t('note.running') : t('note.idle')}</p>
 				</section>
 			</div>
 			<div className="pm-sessions">
-				<span className="pm-sessions__label">Session {String(completed + 1).padStart(2, '0')}</span>
-				<ol className="pm-tomatoes" aria-label={`${completed} focus ${completed === 1 ? 'session' : 'sessions'} completed`}>
+				<span className="pm-sessions__label">{t('session', { number: String(completed + 1).padStart(2, '0') })}</span>
+				<ol className="pm-tomatoes" aria-label={t('completed', { count: completed })}>
 					{Array.from({ length: 4 }, (_, i) => (
 						<li key={i}>
 							<Sprite art={i < tomatoes ? tomato : emptyTomato} scale={2} />
 						</li>
 					))}
 				</ol>
-				<span className="pm-sessions__hint">A two-note bell rings at 00:00, even with Sound off.</span>
+				<span className="pm-sessions__hint">{t('bell')}</span>
 			</div>
 			<p className="ps-visually-hidden" role="status">
 				{announce}
