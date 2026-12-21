@@ -422,13 +422,21 @@
 	margin: 0;
 	font: 400 36px/1 var(--ps-display);
 }
+.cm-table__head {
+	min-width: 0;
+}
 .cm-table label {
+	min-width: 0;
+	max-width: 100%;
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	font: 700 16px/1 var(--ps-sans);
 }
 .cm-table select {
+	min-width: 0;
+	flex: 1 1 auto;
+	max-width: 100%;
 	min-height: 44px;
 	padding: 0 12px;
 	border: var(--ps-rule) solid var(--ps-ink);

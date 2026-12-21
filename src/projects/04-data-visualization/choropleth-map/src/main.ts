@@ -3,8 +3,11 @@ import * as d3 from 'd3';
 import 'd3-transition';
 import * as topojson from 'topojson-client';
 import type { Feature, Geometry } from 'geojson';
-import { color, formatPct, MAP_HEIGHT, MAP_WIDTH, noData, ramp, stepLabel, thresholds, type Dataset } from './data';
+import { color, MAP_HEIGHT, MAP_WIDTH, noData, pct, ramp, thresholds, type Dataset } from './data';
+import { chartText } from '../../../../site/data-view/frame';
 import { vars } from '../../../../site/tokens';
+import { messages } from '../i18n';
+import { stepName } from './steps';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -26,6 +29,7 @@ export interface MapController {
  */
 export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) => void): MapController {
 	const { us, byFips } = data;
+	const { t, format } = chartText(messages);
 	const path = d3.geoPath();
 	const features = topojson.feature(us, us.objects.counties).features as Feature<Geometry>[];
 	const centroids = new Map<number, [number, number]>();
@@ -43,7 +47,23 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.append('svg')
 		.attr('viewBox', '0 0 540 50')
 		.attr('role', 'img')
-		.attr('aria-label', `Color key, ${ramp.map((_, i) => stepLabel(i)).join(', ')}`);
+		.attr(
+			'aria-label',
+			t('legend.aria', {
+				steps: format.list(
+					ramp.map((_, i) =>
+						stepName(
+							{
+								under: max => t('step.under', { max }),
+								over: min => t('step.over', { min }),
+							},
+							format,
+							i,
+						),
+					),
+				),
+			}),
+		);
 	const cell = 60;
 	const legend = legendSvg.append('g').attr('transform', 'translate(0, 2)');
 	legend
@@ -74,7 +94,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.attr('x', (_d, i) => (i + 1) * cell)
 		.attr('y', 44)
 		.attr('text-anchor', 'middle')
-		.text(d => `${d}%`);
+		.text(d => `${format.number(d)}%`);
 	legend
 		.selectAll('line')
 		.data(thresholds)
@@ -123,7 +143,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 				.style('opacity', 1)
 				.attr('data-education', row.bachelorsOrHigher)
 				.html(
-					`<strong>${row.area_name}, ${row.state}</strong><span>${formatPct(row.bachelorsOrHigher)} with a bachelor’s or higher</span>`,
+					`<strong>${row.area_name}, ${row.state}</strong><span>${t('tooltip', { value: pct(format, row.bachelorsOrHigher) })}</span>`,
 				)
 				.classed('tooltip--left', x > box.width * 0.6)
 				.style('left', `${x}px`)
@@ -139,11 +159,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.datum(topojson.mesh(us, us.objects.states, (a, b) => a !== b))
 		.attr('class', 'states')
 		.attr('d', path);
-	svg
-		.append('path')
-		.datum(topojson.mesh(us, us.objects.nation))
-		.attr('class', 'nation')
-		.attr('d', path);
+	svg.append('path').datum(topojson.mesh(us, us.objects.nation)).attr('class', 'nation').attr('d', path);
 
 	// The chosen county's outline stays on top of every other line: paper halo, then ink.
 	const selection = svg.append('g').attr('class', 'selection');
@@ -170,7 +186,12 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 				}
 				return best;
 			}
-			const [ux, uy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[direction];
+			const [ux, uy] = {
+				up: [0, -1],
+				down: [0, 1],
+				left: [-1, 0],
+				right: [1, 0],
+			}[direction];
 			let best: number | null = null;
 			let bestScore = Infinity;
 			for (const [id, c] of centroids) {
