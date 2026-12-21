@@ -10,7 +10,7 @@
 	position: relative;
 	width: 320px;
 	height: 320px;
-	filter: drop-shadow(4px 4px 0 var(--ps-ink));
+	filter: drop-shadow(var(--ps-drop));
 }
 .cc-wheel__art,
 .cc-wheel__letters {
@@ -32,7 +32,7 @@
 }
 /* The outer ring is brass yellow already, so its lit letter is a paper-white plate. */
 .cc-lit--outer {
-	fill: #fffcf2;
+	fill: var(--ps-paper-bright);
 }
 .cc-lit--inner {
 	fill: var(--ps-signal);
@@ -46,7 +46,7 @@
 	font-family: var(--ps-mono);
 }
 .cc-pass {
-	color: #a396a4;
+	color: var(--ps-paper-dim);
 }
 .cc-status {
 	align-self: center;

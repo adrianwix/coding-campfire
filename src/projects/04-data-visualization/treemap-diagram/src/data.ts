@@ -1,5 +1,6 @@
 import { DATASETS, DATASET_SOURCES, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
+import { colors } from '../../../../site/tokens';
 
 export interface GameNode {
 	name: string;
@@ -34,8 +35,8 @@ export interface Platform {
 	text: string;
 }
 
-const INK = '#30192A';
-const CREAM = '#FFF3D6';
+const INK = colors.ink;
+const CREAM = colors.paper;
 
 /** Colour is platform; hue family is the maker, so related consoles read as neighbours. */
 export const platforms: Platform[] = [

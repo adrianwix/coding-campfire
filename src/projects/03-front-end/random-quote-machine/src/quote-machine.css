@@ -13,8 +13,8 @@
 	justify-content: center;
 	padding: 56px 40px 64px;
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: 6px 6px 0 var(--ps-ink);
-	background-color: #8a4b2a;
+	box-shadow: var(--ps-drop);
+	background-color: var(--ps-art-wood);
 	background-size: 144px 54px;
 	image-rendering: pixelated;
 }
@@ -38,7 +38,7 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	background-color: var(--ps-paper);
 	background-size: 32px 32px;
-	box-shadow: 6px 6px 0 #4a2414;
+	box-shadow: var(--ps-drop);
 	image-rendering: pixelated;
 }
 .rq-card__paper {
@@ -56,7 +56,7 @@
 	grid-area: message;
 	min-height: 220px;
 	padding-right: 28px;
-	border-right: var(--ps-rule) dashed rgb(48 25 42 / 0.45);
+	border-right: var(--ps-rule) dashed var(--ps-ink-45);
 }
 .rq-quote {
 	position: relative;
@@ -109,7 +109,7 @@
 }
 .rq-stamp__art {
 	display: block;
-	filter: drop-shadow(2px 2px 0 rgb(48 25 42 / 0.35));
+	filter: drop-shadow(2px 2px 0 var(--ps-ink-35));
 }
 .rq-postmark {
 	position: absolute;
@@ -147,7 +147,7 @@
 	display: block;
 	height: 2px;
 	margin-top: 22px;
-	background: rgb(48 25 42 / 0.45);
+	background: var(--ps-ink-45);
 }
 
 .rq-actions {
@@ -158,7 +158,7 @@
 	gap: 12px 14px;
 	margin-top: 28px;
 	padding-top: 20px;
-	border-top: var(--ps-rule) dashed rgb(48 25 42 / 0.45);
+	border-top: var(--ps-rule) dashed var(--ps-ink-45);
 }
 .rq-btn {
 	display: inline-flex;
@@ -171,7 +171,7 @@
 	color: var(--ps-ink);
 	font: 700 17px/1 var(--ps-sans);
 	text-decoration: none;
-	box-shadow: 4px 4px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 	transition:
 		transform var(--ps-press) steps(2, end),
@@ -181,7 +181,7 @@
 	background: var(--ps-active);
 }
 .rq-btn:active {
-	transform: translate(4px, 4px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: 0 0 0 var(--ps-ink);
 }
 .rq-btn:disabled {
@@ -227,7 +227,6 @@
 	}
 	.rq-counter {
 		padding: 28px 12px 36px;
-		box-shadow: 4px 4px 0 var(--ps-ink);
 		background-size: 96px 36px;
 	}
 	.rq-cat {
@@ -236,7 +235,6 @@
 	.rq-card {
 		padding: 8px;
 		background-size: 16px 16px;
-		box-shadow: 4px 4px 0 #4a2414;
 	}
 	.rq-card__paper {
 		grid-template-columns: minmax(0, 1fr);

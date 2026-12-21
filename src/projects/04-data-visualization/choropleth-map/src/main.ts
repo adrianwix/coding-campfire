@@ -1,7 +1,8 @@
 import * as d3 from 'd3';
 import * as topojson from 'topojson-client';
 import type { Feature, Geometry } from 'geojson';
-import { color, formatPct, MAP_HEIGHT, MAP_WIDTH, ramp, stepLabel, thresholds, type Dataset } from './data';
+import { color, formatPct, MAP_HEIGHT, MAP_WIDTH, noData, ramp, stepLabel, thresholds, type Dataset } from './data';
+import { colors } from '../../../../site/tokens';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -61,7 +62,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.attr('width', cell * ramp.length)
 		.attr('height', 16)
 		.attr('fill', 'none')
-		.attr('stroke', '#30192A')
+		.attr('stroke', colors.ink)
 		.attr('stroke-width', 2);
 	legend
 		.selectAll('text')
@@ -81,7 +82,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.attr('x2', (_d, i) => (i + 1) * cell)
 		.attr('y1', 16)
 		.attr('y2', 22)
-		.attr('stroke', '#30192A')
+		.attr('stroke', colors.ink)
 		.attr('stroke-width', 2);
 
 	const board = root.querySelector<HTMLElement>('#chart')!;
@@ -106,7 +107,7 @@ export function mount(root: HTMLElement, data: Dataset, onPick: (fips: number) =
 		.attr('data-education', d => byFips.get(Number(d.id))?.bachelorsOrHigher ?? 0)
 		.attr('fill', d => {
 			const row = byFips.get(Number(d.id));
-			return row ? color(row.bachelorsOrHigher) : '#D9CBB6';
+			return row ? color(row.bachelorsOrHigher) : noData;
 		})
 		.attr('d', d => shapes.get(Number(d.id)) ?? '')
 		.on('mouseover', function (event: MouseEvent, d) {

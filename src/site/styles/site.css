@@ -44,27 +44,65 @@
 }
 
 :root {
+	/*
+	 * Colour tokens. Every UI colour in the site and the projects is one of these (or `transparent` /
+	 * `currentColor`); pixel art draws from `--ps-art-*` (palette.css, mirrored from art/palette.ts).
+	 * TypeScript that needs a hex (charts, canvas) imports the same values from `src/site/tokens.ts`;
+	 * site.test.ts keeps the two in step.
+	 */
 	--ps-paper: #fff3d6;
 	--ps-paper-deep: #ffe9bd;
+	--ps-paper-card: #fffaf0;
+	--ps-paper-bright: #fffcf2;
+	--ps-white: #ffffff;
+	--ps-paper-dim: #e9d6c3;
 	--ps-ink: #30192a;
 	--ps-ink-soft: #5b3f52;
+	--ps-ink-mute: #7d6573;
 	--ps-ink-lift: #4a2b3f;
 	--ps-ink-lift-2: #432638;
 	--ps-active: #ffcf53;
+	--ps-active-pale: #fff6d0;
 	--ps-signal: #ff7143;
 	--ps-link: #b93412;
+	--ps-red-deep: var(--ps-art-red-shade);
 	--ps-forest: #286052;
+	--ps-forest-lit: #3f7f6a;
+	--ps-forest-deep: var(--ps-art-forest-deep);
+	--ps-blue: #3e6fa8;
+	--ps-sky: var(--ps-art-sky);
+	--ps-violet: #5e3f7a;
+	--ps-stone: var(--ps-art-stone);
+	--ps-lamp-on: #4fd06a;
+	--ps-lcd: #cfe8b4;
+	--ps-lcd-ink: #3d4a33;
 	--ps-mint: #badeaa;
 	--ps-peach: #ffbd94;
 	--ps-butter: #ffdf89;
 	--ps-focus: #1665bb;
+
+	/* Ink and highlight at fixed strengths: hairlines, wells, dashed rules, bevels. */
+	--ps-ink-12: color-mix(in srgb, var(--ps-ink) 12%, transparent);
+	--ps-ink-20: color-mix(in srgb, var(--ps-ink) 20%, transparent);
+	--ps-ink-35: color-mix(in srgb, var(--ps-ink) 35%, transparent);
+	--ps-ink-45: color-mix(in srgb, var(--ps-ink) 45%, transparent);
+	--ps-white-20: color-mix(in srgb, var(--ps-white) 20%, transparent);
+	--ps-white-45: color-mix(in srgb, var(--ps-white) 45%, transparent);
 
 	--ps-display: 'Jersey 10', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 	--ps-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--ps-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
 	--ps-rule: 2px;
+	/*
+	 * Elevation. One hard shadow: 4 px down and right in ink, no blur. Everything that casts one uses
+	 * `--ps-drop` (pressables, cards, consoles, housings); a pressed object translates by `--ps-shadow`.
+	 * Moulded keys travel straight down by the same 4 px (`--ps-key`). Wells are inset, never offset out.
+	 */
 	--ps-shadow: 4px;
+	--ps-drop: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	--ps-key: 0 var(--ps-shadow) 0 var(--ps-ink);
+	--ps-well: inset 3px 3px 0 var(--ps-ink-12);
 	--ps-max: 1280px;
 	--ps-gutter: clamp(16px, 3.2vw, 48px);
 	--ps-press: 90ms;
@@ -144,7 +182,7 @@
 /* A pressable object: 2 px ink rule, 4 px hard shadow, presses on activation. */
 .ps-press {
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	transition:
 		transform var(--ps-press) steps(2, end),
 		box-shadow var(--ps-press) steps(2, end),

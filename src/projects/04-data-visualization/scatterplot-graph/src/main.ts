@@ -2,6 +2,7 @@ import { DATASETS, fetchJson } from '../../../../site/datasets';
 // The following Scatterplot chart is inspired by http://bl.ocks.org/weiglemc/6185069
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
+import { colors } from '../../../../site/tokens';
 
 interface RawCyclist {
 	Time: string;
@@ -22,9 +23,9 @@ interface Cyclist extends Omit<RawCyclist, 'Time'> {
 
 const url = DATASETS.cyclists;
 
-const ALLEGED = '#FF7143';
-const CLEAN = '#286052';
-const INK = '#30192A';
+const ALLEGED = colors.signal;
+const CLEAN = colors.forest;
+const INK = colors.ink;
 const groups = { alleged: 'Doping allegations', clean: 'No doping allegations' } as const;
 
 // value accessors, as in the original: x is the year, y the climb time

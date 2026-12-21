@@ -10,9 +10,9 @@
 .dv {
 	position: relative;
 	padding: 24px 28px 22px;
-	background: #fffaf0;
+	background: var(--ps-paper-card);
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	color: var(--ps-ink);
 	font: 400 17px/1.5 var(--ps-sans);
 }
@@ -124,21 +124,21 @@ a.dv-strip__part {
 	background: var(--ps-paper);
 	color: var(--ps-ink);
 	font: 700 15px/1 var(--ps-sans);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 }
 .dv-button:hover {
 	background: var(--ps-active);
 }
 .dv-button:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 .dv-button:disabled {
 	opacity: 0.45;
 	cursor: not-allowed;
 	transform: none;
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 
 /* The plot. */
@@ -173,7 +173,7 @@ a.dv-strip__part {
 	stroke: var(--ps-ink);
 }
 .dv-plot .dv-grid line {
-	stroke: rgb(48 25 42 / 0.12);
+	stroke: var(--ps-ink-12);
 	shape-rendering: crispEdges;
 }
 .dv-plot .dv-grid .domain {
@@ -203,7 +203,7 @@ a.dv-strip__part {
 	background: var(--ps-ink);
 	color: var(--ps-paper);
 	font: 400 14px/1.35 var(--ps-sans);
-	box-shadow: 3px 3px 0 rgb(48 25 42 / 0.35);
+	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink-35);
 	pointer-events: none;
 	visibility: hidden;
 }
@@ -218,7 +218,7 @@ a.dv-strip__part {
 	gap: 4px;
 	margin-top: 16px;
 	padding-top: 12px;
-	border-top: var(--ps-rule) dashed rgb(48 25 42 / 0.35);
+	border-top: var(--ps-rule) dashed var(--ps-ink-35);
 	font: 400 15px/1.45 var(--ps-sans);
 	color: var(--ps-ink-soft);
 }
@@ -246,7 +246,7 @@ a.dv-strip__part {
 	font: 700 15px/1 var(--ps-sans);
 	cursor: pointer;
 	list-style: none;
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 .dv-table summary::-webkit-details-marker {
 	display: none;
@@ -285,7 +285,7 @@ a.dv-strip__part {
 .dv-table th,
 .dv-table td {
 	padding: 6px 12px;
-	border-bottom: 1px solid rgb(48 25 42 / 0.15);
+	border-bottom: 1px solid var(--ps-ink-20);
 	text-align: left;
 	vertical-align: top;
 }

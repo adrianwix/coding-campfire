@@ -6,7 +6,7 @@
 	padding: 18px 20px;
 	background: var(--ps-paper);
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 .lb-card__title {
 	margin: 0;
@@ -55,8 +55,8 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	border-bottom: 18px solid var(--ps-ink);
 	box-shadow:
-		inset 0 -6px 0 #8a4b2a,
-		var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+		inset 0 -6px 0 var(--ps-art-wood),
+		var(--ps-drop);
 }
 .lb-shelf__cat {
 	position: absolute;
@@ -94,12 +94,12 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	color: var(--ps-paper);
 	cursor: pointer;
-	box-shadow: inset 0 10px 0 rgb(48 25 42 / 0.25), inset 0 -14px 0 rgb(48 25 42 / 0.25);
+	box-shadow: inset 0 10px 0 var(--ps-ink-20), inset 0 -14px 0 var(--ps-ink-20);
 }
 .lb-spine--forest { background: var(--ps-forest); }
 .lb-spine--red { background: var(--ps-link); }
-.lb-spine--blue { background: #3e6fa8; }
-.lb-spine--violet { background: #5e3f7a; }
+.lb-spine--blue { background: var(--ps-blue); }
+.lb-spine--violet { background: var(--ps-violet); }
 .lb-spine--orange { background: var(--ps-signal); color: var(--ps-ink); }
 .lb-spine--butter { background: var(--ps-butter); color: var(--ps-ink); }
 .lb-spine:hover {

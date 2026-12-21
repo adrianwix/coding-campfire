@@ -57,8 +57,8 @@
 	max-width: 52ch;
 	padding: 28px 32px 32px;
 	border: var(--ps-rule) solid var(--ps-ink);
-	background: #ffeac4;
-	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	background: var(--ps-paper-deep);
+	box-shadow: var(--ps-drop);
 	color: var(--ps-ink);
 }
 .ps-route-error h2 {
@@ -76,13 +76,13 @@
 	background: var(--ps-signal);
 	color: var(--ps-ink);
 	font: 700 17px/1 var(--ps-sans);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 }
 .ps-route-error__retry:hover {
 	background: var(--ps-active);
 }
 .ps-route-error__retry:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }

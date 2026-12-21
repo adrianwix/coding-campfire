@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { djCat, djCatNod, djDeck, lantern, stationSign, train } from '../../../../site/art/characters';
-import { layoutScene, paintClouds, paintLand, paintSky, px, scene } from '../../../../site/art/landscape';
+import { dusk, layoutScene, paintClouds, paintLand, paintSky, px, scene } from '../../../../site/art/landscape';
 import { paint } from '../../../../site/art/pixels';
 import { Sprite } from '../../../../site/art/Sprite';
 import { useReducedMotion } from '../../../../site/art/useScenery';
-import type { PixelArt } from '../../../../site/art/palette';
+import { palette, type PixelArt } from '../../../../site/art/palette';
 
 const size = (art: PixelArt) => ({ w: Math.max(...art.rows.map(r => r.length)), h: art.rows.length });
 
-const dusk = ['#5B3E7E', '#71488A', '#8A5294', '#A65E98', '#C26C96', '#DB7E8E', '#EE9584', '#F9AF80'];
 const BARS = 6;
 const LEVELS = 9;
 
@@ -60,21 +59,21 @@ export function DjScene({ hit, compact }: { hit: Hit; compact: boolean }) {
 		const ctx = c.getContext('2d')!;
 		const t = size(train);
 		const layout = { ...layoutScene(w, H, t.w, t.h, 0), railY: floorY - 6 };
-		paintSky(ctx, layout, { bands: dusk, sunX: 0.62, sunRise: compact ? 6 : 16, sun: '#FF9A52', sunRing: '#FFC27A', sunRadius: compact ? 9 : 13 });
+		paintSky(ctx, layout, { bands: dusk.skyBands, sunX: 0.62, sunRise: compact ? 6 : 16, sun: dusk.sun, sunRing: dusk.sunRing, sunRadius: compact ? 9 : 13 });
 		paintClouds(ctx, w, Math.round(H * 0.7), 11);
 		paintLand(ctx, layout, 5);
 		// Dusk: fold violet into the land before the lit objects go on.
 		ctx.globalCompositeOperation = 'multiply';
-		ctx.fillStyle = '#D9B3E0';
+		ctx.fillStyle = dusk.haze;
 		ctx.fillRect(0, 0, w, H);
 		ctx.globalCompositeOperation = 'source-over';
 		paint(ctx, train, w - Math.min(t.w, Math.round(w * 0.42)), layout.railY - t.h);
 		// Platform floor: boards with a tactile edge.
 		px(ctx, scene.tactile, 0, floorY, w, 1);
 		px(ctx, scene.ink, 0, floorY + 1, w, 1);
-		px(ctx, '#B98A5C', 0, floorY + 2, w, H - floorY - 2);
-		for (let y = floorY + 4; y < H; y += 3) px(ctx, '#8F6440', 0, y, w, 1);
-		for (let x = 3; x < w; x += 13) px(ctx, '#8F6440', x + ((x / 13) % 2 ? 6 : 0), floorY + 2, 1, H - floorY - 2);
+		px(ctx, dusk.boards, 0, floorY + 2, w, H - floorY - 2);
+		for (let y = floorY + 4; y < H; y += 3) px(ctx, dusk.boardsDark, 0, y, w, 1);
+		for (let x = 3; x < w; x += 13) px(ctx, dusk.boardsDark, x + ((x / 13) % 2 ? 6 : 0), floorY + 2, 1, H - floorY - 2);
 		// Canopy on the left: beam, post, sign and lantern.
 		px(ctx, scene.wallDark, 0, 0, Math.round(w * 0.38), 5);
 		px(ctx, scene.wallLit, 0, 4, Math.round(w * 0.38), 1);
@@ -131,7 +130,7 @@ export function DjScene({ hit, compact }: { hit: Hit; compact: boolean }) {
 			>
 				{levels.flatMap((level, b) =>
 					Array.from({ length: level }, (_, i) => (
-						<rect key={`${b}-${i}`} x={b * 5} y={(LEVELS - 1 - i) * 3} width={4} height={2} fill={i >= LEVELS - 2 ? '#FF7143' : '#FFCF53'} stroke="none" />
+						<rect key={`${b}-${i}`} x={b * 5} y={(LEVELS - 1 - i) * 3} width={4} height={2} fill={i >= LEVELS - 2 ? palette.o : palette.y} stroke="none" />
 					)),
 				)}
 			</svg>

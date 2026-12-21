@@ -41,8 +41,8 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	border-radius: 10px 10px 4px 4px;
 	box-shadow:
-		inset 0 -6px 0 #7a2210,
-		var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+		inset 0 -6px 0 var(--ps-art-red-shade),
+		var(--ps-drop);
 }
 .tel-sign {
 	padding: 2px 12px 4px;
@@ -57,7 +57,7 @@
 	padding: 8px 10px;
 	background: var(--ps-mint);
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: inset 3px 3px 0 rgb(48 25 42 / 0.18);
+	box-shadow: var(--ps-well);
 	font: 400 32px/1.05 var(--ps-display);
 	letter-spacing: 0.06em;
 	text-align: center;
@@ -75,16 +75,16 @@
 .tel-keys i {
 	display: block;
 	height: 18px;
-	background: #a396a4;
+	background: var(--ps-art-stone);
 	border: var(--ps-rule) solid var(--ps-ink);
 	border-radius: 4px;
-	box-shadow: inset 0 -3px 0 #665869;
+	box-shadow: inset 0 -3px 0 var(--ps-art-stone-dark);
 }
 .tel-slot {
 	width: 44px;
 	height: 10px;
 	background: var(--ps-ink);
-	border: var(--ps-rule) solid #fffcf2;
+	border: var(--ps-rule) solid var(--ps-paper-bright);
 	outline: var(--ps-rule) solid var(--ps-ink);
 }
 
@@ -117,7 +117,7 @@
 	border-radius: 0;
 	color: var(--ps-ink);
 	text-align: left;
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 	transition:
 		transform var(--ps-press) steps(2, end),
@@ -133,7 +133,7 @@
 	background: var(--ps-active);
 }
 .tel-ticket:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 .tel-ticket__number {

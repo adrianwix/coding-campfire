@@ -10,7 +10,7 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: 6px 6px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	background: var(--ps-paper);
 }
 
@@ -19,7 +19,7 @@
 	position: relative;
 	overflow: hidden;
 	align-self: stretch;
-	background: #8a4b2a;
+	background: var(--ps-art-wood);
 	border-right: var(--ps-rule) solid var(--ps-ink);
 }
 .pm-window__art {
@@ -107,7 +107,7 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	color: var(--ps-ink);
 	font: 700 22px/1 var(--ps-sans);
-	box-shadow: 4px 4px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 	transition:
 		transform var(--ps-press) steps(2, end),
@@ -131,7 +131,7 @@
 }
 .pm-start:active,
 .pm-reset:active {
-	transform: translate(4px, 4px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: 0 0 0 var(--ps-ink);
 }
 
@@ -229,9 +229,6 @@
 @media (max-width: 640px) {
 	.pm {
 		padding-top: 0;
-	}
-	.pm-panel {
-		box-shadow: 4px 4px 0 var(--ps-ink);
 	}
 	.pm-timer {
 		gap: 14px;
