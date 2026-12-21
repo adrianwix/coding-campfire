@@ -64,6 +64,18 @@ Projects that use MongoDB on Node connect to `MONGO_URI` from their `.env` if it
 a temporary in-memory database, so they run with no setup. Each project's `.env.example` lists its
 variables; the hackathon's Node API needs `ANTHROPIC_API_KEY` for its `/api/analyze` route.
 
+## Deploy
+
+The site is hosted on GitHub Pages at <https://adrianwix.github.io/coding-campfire/>.
+
+- `.github/workflows/deploy.yml` runs on every push to `main` (and by hand via *Run workflow*): `npm ci`, typecheck, tests, then `BASE_URL=/coding-campfire/ npm run build`, and publishes `dist/` with `actions/deploy-pages`.
+- `.github/workflows/ci.yml` runs the same typecheck, tests and build on pull requests, without deploying.
+- The build writes `404.html` (a copy of `index.html`, so a hard reload of a deep link such as `/coding-campfire/drum-machine` still renders the route), `sw.js` (the in-browser backends, scoped to `/coding-campfire/`) and `.nojekyll`.
+
+One-time manual step: in the repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+
+To check a Pages-style build locally: `BASE_URL=/coding-campfire/ npm run build`, then serve `dist/` under `/coding-campfire/` with a static server that answers unknown paths with `404.html` and status 404.
+
 ## JavaScript Algorithms and Data Structures
 
 | Project | Spec |
