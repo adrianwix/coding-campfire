@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { Link, useT } from '../../../../../../site/i18n';
+import { messages } from '../i18n';
 import GenreToDescriptive from '../../shared/genre-to-descriptive';
 import { ObservationWindow } from '../ui/ObservationWindow';
 import { PATHS } from '../paths';
@@ -6,46 +7,46 @@ import { PATHS } from '../paths';
 const TEAM = ['Julien Demarque', 'Ahmed Ihsan Tawfeeq', 'Adrian Wix'];
 
 /** `/video-audio-matcher/`: what the app does, how the words pick a genre, and who built it. */
-const Home = () => (
+const Home = () => {
+	const { t } = useT(messages);
+	return (
 	<div className="vm-page vm-page--home">
 		<section className="vm-intro" aria-labelledby="vm-intro-title">
 			<div className="vm-intro__text">
 				<h2 className="vm-intro__title" id="vm-intro-title">
-					Music that fits your video
+					{t('home.title')}
 				</h2>
 				<p className="vm-intro__lede">
-					Pick a video. Claude looks at six frames from it and names what it sees, and those words choose a genre: dunes and desert lean
-					oriental, coffee and busy streets lean jazz. The jukebox then plays songs of that genre in step with the picture.
+					{t('home.lede')}
 				</p>
 				<div className="vm-intro__actions">
 					<Link className="vm-cta vm-cta--primary" to={PATHS.match}>
-						Match music
+						{t('home.match')}
 					</Link>
 					<Link className="vm-cta" to={PATHS.register}>
-						Register a song
+						{t('home.register')}
 					</Link>
 				</div>
 			</div>
 			<div className="vm-intro__window">
-				<ObservationWindow idle="The view from the observation car" />
+				<ObservationWindow idle={t('home.idle')} />
 			</div>
 		</section>
 
 		<section className="vm-section" aria-labelledby="vm-genres-title">
 			<h2 className="vm-section__title" id="vm-genres-title">
-				How the words pick a genre
+				{t('home.genresTitle')}
 			</h2>
 			<p className="vm-section__lede">
-				Each genre has a list of words. The genre whose list holds the most of what Claude saw is the match. These are the team’s lists from 2018,
-				unchanged.
+				{t('home.genresLede')}
 			</p>
 			<div className="vm-table-wrap">
 				<table className="vm-table">
-					<caption className="ps-visually-hidden">Genres and the words that point to them</caption>
+					<caption className="ps-visually-hidden">{t('home.caption')}</caption>
 					<thead>
 						<tr>
-							<th scope="col">Genre</th>
-							<th scope="col">Words that point to it</th>
+							<th scope="col">{t('home.colGenre')}</th>
+							<th scope="col">{t('home.colWords')}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -62,12 +63,11 @@ const Home = () => (
 
 		<section className="vm-section vm-crew" aria-labelledby="vm-crew-title">
 			<h2 className="vm-section__title" id="vm-crew-title">
-				The crew
+				{t('home.crewTitle')}
 			</h2>
 			<div className="vm-crew__body">
 				<p>
-					Built in November 2018 for freeCodeCamp’s JAMstack Hackathon by team Haptreyscorwix, and winner of first place and the Clarifai sponsor
-					prize:
+					{t('home.crewIntro')}
 				</p>
 				<ul className="vm-crew__list">
 					{TEAM.map(name => (
@@ -75,12 +75,12 @@ const Home = () => (
 					))}
 				</ul>
 				<p>
-					In 2018 Clarifai tagged the frames and Hasura kept the songs. Both are gone from this version: Claude Haiku 5.5 now names what it sees, and
-					the songs live in a small database in your browser.
+					{t('home.crewNote')}
 				</p>
 			</div>
 		</section>
 	</div>
-);
+	);
+};
 
 export default Home;

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useT, type Formatters, type Translator } from '../../../../../../site/i18n';
+import { messages } from '../i18n';
 import { Console, DepartureBoard, Field, PressButton, SourceTag, StatusLamp, TextInput, type BoardRow } from '../../../../../../site/kit';
 import { Sprite } from '../../../../../../site/art/Sprite';
 import { useReducedMotion } from '../../../../../../site/art/useScenery';
@@ -17,7 +19,7 @@ type Mode = 'recorded' | 'live';
 
 interface Source {
 	src: string;
-	/** "Demo clip: Dunes", "Your file: holiday.mp4", "Link: https://…" */
+	/** "Demo clip: Dunes", "Your file: holiday.mp4", "Link: https://…", already in the page's language. */
 	label: string;
 }
 
@@ -33,35 +35,37 @@ interface Problem {
 }
 
 /** Turns a failed run into what happened and how to fix it. The key is never part of any message. */
-function problemFrom(err: unknown): Problem {
+type T = Translator<typeof messages.en>['t'];
+
+function problemFrom(err: unknown, t: T): Problem {
 	const code = (err as { code?: string } | null)?.code;
 	const message = err instanceof Error ? err.message : String(err);
 	switch (code) {
 		case 'auth':
 			return {
 				field: 'key',
-				title: 'Anthropic didn’t accept this key.',
-				fix: 'Check that you pasted the whole key (it starts with sk-ant-) and that it is still active in the Anthropic Console, then try again.',
+				title: t('problem.authTitle'),
+				fix: t('problem.authFix'),
 			};
 		case 'rate_limit':
 			return {
 				field: 'none',
-				title: 'This key has hit its rate limit.',
-				fix: 'Wait a minute, then press Match music again.',
+				title: t('problem.rateTitle'),
+				fix: t('problem.rateFix'),
 			};
 		case 'network':
 			return {
 				field: 'none',
-				title: 'Anthropic’s API couldn’t be reached.',
-				fix: 'Check your connection, or an extension that blocks api.anthropic.com, then try again.',
+				title: t('problem.networkTitle'),
+				fix: t('problem.networkFix'),
 			};
 		case 'input':
-			return { field: 'video', title: 'These frames couldn’t be sent.', fix: 'Try another video.', detail: message };
+			return { field: 'video', title: t('problem.inputTitle'), fix: t('problem.inputFix'), detail: message };
 		default:
 			return {
 				field: 'none',
-				title: 'Anthropic’s API answered with an error.',
-				fix: 'Try again in a moment. If it keeps happening, try another video.',
+				title: t('problem.otherTitle'),
+				fix: t('problem.otherFix'),
 				detail: message,
 			};
 	}
@@ -75,22 +79,23 @@ interface Analysis {
 }
 
 /** The result board: the genre, the words that chose it, and the frame count. */
-function analysisRows(a: Analysis): BoardRow[] {
+function analysisRows(a: Analysis, t: T, format: Formatters): BoardRow[] {
 	const words = matchedWords(a.result, a.genre);
 	const rows: BoardRow[] = [
-		{ label: 'Genre', value: a.genre === NO_MATCH ? 'No match' : a.genre, tone: a.genre === NO_MATCH ? 'warn' : 'ok' },
-		{ label: 'Because of', value: words.length ? words.join(', ') : 'none of the genre words' },
-		{ label: 'Frames', value: String(a.result.frames.length), mono: true },
+		{ label: t('board.genre'), value: a.genre === NO_MATCH ? t('board.noMatch') : a.genre, tone: a.genre === NO_MATCH ? 'warn' : 'ok' },
+		{ label: t('board.because'), value: words.length ? words.join(', ') : t('board.noWordsRow') },
+		{ label: t('board.frames'), value: format.number(a.result.frames.length), mono: true },
 	];
-	if (a.model) rows.push({ label: 'Model', value: a.model, mono: true });
-	if (a.recordedAt) rows.push({ label: 'Recorded', value: a.recordedAt, mono: true });
+	if (a.model) rows.push({ label: t('board.model'), value: a.model, mono: true });
+	if (a.recordedAt) rows.push({ label: t('board.recorded'), value: a.recordedAt, mono: true });
 	return rows;
 }
 
 function Seen({ analysis }: { analysis: Analysis }) {
+	const { t } = useT(messages);
 	return (
 		<details className="vm-seen">
-			<summary>Everything Claude saw</summary>
+			<summary>{t('board.seen')}</summary>
 			<p>{reduceAPIresponseToOneArray(analysis.result).join(', ')}</p>
 		</details>
 	);
@@ -98,15 +103,16 @@ function Seen({ analysis }: { analysis: Analysis }) {
 
 /** The two-way switch at the top of the car: Recorded demo or Use your own key. */
 function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+	const { t } = useT(messages);
 	return (
-		<div className="vm-switch" role="group" aria-label="Mode">
+		<div className="vm-switch" role="group" aria-label={t('mode.label')}>
 			<button type="button" id="mode-recorded" className="vm-switch__side" aria-pressed={mode === 'recorded'} onClick={() => onChange('recorded')}>
-				<span className="vm-switch__name">Recorded demo</span>
-				<span className="vm-switch__sub">Nothing is sent anywhere</span>
+				<span className="vm-switch__name">{t('mode.recorded')}</span>
+				<span className="vm-switch__sub">{t('mode.recordedSub')}</span>
 			</button>
 			<button type="button" id="mode-live" className="vm-switch__side" aria-pressed={mode === 'live'} onClick={() => onChange('live')}>
-				<span className="vm-switch__name">Use your own key</span>
-				<span className="vm-switch__sub">Claude looks at your video</span>
+				<span className="vm-switch__name">{t('mode.live')}</span>
+				<span className="vm-switch__sub">{t('mode.liveSub')}</span>
 			</button>
 		</div>
 	);
@@ -114,15 +120,16 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
 
 /** A demo clip as a film-strip ticket. */
 function ClipTicket({ clip, chosen, onChoose, verb }: { clip: Clip; chosen: boolean; onChoose: () => void; verb: string }) {
+	const { t } = useT(messages);
 	return (
 		<button type="button" className="vm-clip" aria-pressed={chosen} onClick={onChoose}>
 			<Sprite art={clipArt[clip.id]} scale={3} className="vm-clip__art" />
 			<span className="vm-clip__text">
 				<span className="vm-clip__name">
 					<span className="ps-visually-hidden">{verb} </span>
-					{clip.name}
+					{t(`clips.${clip.id}.name`)}
 				</span>
-				<span className="vm-clip__scene">{clip.scene}</span>
+				<span className="vm-clip__scene">{t(`clips.${clip.id}.scene`)}</span>
 			</span>
 			<span className="vm-clip__length">
 				<span className="ps-visually-hidden">, </span>
@@ -133,6 +140,7 @@ function ClipTicket({ clip, chosen, onChoose, verb }: { clip: Clip; chosen: bool
 }
 
 const Match = () => {
+	const { t, rich, format } = useT(messages);
 	const { play } = useSound();
 	const reduced = useReducedMotion();
 	const windowRef = useRef<WindowHandle>(null);
@@ -226,30 +234,30 @@ const Match = () => {
 		e.preventDefault();
 		const url = link.trim();
 		if (!/^https?:\/\/\S+$/i.test(url)) {
-			setProblem({ field: 'video', title: 'That isn’t a video link.', fix: 'Paste a full address starting with https://, for a video file such as .mp4.' });
+			setProblem({ field: 'video', title: t('problem.notLinkTitle'), fix: t('problem.notLinkFix') });
 			urlRef.current?.focus();
 			return;
 		}
-		chooseSource({ src: url, label: `Link: ${url}` });
+		chooseSource({ src: url, label: t('match.linkLabel', { url }) });
 	};
 
 	const onFile = (file: File | undefined) => {
 		if (!file) return;
 		if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
 		objectUrl.current = URL.createObjectURL(file);
-		chooseSource({ src: objectUrl.current, label: `Your file: ${file.name}` });
+		chooseSource({ src: objectUrl.current, label: t('match.fileLabel', { name: file.name }) });
 	};
 
 	// Your own key: six frames are grabbed in this tab and sent, with the key, to Anthropic's API only.
 	const matchMusic = async () => {
 		const key = apiKey.trim();
 		if (!key) {
-			setProblem({ field: 'key', title: 'Paste your Anthropic API key first.', fix: 'You can create one in the Anthropic Console.' });
+			setProblem({ field: 'key', title: t('problem.noKeyTitle'), fix: t('problem.noKeyFix') });
 			keyRef.current?.focus();
 			return;
 		}
 		if (!source) {
-			setProblem({ field: 'video', title: 'Choose a video first.', fix: 'Pick a demo clip, paste a link or upload a file.' });
+			setProblem({ field: 'video', title: t('problem.noVideoTitle'), fix: t('problem.noVideoFix') });
 			return;
 		}
 		const id = ++run.current;
@@ -266,7 +274,7 @@ const Match = () => {
 			grabbed = await grabFrames(source.src);
 		} catch (err) {
 			if (id !== run.current) return;
-			setProblem({ field: 'video', title: 'This video couldn’t be read.', fix: err instanceof Error ? err.message : String(err) });
+			setProblem({ field: 'video', title: t('problem.unreadableTitle'), fix: err instanceof Error ? err.message : String(err) });
 			setPhase('error');
 			return;
 		}
@@ -279,7 +287,7 @@ const Match = () => {
 			try {
 				({ analyzeWithKey } = await import('../analyze-browser'));
 			} catch {
-				throw Object.assign(new Error('The Claude client could not be loaded.'), { code: 'network' });
+				throw Object.assign(new Error(t('problem.clientLoad')), { code: 'network' });
 			}
 			const result = await analyzeWithKey(key, grabbed);
 			if (id !== run.current) return;
@@ -291,7 +299,7 @@ const Match = () => {
 			play('bell');
 		} catch (err) {
 			if (id !== run.current) return;
-			setProblem(problemFrom(err));
+			setProblem(problemFrom(err, t));
 			setPhase('error');
 		}
 	};
@@ -304,7 +312,8 @@ const Match = () => {
 
 	const busy = phase === 'frames' || phase === 'asking';
 	const video = mode === 'recorded' ? clip?.url : source?.src;
-	const videoLabel = mode === 'recorded' ? (clip ? `Demo clip: ${clip.name}` : undefined) : source?.label;
+	const videoLabel = mode === 'recorded' ? (clip ? t('match.clipLabel', { name: t(`clips.${clip.id}.name`) }) : undefined) : source?.label;
+	const clipName = (c: Clip) => t(`clips.${c.id}.name`);
 	const keyProblem = problem?.field === 'key' ? problem : null;
 	const videoProblem = problem?.field === 'video' ? problem : null;
 	const otherProblem = problem?.field === 'none' ? problem : null;
@@ -313,16 +322,16 @@ const Match = () => {
 		<div className="vm-page vm-page--match">
 			<ModeSwitch mode={mode} onChange={switchMode} />
 
-			<Console title="Observation car" aside={<SourceTag source={mode === 'recorded' ? 'recorded' : 'own-key'} />} className="vm-car">
+			<Console title={t('match.console')} aside={<SourceTag source={mode === 'recorded' ? 'recorded' : 'own-key'} />} className="vm-car">
 				<div className="vm-car__grid">
 					<div className="vm-car__controls">
 						{mode === 'recorded' ? (
 							<div id="recorded-panel" className="vm-panel">
-								<p className="vm-lede">Pick one of the team’s 2018 demo clips to roll it in the window. Nothing leaves this page.</p>
-								<ul className="vm-clips" aria-label="Demo clips">
+								<p className="vm-lede">{t('match.recordedLede')}</p>
+								<ul className="vm-clips" aria-label={t('clips.label')}>
 									{DEMO_CLIPS.map(c => (
 										<li key={c.file}>
-											<ClipTicket clip={c} chosen={clip?.file === c.file} onChoose={() => chooseClip(c)} verb="Play" />
+											<ClipTicket clip={c} chosen={clip?.file === c.file} onChoose={() => chooseClip(c)} verb={t('clips.play')} />
 										</li>
 									))}
 								</ul>
@@ -331,7 +340,7 @@ const Match = () => {
 							<div id="live-panel" className="vm-panel">
 								<div className={`ps-k-field vm-key ${keyProblem ? 'is-invalid' : ''}`}>
 									<label className="ps-k-field__label" htmlFor="api-key">
-										Your Anthropic API key
+										{t('match.keyLabel')}
 									</label>
 									<div className="vm-key__row">
 										<input
@@ -357,13 +366,12 @@ const Match = () => {
 											}}
 										/>
 										<button type="button" className="vm-key__show" aria-pressed={showKey} onClick={() => setShowKey(s => !s)}>
-											{showKey ? 'Hide' : 'Show'}
-											<span className="ps-visually-hidden"> key</span>
+											{showKey ? t('match.hide') : t('match.show')}
+											<span className="ps-visually-hidden">{t('match.keyWord')}</span>
 										</button>
 									</div>
 									<p className="vm-declaration" id="key-declaration">
-										<strong>Your key stays in this browser tab.</strong> It goes only to Anthropic’s API (api.anthropic.com), and it is never
-										stored or logged: not in local storage, cookies or the address bar. It is cleared when you leave or reload this page.
+										{rich('match.declaration', { strong: c => <strong>{c}</strong> })}
 									</p>
 									{keyProblem && (
 										<p className="ps-k-field__error" id="key-error" role="alert">
@@ -376,21 +384,21 @@ const Match = () => {
 								</div>
 
 								<fieldset className="vm-source" aria-describedby={videoProblem ? 'video-error' : undefined}>
-									<legend className="ps-k-field__label">The video</legend>
-									<ul className="vm-clips vm-clips--compact" aria-label="Demo clips">
+									<legend className="ps-k-field__label">{t('match.video')}</legend>
+									<ul className="vm-clips vm-clips--compact" aria-label={t('clips.label')}>
 										{DEMO_CLIPS.map(c => (
 											<li key={c.file}>
 												<ClipTicket
 													clip={c}
 													chosen={source?.src === c.url}
-													onChoose={() => chooseSource({ src: c.url, label: `Demo clip: ${c.name}` })}
-													verb="Use"
+													onChoose={() => chooseSource({ src: c.url, label: t('match.clipLabel', { name: clipName(c) }) })}
+													verb={t('clips.use')}
 												/>
 											</li>
 										))}
 									</ul>
 									<form className="vm-link" onSubmit={onLink} noValidate>
-										<Field id="video-url" label="Or a link to a video" hint="The video host must allow cross-origin access, or the frames can’t be read.">
+										<Field id="video-url" label={t('match.linkField')} hint={t('match.linkHint')}>
 											{p => (
 												<TextInput
 													{...p}
@@ -406,7 +414,7 @@ const Match = () => {
 												/>
 											)}
 										</Field>
-										<PressButton type="submit">Load link</PressButton>
+										<PressButton type="submit">{t('match.loadLink')}</PressButton>
 									</form>
 									<div className="vm-upload">
 										<input
@@ -421,8 +429,8 @@ const Match = () => {
 												e.target.value = '';
 											}}
 										/>
-										<PressButton onClick={() => fileRef.current?.click()}>Upload a video file</PressButton>
-										<p className="vm-upload__note">The file stays on your computer; only six frames from it are sent.</p>
+										<PressButton onClick={() => fileRef.current?.click()}>{t('match.upload')}</PressButton>
+										<p className="vm-upload__note">{t('match.uploadNote')}</p>
 									</div>
 									{videoProblem && (
 										<p className="ps-k-field__error vm-source__error" id="video-error" role="alert">
@@ -437,9 +445,9 @@ const Match = () => {
 
 								<div className="vm-go">
 									<PressButton variant="primary" id="match-music" busy={busy} onClick={() => void matchMusic()}>
-										Match music
+										{t('match.go')}
 									</PressButton>
-									<p className="vm-go__chosen">{source ? source.label : 'No video chosen yet'}</p>
+									<p className="vm-go__chosen">{source ? source.label : t('match.noVideo')}</p>
 								</div>
 							</div>
 						)}
@@ -458,7 +466,7 @@ const Match = () => {
 								setAudioState('stopped');
 							}}
 							onAudioState={setAudioState}
-							idle={mode === 'recorded' ? 'Choose a clip to roll the film' : 'Choose a video to roll the film'}
+							idle={mode === 'recorded' ? t('match.idleRecorded') : t('match.idleLive')}
 						/>
 
 						{mode === 'live' && (
@@ -466,17 +474,17 @@ const Match = () => {
 								{phase !== 'idle' && (phase !== 'error' || frames.length > 0) && <FrameStrip frames={frames} />}
 								<div className="vm-run__status" aria-live="polite">
 									{phase === 'frames' ? (
-										<StatusLamp state="working">Grabbing 6 frames from the video…</StatusLamp>
+										<StatusLamp state="working">{t('match.grabbing')}</StatusLamp>
 									) : phase === 'asking' ? (
-										<StatusLamp state="working">Looking at {frames.length} frames…</StatusLamp>
+										<StatusLamp state="working">{t('match.asking', { count: frames.length })}</StatusLamp>
 									) : phase === 'done' && analysis ? (
 										<StatusLamp state={analysis.genre === NO_MATCH ? 'warn' : 'ok'}>
-											{analysis.genre === NO_MATCH ? 'No genre matched' : `Matched: ${analysis.genre}`}
+											{analysis.genre === NO_MATCH ? t('match.noGenre') : t('match.matched', { genre: analysis.genre })}
 										</StatusLamp>
 									) : phase === 'error' ? (
-										<StatusLamp state="error">Didn’t work: {problem?.title}</StatusLamp>
+										<StatusLamp state="error">{t('match.failed', { title: problem?.title ?? '' })}</StatusLamp>
 									) : (
-										<StatusLamp state="idle">Ready when you are</StatusLamp>
+										<StatusLamp state="idle">{t('match.ready')}</StatusLamp>
 									)}
 								</div>
 							</div>
@@ -493,32 +501,34 @@ const Match = () => {
 						{mode === 'recorded' ? (
 							analysis ? (
 								<div className="vm-result" id="recorded-info">
-									<DepartureBoard title="Recorded analysis" rows={analysisRows(analysis)} flipKey={clip?.file} />
+									<DepartureBoard title={t('match.recordedTitle')} rows={analysisRows(analysis, t, format)} flipKey={clip?.file} />
 									<Seen analysis={analysis} />
 								</div>
 							) : (
 								<div className="vm-logbook" id={RECORDED.length === 0 ? 'no-recorded' : 'recorded-missing'}>
-									<p className="vm-logbook__stamp">No recording on file</p>
+									<p className="vm-logbook__stamp">{t('match.noRecording')}</p>
 									<p className="vm-logbook__text">
 										{RECORDED.length === 0
-											? 'The team’s 2018 analyses weren’t kept, and this page won’t invent one. The clips still play, and the jukebox plays along.'
-											: `No analysis was saved for ${clip?.name ?? 'this clip'}. It still plays, and the jukebox plays along.`}
+											? t('match.noneKept')
+											: t('match.noneSaved', { name: clip ? clipName(clip) : t('match.thisClip') })}
 									</p>
 									<p className="vm-logbook__text">
-										To watch Claude analyse a clip,{' '}
-										<button type="button" className="vm-inline-link" onClick={() => switchMode('live')}>
-											use your own key
-										</button>
-										.
+										{rich('match.tryLive', {
+											link: c => (
+												<button type="button" className="vm-inline-link" onClick={() => switchMode('live')}>
+													{c}
+												</button>
+											),
+										})}
 									</p>
 								</div>
 							)
 						) : analysis ? (
 							<div className="vm-result" id="live-result">
-								<DepartureBoard title="Claude’s match" rows={analysisRows(analysis)} flipKey={runId} />
+								<DepartureBoard title={t('match.liveTitle')} rows={analysisRows(analysis, t, format)} flipKey={runId} />
 								<Seen analysis={analysis} />
 								{analysis.genre === NO_MATCH && (
-									<p className="vm-note">None of the words Claude saw are on a genre’s list. Choose a genre in the jukebox yourself.</p>
+									<p className="vm-note">{t('match.noWords')}</p>
 								)}
 							</div>
 						) : null}
