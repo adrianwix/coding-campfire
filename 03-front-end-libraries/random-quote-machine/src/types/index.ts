@@ -1,13 +1,8 @@
 export interface Quote {
-	ID: number
-	title: string
-	content: string
-	link: string
-	custom_meta?: {
-		Source: string
-	}
+	quote: string
+	author: string
 }
 
-export interface dangerouslySetInnerHTML {
-	__html: string
+export interface QuotesResponse {
+	quotes: Quote[]
 }

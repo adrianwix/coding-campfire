@@ -1,70 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faTwitterSquare } from '@fortawesome/free-brands-svg-icons'
-import type { Quote, dangerouslySetInnerHTML } from './types';
+import type { Quote, QuotesResponse } from './types';
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.sass';
 
+const QUOTES_URL = "https://gist.githubusercontent.com/camperbot/5a022b72e96c4c9585c32bf6a75f62d9/raw/e3c6895ce42069f0ee7e991229064f167fe8ccdc/quotes.json";
+
+/**
+ * @description Pick a random quote, avoiding the current one when possible
+ */
+function pickRandom(quotes: Quote[], current: Quote | null): Quote | null {
+	const candidates = quotes.length > 1 ? quotes.filter(q => q !== current) : quotes;
+	return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+}
+
+/**
+ * @description Construct the url to tweet the Quote
+ */
+function getTwitterUrl(quote: Quote | null): string {
+	if (!quote) return '';
+	return `https://twitter.com/intent/tweet?text=${encodeURIComponent(`"${quote.quote}" ${quote.author}`)}`;
+}
 
 const App: React.FC = () => {
+	const [quotes, setQuotes] = useState<Quote[]>([]);
 	const [quote, setQuote] = useState<Quote | null>(null);
-	const url: string = "https://quotesondesign.com/wp-json/posts?filter[orderby]=rand&filter[posts_per_page]=1&callback=";
+	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
-		getQuote();
+		const controller = new AbortController();
+		fetch(QUOTES_URL, { signal: controller.signal })
+			.then(res => {
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				return res.json() as Promise<QuotesResponse>;
+			})
+			.then(data => {
+				setQuotes(data.quotes);
+				setQuote(pickRandom(data.quotes, null));
+			})
+			.catch(err => {
+				if (err.name !== 'AbortError') setError('Could not load quotes. Please try again later.');
+			});
+		return () => controller.abort();
 	}, [])
-
-	/**
-	 * @description API request to https://quotesondesign.com and set Quote using the result
-	 */
-	async function getQuote(): Promise<void> {
-		const response = await fetch(url, { cache: 'no-store' });
-		const data: Quote[] = await response.json();
-		setQuote(data[0]);
-	}
-
-	/**
-	 * @description Return quote's Source if availabe
-	 * @param quote 
-	 */
-	function getSource(quote: Quote | null): dangerouslySetInnerHTML {
-		if (quote &&
-			typeof quote.custom_meta !== 'undefined' &&
-			typeof quote.custom_meta.Source !== 'undefined' &&
-			quote.custom_meta.Source) {
-			return { __html: quote.custom_meta.Source }
-		} else {
-			return { __html: '' }
-		}
-	}
-
-	/**
-	 * @description Contruct the url to tweet the Quote
-	 * @param quote 
-	 */
-	function getTwitterUrl(quote: Quote | null): string {
-		if (quote) {
-			let content = quote.content.replace(/<[^>]*>/g, "");
-			return `https://twitter.com/intent/tweet?text=${quote.title}.${content}`
-		} else {
-			return '';
-		}
-
-	}
 
 	return (
 		<div className="container">
 			<div className="row">
 				<div id="quote-box" className="col-md-6 mx-auto box">
 
-					<h3 id="author" dangerouslySetInnerHTML={{ __html: quote ? quote.title : '' }}></h3>
+					{error && <p id="error">{error}</p>}
 
-					<p id="text" dangerouslySetInnerHTML={{ __html: quote ? quote.content : '' }}></p>
+					<h3 id="author">{quote?.author}</h3>
 
-					<p>
-						<cite id="quote-source" dangerouslySetInnerHTML={getSource(quote)}>
-						</cite>
-					</p>
+					<p id="text">{quote?.quote}</p>
 
 					<a id="tweet-quote"
 						className="twitter-share-button"
@@ -74,7 +64,7 @@ const App: React.FC = () => {
 						<FontAwesomeIcon icon={faTwitterSquare} />
 					</a>
 
-					<button id="new-quote" className="btn" onClick={() => getQuote()}> New Quote</button>
+					<button id="new-quote" className="btn" onClick={() => setQuote(pickRandom(quotes, quote))}> New Quote</button>
 				</div>
 			</div>
 		</div >
