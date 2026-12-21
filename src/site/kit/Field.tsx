@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useId, type ComponentProps, type ReactNode, type SelectHTMLAttributes } from 'react';
 import './kit.css';
 
 export interface FieldControlProps {
@@ -55,11 +55,11 @@ export function Field({ label, hint, error, id, className = '', children }: Fiel
 }
 
 /** Single-line input with the ink rule and yellow focus face. Pass `mono` for codes, numbers and URLs. */
-export function TextInput({ mono, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & { mono?: boolean }) {
+export function TextInput({ mono, className = '', ...props }: ComponentProps<'input'> & { mono?: boolean }) {
 	return <input className={`ps-k-input ${mono ? 'ps-k-input--mono' : ''} ${className}`} {...props} />;
 }
 
-export function TextArea({ mono, className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { mono?: boolean }) {
+export function TextArea({ mono, className = '', ...props }: ComponentProps<'textarea'> & { mono?: boolean }) {
 	return <textarea className={`ps-k-input ps-k-textarea ${mono ? 'ps-k-input--mono' : ''} ${className}`} {...props} />;
 }
 
