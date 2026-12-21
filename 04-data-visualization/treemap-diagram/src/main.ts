@@ -1,30 +1,42 @@
-(async function() {
+import * as d3 from 'd3';
+import 'd3-transition'; // side-effect import: adds selection.transition() (not retained by tree-shaking via the d3 namespace)
+import './main.css';
+
+interface GameNode {
+	name: string;
+	category?: string;
+	value?: number;
+	children?: GameNode[];
+	id?: string;
+}
+
+(async function () {
 	const width = innerWidth - 60;
-	// const width = 960;
 	const height = Math.round(innerWidth / 1.9);
-	// const height = 570;
 
+	// The original cdn.rawgit.com URL (a80ce8f9 of testable-projects-fcc) is dead; same commit on raw.githubusercontent.com
 	const VIDEO_GAMES =
-		"https://cdn.rawgit.com/freeCodeCamp/testable-projects-fcc/a80ce8f9/src/data/tree_map/video-game-sales-data.json";
+		"https://raw.githubusercontent.com/freeCodeCamp/testable-projects-fcc/a80ce8f9/src/data/tree_map/video-game-sales-data.json";
 
-	const data = await d3.json(VIDEO_GAMES).catch(e => console.log(e));
+	const data = await d3.json<GameNode>(VIDEO_GAMES).catch(e => console.log(e));
+	if (!data) return;
 
 	const color = d3.scaleOrdinal(d3.schemeCategory10);
 
 	const root = d3
 		.hierarchy(data)
-		.sum(d => d.value)
-		.sort((a, b) => b.height - a.height || b.value - a.value)
+		.sum(d => d.value ?? 0)
+		.sort((a, b) => b.height - a.height || (b.value ?? 0) - (a.value ?? 0))
 		.eachBefore(d => {
 			d.data.id = (d.parent ? d.parent.data.id + "." : "") + d.data.name;
 		});
 
 	const treemapLayout = d3
-		.treemap()
+		.treemap<GameNode>()
 		.size([width, height])
 		.paddingOuter(2);
 
-	treemapLayout(root);
+	const laidOut = treemapLayout(root);
 
 	const tooltip = d3
 		.select("#chart")
@@ -38,14 +50,14 @@
 		.attr("width", width)
 		.attr("height", height)
 		.selectAll("g")
-		.data(root.leaves())
+		.data(laidOut.leaves())
 		.enter()
 		.append("g")
 		.attr("transform", d => `translate(${d.x0}, ${d.y0})`)
 		.attr("data-name", d => d.data.name)
-		.attr("data-category", d => d.data.category)
-		.attr("data-value", d => d.data.value)
-		.on("mouseover", function(d) {
+		.attr("data-category", d => d.data.category ?? null)
+		.attr("data-value", d => d.data.value ?? null)
+		.on("mouseover", function (event: MouseEvent, d) {
 			tooltip
 				.transition()
 				.duration(200)
@@ -57,11 +69,11 @@
 						d.data.value
 					}`
 				)
-				.style("left", d3.event.pageX + 5 + "px")
-				.style("top", d3.event.pageY - 28 + "px")
-				.attr("data-value", d.data.value);
+				.style("left", event.pageX + 5 + "px")
+				.style("top", event.pageY - 28 + "px")
+				.attr("data-value", d.data.value ?? null);
 		})
-		.on("mouseout", function(d) {
+		.on("mouseout", function () {
 			tooltip
 				.transition()
 				.duration(0)
@@ -71,14 +83,14 @@
 
 	nodes
 		.append("rect")
-		.attr("id", d => d.data.id)
+		.attr("id", d => d.data.id ?? null)
 		.attr("class", "tile")
 		.attr("width", d => d.x1 - d.x0)
 		.attr("height", d => d.y1 - d.y0)
 		.attr("data-name", d => d.data.name)
-		.attr("data-category", d => d.data.category)
-		.attr("data-value", d => d.data.value)
-		.attr("fill", d => color(d.data.category));
+		.attr("data-category", d => d.data.category ?? null)
+		.attr("data-value", d => d.data.value ?? null)
+		.attr("fill", d => color(d.data.category ?? ""));
 
 	nodes
 		.append("text")
@@ -88,12 +100,10 @@
 		.enter()
 		.append("tspan")
 		.attr("x", 4)
-		.attr("y", function(d, i) {
-			return 13 + i * 10;
-		})
+		.attr("y", (_d, i) => 13 + i * 10)
 		.text(d => d);
 
-	const categoriesRepeated = root.leaves().map(nodes => nodes.data.category);
+	const categoriesRepeated = laidOut.leaves().map(node => node.data.category ?? "");
 	const categories = categoriesRepeated.filter(
 		(category, index, self) => self.indexOf(category) === index
 	);
@@ -105,11 +115,11 @@
 	const LEGEND_V_SPACING = 10;
 	const LEGEND_TEXT_X_OFFSET = 3;
 	const LEGEND_TEXT_Y_OFFSET = -2;
-	var legendElemsPerRow = Math.floor(LEGEND_WIDTH / LEGEND_H_SPACING);
+	const legendElemsPerRow = Math.floor(LEGEND_WIDTH / LEGEND_H_SPACING);
 
 	const legend = d3.select("#legend");
 
-	var legendElem = legend
+	const legendElem = legend
 		.append("svg")
 		.attr("width", LEGEND_WIDTH)
 		.attr("transform", "translate(60," + LEGEND_OFFSET + ")")
@@ -119,7 +129,7 @@
 		.append("g")
 		.attr(
 			"transform",
-			(d, i) =>
+			(_d, i) =>
 				`translate(${(i % legendElemsPerRow) * LEGEND_H_SPACING}, ${Math.floor(
 					i / legendElemsPerRow
 				) *

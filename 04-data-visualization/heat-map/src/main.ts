@@ -1,9 +1,24 @@
-(async function() {
+import * as d3 from 'd3';
+import 'd3-transition'; // side-effect import: adds selection.transition() (not retained by tree-shaking via the d3 namespace)
+import './main.css';
+
+interface MonthlyVariance {
+	year: number;
+	month: number;
+	variance: number;
+}
+
+interface GlobalTemperature {
+	baseTemperature: number;
+	monthlyVariance: MonthlyVariance[];
+}
+
+(async function () {
 	const url =
 		"https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json";
-	const { baseTemperature, monthlyVariance } = await d3
-		.json(url)
-		.catch(e => console.log(e));
+	const loaded = await d3.json<GlobalTemperature>(url).catch(e => console.log(e));
+	if (!loaded) return;
+	const { baseTemperature, monthlyVariance } = loaded;
 
 	const margin = { top: 50, right: 50, bottom: 100, left: 60 };
 	const innerWidth = window.innerWidth;
@@ -14,17 +29,17 @@
 	const legendCellWidth = legendWidth / 11;
 
 	const variances = monthlyVariance.map(x => baseTemperature + x.variance);
-	const minTemp = d3.min(variances);
-	const maxTemp = d3.max(variances);
+	const minTemp = d3.min(variances)!;
+	const maxTemp = d3.max(variances)!;
 
-	function getMonth(month) {
-		let date = new Date(0);
+	function getMonth(month: number): string {
+		const date = new Date(0);
 		date.setUTCMonth(month - 1);
 		return d3.utcFormat("%B")(date);
 	}
 
 	//heading
-	var heading = d3
+	const heading = d3
 		.select("#chart")
 		.append("div")
 		.attr("class", "header");
@@ -51,7 +66,7 @@
 		);
 
 	// Create SVG
-	let svg = d3
+	const svg = d3
 		.select("#chart")
 		.append("svg")
 		.attr("width", width)
@@ -59,23 +74,19 @@
 		.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
 	// X
-	let xValue = x => x.year;
+	const xValue = (x: MonthlyVariance) => x.year;
 
-	let xScale = d3
-		.scaleBand()
+	const xScale = d3
+		.scaleBand<number>()
 		.domain(monthlyVariance.map(x => xValue(x)))
 		.rangeRound([0, width])
 		.align(0.1);
 
-	let xAxis = d3
+	const xAxis = d3
 		.axisBottom(xScale)
-		.tickValues(
-			xScale.domain().filter(function(year) {
-				return year % 10 === 0;
-			})
-		)
-		.tickFormat(function(year) {
-			let date = new Date(0);
+		.tickValues(xScale.domain().filter(year => year % 10 === 0))
+		.tickFormat(year => {
+			const date = new Date(0);
 			date.setUTCFullYear(year);
 			return d3.utcFormat("%Y")(date);
 		});
@@ -86,14 +97,14 @@
 		.attr("id", "x-axis")
 		.attr("transform", `translate(${margin.left} ,${height + margin.top})`);
 
-	let yValue = y => y.month;
+	const yValue = (y: MonthlyVariance) => y.month;
 
-	let yScale = d3
-		.scaleBand()
+	const yScale = d3
+		.scaleBand<number>()
 		.domain(monthlyVariance.map(x => yValue(x)))
 		.rangeRound([0, height]);
 
-	let yAxis = d3.axisLeft(yScale).tickFormat(month => getMonth(month));
+	const yAxis = d3.axisLeft(yScale).tickFormat(month => getMonth(month));
 
 	svg
 		.append("g")
@@ -102,10 +113,18 @@
 		.attr("transform", `translate(${margin.left} ,${margin.top})`);
 
 	// Scale color
-	let colorScale = d3
+	const colorScale = d3
 		.scaleLinear()
 		.range([1, 0])
 		.domain([minTemp, maxTemp]);
+
+	// Add the tooltip area to the webpage
+	const tooltip = d3
+		.select("body")
+		.append("div")
+		.attr("class", "tooltip")
+		.attr("id", "tooltip")
+		.style("opacity", 0);
 
 	// Rects
 	svg
@@ -117,33 +136,15 @@
 		.enter()
 		.append("rect")
 		.attr("class", "cell")
-		.attr("data-month", function(d) {
-			return d.month - 1;
-		})
-		.attr("data-year", function(d) {
-			return d.year;
-		})
-		.attr("data-temp", function(d) {
-			return baseTemperature + d.variance;
-		})
-		.attr("x", function(d) {
-			return xScale(d.year);
-		})
-		.attr("y", function(d) {
-			return yScale(d.month);
-		})
-		.attr("width", function(d) {
-			return xScale.bandwidth(d.year);
-		})
-		.attr("height", function(d) {
-			return yScale.bandwidth(d.month);
-		})
-		.attr("fill", function(d) {
-			return d3.interpolateRdYlBu(colorScale(baseTemperature + d.variance));
-		})
-		.on("mouseover", function(d) {
-			// console.log(d);
-			// console.log(d3.event.pageX, d3.event.pageY);
+		.attr("data-month", d => d.month - 1)
+		.attr("data-year", d => d.year)
+		.attr("data-temp", d => baseTemperature + d.variance)
+		.attr("x", d => xScale(d.year)!)
+		.attr("y", d => yScale(d.month)!)
+		.attr("width", xScale.bandwidth())
+		.attr("height", yScale.bandwidth())
+		.attr("fill", d => d3.interpolateRdYlBu(colorScale(baseTemperature + d.variance)))
+		.on("mouseover", function (event: MouseEvent, d) {
 			tooltip
 				.transition()
 				.duration(200)
@@ -154,11 +155,11 @@
 					`Temperature: ${Math.round((baseTemperature + d.variance) * 100) /
 						100}<br/> Year: ${d.year}, Month: ${getMonth(d.month)}`
 				)
-				.style("left", d3.event.pageX + 5 + "px")
-				.style("top", d3.event.pageY - 28 + "px")
+				.style("left", event.pageX + 5 + "px")
+				.style("top", event.pageY - 28 + "px")
 				.attr("data-year", d.year);
 		})
-		.on("mouseout", function(d) {
+		.on("mouseout", function () {
 			tooltip
 				.transition()
 				.duration(0)
@@ -167,10 +168,10 @@
 		});
 
 	// Max - Min temperature / 11 Colors
-	const thresholdDomainFunc = (min, max, count) => {
-		let array = [];
-		let step = (max - min) / count;
-		let base = min;
+	const thresholdDomainFunc = (min: number, max: number, count: number) => {
+		const array: number[] = [];
+		const step = (max - min) / count;
+		const base = min;
 		for (let i = 0; i < count; i++) {
 			array.push(base + i * step);
 		}
@@ -184,7 +185,7 @@
 	);
 
 	const legendThreshold = d3
-		.scaleThreshold()
+		.scaleThreshold<number, string>()
 		.range(thresholdRange)
 		.domain(thresholdDomain);
 
@@ -213,7 +214,7 @@
 		.enter()
 		.append("rect")
 		.style("fill", d => legendThreshold(d))
-		.attr("x", (d, i) => legendCellWidth * i)
+		.attr("x", (_d, i) => legendCellWidth * i)
 		.attr("y", 0)
 		.attr("width", legendCellWidth)
 		.attr("height", legendHeight);
@@ -222,12 +223,4 @@
 		.append("g")
 		.attr("transform", "translate(" + 0 + "," + legendHeight + ")")
 		.call(legendXAxis);
-
-	// Add the tooltip area to the webpage
-	const tooltip = d3
-		.select("body")
-		.append("div")
-		.attr("class", "tooltip")
-		.attr("id", "tooltip")
-		.style("opacity", 0);
 })();

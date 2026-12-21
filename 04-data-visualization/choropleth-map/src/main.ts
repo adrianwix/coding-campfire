@@ -1,6 +1,23 @@
-(async function() {
-	// localStorage.setItem("example_project", "D3: Choropleth");
+import * as d3 from 'd3';
+import 'd3-transition'; // side-effect import: adds selection.transition() (not retained by tree-shaking via the d3 namespace)
+import * as topojson from 'topojson-client';
+import type { GeometryCollection, Topology } from 'topojson-specification';
+import './main.css';
 
+interface Education {
+	fips: number;
+	state: string;
+	area_name: string;
+	bachelorsOrHigher: number;
+}
+
+type UsTopology = Topology<{
+	counties: GeometryCollection;
+	states: GeometryCollection;
+	nation: GeometryCollection;
+}>;
+
+(async function () {
 	const margin = { top: 50, right: 50, bottom: 100, left: 60 };
 	const innerWidth = window.innerWidth;
 	const width = innerWidth - margin.left - margin.right;
@@ -9,7 +26,7 @@
 	const legendHeight = 10;
 	const legendCellWidth = legendWidth / 9;
 
-	let svg = d3
+	const svg = d3
 		.select("#chart")
 		.append("svg")
 		.attr("width", width)
@@ -24,25 +41,20 @@
 		.attr("id", "tooltip")
 		.style("opacity", 0);
 
-	// const unemployment = d3.map();
-
 	const path = d3.geoPath();
-
-	const x = d3
-		.scaleLinear()
-		.domain([2.6, 75.1])
-		.rangeRound([600, 860]);
 
 	const COUNTY_FILE =
 		"https://raw.githubusercontent.com/no-stack-dub-sack/testable-projects-fcc/master/src/data/choropleth_map/counties.json";
 	const EDUCATION_FILE =
 		"https://raw.githubusercontent.com/no-stack-dub-sack/testable-projects-fcc/master/src/data/choropleth_map/for_user_education.json";
 
-	const us = await d3.json(COUNTY_FILE).catch(e => console.log(e));
-	const education = await d3.json(EDUCATION_FILE).catch(e => console.log(e));
+	const us = await d3.json<UsTopology>(COUNTY_FILE).catch(e => console.log(e));
+	const education = await d3.json<Education[]>(EDUCATION_FILE).catch(e => console.log(e));
+	if (!us || !education) return;
+
 	const bachelorsOrHigher = education.map(obj => obj.bachelorsOrHigher);
-	const minBachelorOrHigher = d3.min(bachelorsOrHigher);
-	const maxBachelorOrHigher = d3.max(bachelorsOrHigher);
+	const minBachelorOrHigher = d3.min(bachelorsOrHigher)!;
+	const maxBachelorOrHigher = d3.max(bachelorsOrHigher)!;
 
 	const thresholdDomain = d3.range(
 		minBachelorOrHigher,
@@ -50,23 +62,11 @@
 		(maxBachelorOrHigher - minBachelorOrHigher) / 9
 	);
 	const color = d3
-		.scaleThreshold()
+		.scaleThreshold<number, string>()
 		.domain(thresholdDomain)
 		.range(d3.schemeBlues[9]);
-	/**
-	 * arcs: []
-	 * bbox: (4) [-56.77775821661018, 12.469025989284091, 942.7924311762474, 596.9298966319916]
-	 * objects: {counties: {…}, states: {…}, nation: {…}}
-	 * transform: {scale: Array(2), translate: Array(2)}
-	 * type: "Topology"
-	 */
+
 	console.log(us);
-	/**
-	 * area_name: "Autauga County"
-	 * bachelorsOrHigher: 21.9
-	 * fips: 1001
-	 * state: "AL"
-	 */
 	console.group("Bachelor");
 	console.log("Min: " + d3.min(bachelorsOrHigher));
 	console.log("Max: " + d3.max(bachelorsOrHigher));
@@ -96,7 +96,6 @@
 	 *	Apend rects to g#legend for each step
 	 *  Calculate color with the color threshold
 	 */
-
 	legend
 		.append("g")
 		.selectAll("rect")
@@ -104,7 +103,7 @@
 		.enter()
 		.append("rect")
 		.style("fill", d => color(d))
-		.attr("x", (d, i) => legendCellWidth * i)
+		.attr("x", (_d, i) => legendCellWidth * i)
 		.attr("y", 0)
 		.attr("width", legendCellWidth)
 		.attr("height", legendHeight);
@@ -125,7 +124,7 @@
 		.enter()
 		.append("path")
 		.attr("class", "county")
-		.attr("data-fips", d => d.id)
+		.attr("data-fips", d => d.id as string | number)
 		.attr("data-education", d => {
 			const result = education.filter(obj => obj.fips == d.id);
 			if (result[0]) {
@@ -144,7 +143,7 @@
 		})
 		.attr("d", path)
 		.attr("transform", `translate(${0}, ${margin.top})`)
-		.on("mouseover", function(d) {
+		.on("mouseover", function (event: MouseEvent, d) {
 			console.log(d);
 			const result = education.filter(obj => obj.fips == d.id);
 
@@ -158,16 +157,11 @@
 					`Area: ${result[0].area_name}<br/> State: ${result[0].state}<br/> 
 					People with bachelor or higher education: ${result[0].bachelorsOrHigher}%`
 				)
-				.style("left", d3.event.pageX + 5 + "px")
-				.style("top", d3.event.pageY - 28 + "px")
-				.attr("data-education", d => {
-					if (result[0]) {
-						return result[0].bachelorsOrHigher;
-					}
-					return 0;
-				});
+				.style("left", event.pageX + 5 + "px")
+				.style("top", event.pageY - 28 + "px")
+				.attr("data-education", result[0] ? result[0].bachelorsOrHigher : 0);
 		})
-		.on("mouseout", function(d) {
+		.on("mouseout", function () {
 			tooltip
 				.transition()
 				.duration(0)
@@ -177,11 +171,7 @@
 
 	svg
 		.append("path")
-		.datum(
-			topojson.mesh(us, us.objects.states, function(a, b) {
-				return a !== b;
-			})
-		)
+		.datum(topojson.mesh(us, us.objects.states, (a, b) => a !== b))
 		.attr("class", "states")
 		.attr("d", path);
 })();

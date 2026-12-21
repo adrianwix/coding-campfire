@@ -2,42 +2,56 @@
 /**
  * @todo Avoid overlaping of Time axis
  */
+import * as d3 from 'd3';
+import 'd3-transition'; // side-effect import: adds selection.transition() (not retained by tree-shaking via the d3 namespace)
+import './main.css';
 
-var url = "https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json"
+interface RawCyclist {
+	Time: string;
+	Place: number;
+	Seconds: number;
+	Name: string;
+	Year: number;
+	Nationality: string;
+	Doping: string;
+	URL: string;
+}
 
-var margin = { top: 50, right: 20, bottom: 30, left: 40 },
+interface Cyclist extends Omit<RawCyclist, 'Time'> {
+	Time: Date;
+}
+
+const url = "https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json";
+
+const margin = { top: 50, right: 20, bottom: 30, left: 40 },
 	width = 960 - margin.left - margin.right,
 	height = 500 - margin.top - margin.bottom;
 
-/* 
+/*
  * value accessor - returns the value to encode for a given data object.
  * scale - maps value to a visual display encoding, such as a pixel position.
  * map function - maps from data value to display value
  * axis - sets up axis
  */
 
-// setup x 
+// setup x
 // format() https://github.com/d3/d3-format/blob/master/README.md#format
-var xValue = function (d) { return d.Year; }, // data -> value
+const xValue = (d: Cyclist) => d.Year, // data -> value
 	xScale = d3.scaleLinear().range([0, width]), // value -> display
-	xMap = function (d) { return xScale(xValue(d)); }, // data -> display
+	xMap = (d: Cyclist) => xScale(xValue(d)), // data -> display
 	xAxis = d3.axisBottom(xScale).tickFormat(d3.format("d"));
 
 // setup y
 // timeFormat() https://github.com/d3/d3-time-format/blob/master/README.md#d3-time-format
-var yValue = function (d) { return d.Time; }, // data -> value
+const yValue = (d: Cyclist) => d.Time, // data -> value
 	yScale = d3.scaleTime().range([height, 0]), // value -> display
-	yMap = function (d) { return yScale(yValue(d)); }, // data -> display
-	timeFormat = d3.timeFormat("%M:%S");
-yAxis = d3.axisLeft(yScale).tickFormat(timeFormat);
-
-// setup fill color
-// var cValue = function(d) { return d.Manufacturer;},
-//     color = d3.scale.category10();
+	yMap = (d: Cyclist) => yScale(yValue(d)), // data -> display
+	timeFormat = d3.timeFormat("%M:%S"),
+	yAxis = d3.axisLeft(yScale).tickFormat(d => timeFormat(d as Date));
 
 // Setup color
-var color = d3.scaleOrdinal(d3.schemeCategory10),
-	cValue = function (d) {
+const color = d3.scaleOrdinal<string>(d3.schemeCategory10),
+	cValue = (d: Cyclist) => {
 		if (d.Doping) {
 			return "Riders with doping allegations";
 		} else {
@@ -46,30 +60,33 @@ var color = d3.scaleOrdinal(d3.schemeCategory10),
 	};
 
 // add the graph canvas to the body of the webpage
-var svg = d3.select("#scatterplot").append("svg")
+const svg = d3.select("#scatterplot").append("svg")
 	.attr("width", width + margin.left + margin.right)
 	.attr("height", height + margin.top + margin.bottom)
 	.append("g")
 	.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
 // add the tooltip area to the webpage
-var tooltip = d3.select("#scatterplot").append("div")
+const tooltip = d3.select("#scatterplot").append("div")
 	.attr("class", "tooltip")
 	.attr("id", "tooltip")
 	.style("opacity", 0);
 
 // load data
-d3.json(url).then(function (data) {
-	// change string (from CSV) into number format
-	data.forEach(function (d) {
-		var parsedTime = d.Time.split(':');
-		d.Time = new Date(Date.UTC(1970, 0, 1, 0, parsedTime[0], parsedTime[1]));
-		// console.log(d);
+d3.json<RawCyclist[]>(url).then(function (raw) {
+	if (!raw) return;
+	// change string (from JSON) into Date format
+	const data: Cyclist[] = raw.map(d => {
+		const parsedTime = d.Time.split(':');
+		return {
+			...d,
+			Time: new Date(Date.UTC(1970, 0, 1, 0, +parsedTime[0], +parsedTime[1])),
+		};
 	});
 
 	// don't want dots overlapping axis, so add in buffer to data domain
-	xScale.domain([d3.min(data, xValue) - 1, d3.max(data, xValue)]);
-	yScale.domain([d3.min(data, yValue), d3.max(data, yValue)]);
+	xScale.domain([d3.min(data, xValue)! - 1, d3.max(data, xValue)!]);
+	yScale.domain([d3.min(data, yValue)!, d3.max(data, yValue)!]);
 
 	// x-axis
 	svg.append("g")
@@ -98,7 +115,7 @@ d3.json(url).then(function (data) {
 		.text("Time");
 
 	// draw dots
-	svg.selectAll(".dot")
+	svg.selectAll<SVGCircleElement, Cyclist>(".dot")
 		.data(data)
 		.enter().append("circle")
 		.attr("class", "dot")
@@ -106,39 +123,39 @@ d3.json(url).then(function (data) {
 		.attr("cx", xMap)
 		.attr("cy", yMap)
 		.attr("data-xvalue", xValue)
-		.attr("data-yvalue", yValue)
-		.style("fill", function (d) { return color(cValue(d)); })
-		.on("mouseover", function (d) {
+		.attr("data-yvalue", d => String(yValue(d)))
+		.style("fill", d => color(cValue(d)))
+		.on("mouseover", function (event: MouseEvent, d) {
 			console.log(d);
-			console.log(d3.event.pageX, d3.event.pageY);
+			console.log(event.pageX, event.pageY);
 			tooltip.transition()
 				.duration(200)
 				.style("opacity", .9);
 			tooltip.html(d.Name + "<br/> Year: " + d.Year + ", Time: " + timeFormat(d.Time))
-				.style("left", (d3.event.pageX + 5) + "px")
-				.style("top", (d3.event.pageY - 28) + "px")
+				.style("left", (event.pageX + 5) + "px")
+				.style("top", (event.pageY - 28) + "px")
 				.attr("data-year", d.Year);
 		})
-		.on("mouseout", function (d) {
+		.on("mouseout", function () {
 			tooltip.transition()
 				.duration(500)
 				.style("opacity", 0);
 		});
 
 	// draw legend
-	var legend = svg.selectAll(".legend")
+	const legend = svg.selectAll(".legend")
 		.data(color.domain())
 		.enter().append("g")
 		.attr("class", "legend")
 		.attr("id", "legend")
-		.attr("transform", function (d, i) { return "translate(0," + i * 20 + ")"; });
+		.attr("transform", (_d, i) => "translate(0," + i * 20 + ")");
 
 	// draw legend colored rectangles
 	legend.append("rect")
 		.attr("x", width - 18)
 		.attr("width", 18)
 		.attr("height", 18)
-		.style("fill", color);
+		.style("fill", d => color(d));
 
 	// draw legend text
 	legend.append("text")
@@ -146,7 +163,7 @@ d3.json(url).then(function (data) {
 		.attr("y", 9)
 		.attr("dy", ".35em")
 		.style("text-anchor", "end")
-		.text(function (d) { return d; })
+		.text(d => d);
 
 	// Title
 	svg.append("text")
@@ -154,5 +171,5 @@ d3.json(url).then(function (data) {
 		.style("text-anchor", "middle")
 		.attr("x", width / 2)
 		.attr("y", -10)
-		.attr("id", "title")
+		.attr("id", "title");
 });
