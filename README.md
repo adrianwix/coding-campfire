@@ -4,6 +4,10 @@ My certification projects from the 2018–2019 freeCodeCamp curriculum, collecte
 Each project used to live in its own repository; their git history was carried over when they
 were merged here.
 
+The [`original-2018`](https://github.com/adrianwix/coding-campfire/tree/original-2018) branch keeps
+every project exactly as it was first written. Improvements happen on `main`, so compare the two
+branches to see what changed.
+
 The **Spec** links point to the project's user stories in the freeCodeCamp curriculum as it was in
 late 2018.
 
