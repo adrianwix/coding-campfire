@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { BackendPage, ticketProps, useApi } from '../../../site/backend-page/BackendPage';
+import { useT } from '../../../site/i18n';
 import { Field, PressButton, RequestTicket, TextInput } from '../../../site/kit';
 import { useSound } from '../../../site/sound';
+import { messages } from './i18n';
 import './src/ui/exercise.css';
 
 const SLUG = 'exercise-tracker';
@@ -22,11 +24,11 @@ interface Log extends User {
 }
 
 type Step = 'user' | 'add' | 'log';
-const STEPS: { id: Step; n: number; label: string }[] = [
-	{ id: 'user', n: 1, label: 'New passenger' },
-	{ id: 'add', n: 2, label: 'Log a trip' },
-	{ id: 'log', n: 3, label: 'Timetable' },
-];
+const STEPS = [
+	{ id: 'user', n: 1 },
+	{ id: 'add', n: 2 },
+	{ id: 'log', n: 3 },
+] as const satisfies readonly { id: Step; n: number }[];
 
 /** What the API answers on failure: a plain text message or `{ error }`. */
 const errorOf = (body: unknown): string | null => {
@@ -54,6 +56,7 @@ const form = (e: FormEvent<HTMLFormElement>) => {
 
 /** 19 Exercise Tracker: the training timetable. */
 export default function ExerciseTracker() {
+	const { t, format } = useT(messages);
 	const { last, call } = useApi(SLUG);
 	const { play } = useSound();
 	const [step, setStep] = useState<Step>('user');
@@ -70,7 +73,7 @@ export default function ExerciseTracker() {
 	}, [call]);
 	useEffect(() => void loadUsers(), [loadUsers]);
 
-	const fail = (where: Step, body: unknown) => setErrors(e => ({ ...e, [where]: errorOf(body) ?? 'The service didn’t accept that.' }));
+	const fail = (where: Step, body: unknown) => setErrors(e => ({ ...e, [where]: errorOf(body) ?? t('rejected') }));
 	const clear = (where: Step) => setErrors(e => ({ ...e, [where]: undefined }));
 
 	const usePassenger = (id: string) => {
@@ -91,7 +94,7 @@ export default function ExerciseTracker() {
 	return (
 		<BackendPage
 			slug={SLUG}
-			consoleTitle="Training timetable"
+			consoleTitle={t('console')}
 			data
 			onReset={() => {
 				setUsers([]);
@@ -100,24 +103,24 @@ export default function ExerciseTracker() {
 			}}
 			flow={last ? { method: last.method, path: last.path, body: last.body, status: last.status } : { ...EXAMPLE, example: true }}
 			routes={[
-				{ method: 'POST', path: '/api/exercise/new-user', does: 'Creates a passenger. Form field: username. Answers with username and _id.', example: 'username=alice' },
-				{ method: 'GET', path: '/api/exercise/users', does: 'Lists every passenger with username and _id.', example: '/api/exercise/users' },
+				{ method: 'POST', path: '/api/exercise/new-user', does: t('routes.newUser'), example: 'username=alice' },
+				{ method: 'GET', path: '/api/exercise/users', does: t('routes.users'), example: '/api/exercise/users' },
 				{
 					method: 'POST',
 					path: '/api/exercise/add',
-					does: 'Logs a trip. Form fields: userId, description, duration (minutes) and an optional date (yyyy-mm-dd).',
+					does: t('routes.add'),
 					example: 'userId=…&description=run&duration=30&date=2018-01-10',
 				},
 				{
 					method: 'GET',
 					path: '/api/exercise/log',
-					does: 'A passenger’s trips with their count; from, to (yyyy-mm-dd) and limit narrow it down.',
+					does: t('routes.log'),
 					example: '/api/exercise/log?userId=…&from=2018-01-01&limit=5',
 				},
 			]}
 			work={
 				<div className="ex-steps">
-					<div className="ex-tabs" role="tablist" aria-label="Steps">
+					<div className="ex-tabs" role="tablist" aria-label={t('steps.label')}>
 						{STEPS.map((s, i) => (
 							<button
 								key={s.id}
@@ -137,7 +140,7 @@ export default function ExerciseTracker() {
 								<span className="ex-tab__n" aria-hidden="true">
 									{s.n}
 								</span>
-								{s.label}
+								{t(`steps.${s.id}`)}
 							</button>
 						))}
 					</div>
@@ -157,12 +160,12 @@ export default function ExerciseTracker() {
 								} else fail('user', res.body);
 							}}
 						>
-							<Field id="uname" label="Username" error={errors.user}>
+							<Field id="uname" label={t('user.username')} error={errors.user}>
 								{p => <TextInput {...p} name="username" autoComplete="off" spellCheck={false} placeholder="alice" />}
 							</Field>
 							<div className="ps-be-form__row">
 								<PressButton type="submit" variant="primary" busy={last?.pending}>
-									Add passenger
+									{t('user.submit')}
 								</PressButton>
 							</div>
 						</form>
@@ -183,17 +186,17 @@ export default function ExerciseTracker() {
 								} else fail('add', res.body);
 							}}
 						>
-							<Field id="uid" label="Passenger id" hint="Filled in when you add or pick a passenger">
+							<Field id="uid" label={t('add.id')} hint={t('add.idHint')}>
 								{p => <TextInput {...p} name="userId" mono autoComplete="off" spellCheck={false} value={userId} onChange={e => setUserId(e.target.value)} />}
 							</Field>
-							<Field id="desc" label="Description">
-								{p => <TextInput {...p} name="description" autoComplete="off" placeholder="Morning run" />}
+							<Field id="desc" label={t('add.description')}>
+								{p => <TextInput {...p} name="description" autoComplete="off" placeholder={t('add.descriptionPlaceholder')} />}
 							</Field>
 							<div className="ps-be-form__pair">
-								<Field id="dur" label="Minutes">
+								<Field id="dur" label={t('add.minutes')}>
 									{p => <TextInput {...p} name="duration" inputMode="numeric" mono autoComplete="off" placeholder="30" />}
 								</Field>
-								<Field id="dat" label="Date (optional)" hint="yyyy-mm-dd; empty is today">
+								<Field id="dat" label={t('add.date')} hint={t('add.dateHint')}>
 									{p => <TextInput {...p} name="date" mono autoComplete="off" placeholder="2018-01-10" />}
 								</Field>
 							</div>
@@ -204,7 +207,7 @@ export default function ExerciseTracker() {
 							)}
 							<div className="ps-be-form__row">
 								<PressButton type="submit" variant="primary" busy={last?.pending}>
-									Log trip
+									{t('add.submit')}
 								</PressButton>
 							</div>
 						</form>
@@ -225,18 +228,18 @@ export default function ExerciseTracker() {
 								} else fail('log', res.body);
 							}}
 						>
-							<Field id="log-uid" label="Passenger id">
+							<Field id="log-uid" label={t('log.id')}>
 								{p => <TextInput {...p} name="userId" mono autoComplete="off" spellCheck={false} value={userId} onChange={e => setUserId(e.target.value)} />}
 							</Field>
 							<div className="ps-be-form__pair">
-								<Field id="log-from" label="From (optional)">
+								<Field id="log-from" label={t('log.from')}>
 									{p => <TextInput {...p} name="from" mono autoComplete="off" placeholder="2018-01-01" />}
 								</Field>
-								<Field id="log-to" label="To (optional)">
+								<Field id="log-to" label={t('log.to')}>
 									{p => <TextInput {...p} name="to" mono autoComplete="off" placeholder="2018-12-31" />}
 								</Field>
 							</div>
-							<Field id="log-limit" label="Limit (optional)" hint="How many of the newest trips">
+							<Field id="log-limit" label={t('log.limit')} hint={t('log.limitHint')}>
 								{p => <TextInput {...p} name="limit" inputMode="numeric" mono autoComplete="off" placeholder="10" />}
 							</Field>
 							{errors.log && (
@@ -246,7 +249,7 @@ export default function ExerciseTracker() {
 							)}
 							<div className="ps-be-form__row">
 								<PressButton type="submit" variant="primary" busy={last?.pending}>
-									Show timetable
+									{t('log.submit')}
 								</PressButton>
 							</div>
 						</form>
@@ -259,27 +262,27 @@ export default function ExerciseTracker() {
 					<section className="ps-be-section ex-table" aria-labelledby="ex-log-title">
 						<div className="ps-be-section__head">
 							<h2 className="ps-be-section__title" id="ex-log-title">
-								Timetable
+								{t('table.title')}
 							</h2>
 							{log && (
 								<p className="ex-count">
-									{log.username}: {log.count ?? log.log.length} {(log.count ?? log.log.length) === 1 ? 'trip' : 'trips'}
+									{t('table.count', { name: log.username, count: log.count ?? log.log.length })}
 								</p>
 							)}
 						</div>
 						{!log ? (
-							<p className="ex-empty">Log a trip or show a passenger’s timetable to see it here.</p>
+							<p className="ex-empty">{t('table.empty')}</p>
 						) : log.log.length === 0 ? (
-							<p className="ex-empty">No trips logged yet.</p>
+							<p className="ex-empty">{t('table.none')}</p>
 						) : (
 							<div className="ex-board">
 								<table>
 									<thead>
 										<tr>
-											<th scope="col">Date</th>
-											<th scope="col">Description</th>
+											<th scope="col">{t('table.date')}</th>
+											<th scope="col">{t('table.description')}</th>
 											<th scope="col" className="is-num">
-												Minutes
+												{t('table.minutes')}
 											</th>
 										</tr>
 									</thead>
@@ -288,7 +291,7 @@ export default function ExerciseTracker() {
 											<tr key={`${i}-${trip.description}`} data-new={i === 0 && fresh > 0 ? fresh : undefined}>
 												<td>{showDate(trip.date)}</td>
 												<td>{trip.description}</td>
-												<td className="is-num">{trip.duration}</td>
+												<td className="is-num">{format.number(trip.duration)}</td>
 											</tr>
 										))}
 									</tbody>
@@ -298,12 +301,12 @@ export default function ExerciseTracker() {
 					</section>
 					<section className="ps-be-section ex-users" aria-labelledby="ex-users-title">
 						<h2 className="ps-be-section__title" id="ex-users-title">
-							Passengers
+							{t('users.title')}
 						</h2>
 						{users === null ? (
-							<p className="ex-empty">Reading the passenger list…</p>
+							<p className="ex-empty">{t('users.loading')}</p>
 						) : users.length === 0 ? (
-							<p className="ex-empty">No passengers yet. Add one in step 1.</p>
+							<p className="ex-empty">{t('users.empty')}</p>
 						) : (
 							<ul className="ex-users__list">
 								{users.map(u => (
@@ -315,7 +318,7 @@ export default function ExerciseTracker() {
 											aria-pressed={u._id === userId}
 											onClick={() => usePassenger(u._id)}
 										>
-											{u._id === userId ? 'Chosen' : 'Use this passenger'}
+											{u._id === userId ? t('users.chosen') : t('users.use')}
 										</PressButton>
 									</li>
 								))}
