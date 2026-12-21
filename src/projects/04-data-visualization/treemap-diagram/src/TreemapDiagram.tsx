@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { useT } from '../../../../site/i18n';
+import { messages } from '../i18n';
 import { Sprite } from '../../../../site/art/Sprite';
 import { tigerSmall } from '../../../../site/art/tiger';
 import { useSound } from '../../../../site/sound';
-import { formatSales, loadDataset, makers, platformOf, platforms, VIDEO_GAMES_SOURCE, type Dataset, type Game } from './data';
+import { loadDataset, makers, salesFormat, platformOf, platforms, VIDEO_GAMES_SOURCE, type Dataset, type Game } from './data';
 import { mount, type TreemapController } from './main';
 
 function Swatch({ fill }: { fill: string }) {
@@ -30,8 +32,9 @@ function Legend({
 		for (const g of data.games) map.set(g.platform, (map.get(g.platform) ?? 0) + 1);
 		return map;
 	}, [data]);
+	const { t, format } = useT(messages);
 	const [open, setOpen] = useState(false);
-	const summary = shown.size === 0 ? 'all platforms' : [...shown].map((id) => platformOf(id).name).join(', ');
+	const summary = shown.size === 0 ? t('legend.allSummary') : format.list([...shown].map((id) => platformOf(id).name));
 	return (
 		<div id="legend" className="tm-legend" data-open={open || undefined}>
 			{/* Phones fold the 18 chips away so the tiles come first. */}
@@ -42,19 +45,19 @@ function Legend({
 				aria-controls="tm-legend-body"
 				onClick={() => setOpen((o) => !o)}
 			>
-				<span>Platforms and colors</span>
-				<span className="tm-legend__summary">Showing {summary}</span>
+				<span>{t('legend.toggle')}</span>
+				<span className="tm-legend__summary">{t('legend.summary', { platforms: summary })}</span>
 			</button>
-			<div className="tm-legend__body" id="tm-legend-body" role="group" aria-label="Show platforms">
+			<div className="tm-legend__body" id="tm-legend-body" role="group" aria-label={t('legend.group')}>
 				<button type="button" className="tm-chip tm-chip--all" aria-pressed={shown.size === 0} onClick={onAll}>
-					All platforms
+					{t('legend.all')}
 				</button>
 				{makers.map((maker) => {
 					const own = platforms.filter((p) => p.maker === maker && counts.has(p.id));
 					if (!own.length) return null;
 					return (
 						<div className="tm-legend__maker" key={maker}>
-							<span className="tm-legend__maker-name">{maker}</span>
+							<span className="tm-legend__maker-name">{t(`legend.makers.${maker}`)}</span>
 							{own.map((p) => (
 								<button
 									key={p.id}
@@ -65,8 +68,8 @@ function Legend({
 								>
 									<Swatch fill={p.fill} />
 									<span>{p.name}</span>
-									<span className="tm-chip__count" aria-label={`${counts.get(p.id)} games`}>
-										{counts.get(p.id)}
+									<span className="tm-chip__count" aria-label={t('legend.games', { count: counts.get(p.id) ?? 0 })}>
+										{format.number(counts.get(p.id) ?? 0)}
 									</span>
 								</button>
 							))}
@@ -79,11 +82,12 @@ function Legend({
 }
 
 function Detail({ game, onClear }: { game: Game | null; onClear: () => void }) {
+	const { t, format } = useT(messages);
 	if (!game) {
 		return (
 			<div className="tm-detail tm-detail--empty" aria-live="polite">
 				<Sprite art={tigerSmall} scale={4} className="tm-detail__tiger" />
-				<p>Pick a tile, or a game in the ranked list, to pin its details here.</p>
+				<p>{t('detail.empty')}</p>
 			</div>
 		);
 	}
@@ -95,27 +99,27 @@ function Detail({ game, onClear }: { game: Game | null; onClear: () => void }) {
 			</p>
 			<h3 className="tm-detail__name">{game.name}</h3>
 			<p className="tm-detail__sales">
-				<span className="tm-detail__value">{formatSales(game.sales)}</span>
-				<span className="tm-detail__unit">million copies</span>
+				<span className="tm-detail__value">{salesFormat(format.number)(game.sales)}</span>
+				<span className="tm-detail__unit">{t('detail.unit')}</span>
 			</p>
 			<dl className="tm-detail__facts">
 				<div>
-					<dt>Overall rank</dt>
+					<dt>{t('detail.rank')}</dt>
 					<dd>
-						{game.rank} <span>of 100</span>
+						{format.number(game.rank)} <span>{t('detail.ofHundred')}</span>
 					</dd>
 				</div>
 				<div>
-					<dt>On {platform.name}</dt>
-					<dd>No. {game.platformRank}</dd>
+					<dt>{t('detail.onPlatform', { platform: platform.name })}</dt>
+					<dd>{t('detail.place', { rank: format.number(game.platformRank) })}</dd>
 				</div>
 				<div>
-					<dt>Share of {platform.name} sales in the top 100</dt>
-					<dd>{Math.round((game.sales / game.platformTotal) * 100)}%</dd>
+					<dt>{t('detail.share', { platform: platform.name })}</dt>
+					<dd>{format.number(Math.round((game.sales / game.platformTotal) * 100) / 100, { style: 'percent' })}</dd>
 				</div>
 			</dl>
 			<button type="button" className="tm-button" onClick={onClear}>
-				Unpin
+				{t('detail.unpin')}
 			</button>
 		</div>
 	);
@@ -130,22 +134,24 @@ function Ranked({
 	selected: string | null;
 	onPick: (key: string) => void;
 }) {
+	const { t, format } = useT(messages);
+	const sales = salesFormat(format.number);
 	return (
 		<section className="tm-ranked" aria-labelledby="tm-ranked-title">
-			<h3 id="tm-ranked-title">Ranked list</h3>
+			<h3 id="tm-ranked-title">{t('ranked.title')}</h3>
 			<div className="tm-ranked__scroll" tabIndex={0} role="region" aria-labelledby="tm-ranked-title">
 				<table>
 					<caption className="ps-visually-hidden">
-						Best-selling games, highest first, with platform and sales in millions
+						{t('ranked.caption')}
 					</caption>
 					<thead>
 						<tr>
 							<th scope="col" className="num">
 								#
 							</th>
-							<th scope="col">Game</th>
+							<th scope="col">{t('ranked.game')}</th>
 							<th scope="col" className="num">
-								Sales (M)
+								{t('ranked.sales')}
 							</th>
 						</tr>
 					</thead>
@@ -154,7 +160,7 @@ function Ranked({
 							const platform = platformOf(g.platform);
 							return (
 								<tr key={g.key} aria-selected={selected === g.key || undefined}>
-									<td className="num">{g.rank}</td>
+									<td className="num">{format.number(g.rank)}</td>
 									<th scope="row">
 										<button type="button" aria-pressed={selected === g.key} onClick={() => onPick(g.key)}>
 											<span className="tm-ranked__name">{g.name}</span>
@@ -164,7 +170,7 @@ function Ranked({
 											</span>
 										</button>
 									</th>
-									<td className="num">{formatSales(g.sales)}</td>
+									<td className="num">{sales(g.sales)}</td>
 								</tr>
 							);
 						})}
@@ -176,6 +182,7 @@ function Ranked({
 }
 
 export default function TreemapDiagram() {
+	const { t, rich, locale } = useT(messages);
 	const [params, setParams] = useSearchParams();
 	const { play } = useSound();
 	const [data, setData] = useState<Dataset | null>(null);
@@ -233,14 +240,14 @@ export default function TreemapDiagram() {
 			controller.current?.destroy();
 			controller.current = null;
 		};
-	}, [data, width]);
+	}, [data, width, locale]);
 
 	useEffect(() => {
 		controller.current?.select(selected);
-	}, [selected, data, width]);
+	}, [selected, data, width, locale]);
 	useEffect(() => {
 		controller.current?.filter(shown);
-	}, [shown, data, width]);
+	}, [shown, data, width, locale]);
 
 	const setFilter = (next: Set<string>) => {
 		setShown(next);
@@ -259,10 +266,9 @@ export default function TreemapDiagram() {
 	return (
 		<main className="tm" onKeyDown={(e) => e.key === 'Escape' && selected && pick(null)}>
 			<div className="tm-head">
-				<h2 id="title">Video Game Sales</h2>
+				<h2 id="title">{t('title')}</h2>
 				<p id="description">
-					The 100 best-selling video games, grouped by platform. Each tile’s area is the game’s sales; its color is the
-					platform.
+					{t('description')}
 				</p>
 			</div>
 
@@ -272,26 +278,27 @@ export default function TreemapDiagram() {
 				<figure className="tm-board">
 					<div className="tm-map" ref={box}>
 						<div id="chart" />
-						{!data && !error && <p className="tm-status">Loading the sales data…</p>}
+						{!data && !error && <p className="tm-status">{t('loading')}</p>}
 						{error && (
 							<div className="tm-status" role="alert">
-								<p>The sales data didn’t load. Check your connection, then try again.</p>
+								<p>{t('error')}</p>
 								<button type="button" className="tm-button" onClick={() => setAttempt((a) => a + 1)}>
-									Try again
+									{t('retry')}
 								</button>
 							</div>
 						)}
 					</div>
 					<figcaption className="tm-board__source">
-						Sales are in millions of copies, as given in the source. Labels appear on tiles large enough to read them.
-						Source:{' '}
-						<a id="source" href={VIDEO_GAMES_SOURCE}>
-							freeCodeCamp’s video game sales dataset
-						</a>
-						.
+						{rich('source.note', {
+							link: (c) => (
+								<a id="source" href={VIDEO_GAMES_SOURCE}>
+									{c}
+								</a>
+							),
+						})}
 					</figcaption>
 				</figure>
-				<aside className="tm-side" aria-label="Pinned game and ranked list">
+				<aside className="tm-side" aria-label={t('side')}>
 					{data && <Detail game={game} onClear={() => pick(null)} />}
 					{data && <Ranked games={listed} selected={selected} onPick={(key) => pick(key)} />}
 				</aside>
