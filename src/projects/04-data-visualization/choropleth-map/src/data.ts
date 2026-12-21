@@ -92,3 +92,10 @@ export const states: Record<string, string> = {
 };
 
 export const formatPct = (v: number) => `${v.toFixed(1)}%`;
+
+/** A share in the page's language: 15.4% in English, 15,4 % in Spanish and German. */
+export const pct = (
+	format: { number: (value: number, options?: Intl.NumberFormatOptions) => string },
+	v: number,
+	digits = 1,
+) => format.number(v / 100, { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits });
