@@ -19,7 +19,7 @@
 }
 .hp-tag {
 	position: relative;
-	filter: drop-shadow(var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink));
+	filter: drop-shadow(var(--ps-drop));
 	transform-origin: 50% -34px;
 }
 .hp-tag[data-swing] {

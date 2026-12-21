@@ -1,6 +1,7 @@
 import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
+import { colors } from '../../../../site/tokens';
 
 interface GdpData {
 	data: [string, number][];
@@ -16,10 +17,10 @@ interface Quarter {
 
 const url = DATASETS.gdp;
 
-const BAR = '#286052';
-const BAR_HOVER = '#3f7f6a';
-const SELECTED = '#ff7143';
-const INK = '#30192A';
+const BAR = colors.forest;
+const BAR_HOVER = colors.forestLit;
+const SELECTED = colors.signal;
+const INK = colors.ink;
 
 const money = d3.format(',.1f');
 const quarterOf = (date: string) => `Q${Math.floor((+date.slice(5, 7) - 1) / 3) + 1} ${date.slice(0, 4)}`;

@@ -28,7 +28,7 @@
 	background: var(--ps-paper);
 	color: var(--ps-ink);
 	font: 700 16px/1 var(--ps-sans);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 	transition:
 		transform var(--ps-press) steps(2, end),
@@ -40,14 +40,14 @@
 }
 .md-btn:active,
 .md-tabs button:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 .md-btn:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
 	transform: none;
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 .md-tabs {
 	display: flex;
@@ -59,7 +59,7 @@
 }
 .md-tabs button[aria-selected='true'] {
 	background: var(--ps-signal);
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 
@@ -68,7 +68,7 @@
 	padding: 14px;
 	border: var(--ps-rule) solid var(--ps-ink);
 	background: var(--ps-forest);
-	box-shadow: 6px 6px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 .md-book {
 	display: grid;
@@ -98,7 +98,7 @@
 	padding: 14px 24px 8px 56px;
 	font: 400 28px/1 var(--ps-display);
 	color: var(--ps-ink);
-	border-bottom: var(--ps-rule) solid rgb(48 25 42 / 0.2);
+	border-bottom: var(--ps-rule) solid var(--ps-ink-20);
 }
 .md-page--preview .md-page__label {
 	padding-left: 28px;
@@ -118,8 +118,8 @@
 	font: 400 15px/28px var(--ps-mono);
 	tab-size: 2;
 	background:
-		linear-gradient(90deg, transparent 42px, rgb(185 52 18 / 0.45) 42px 44px, transparent 44px),
-		repeating-linear-gradient(transparent 0 27px, rgb(62 111 168 / 0.28) 27px 28px) 0 6px;
+		linear-gradient(90deg, transparent 42px, color-mix(in srgb, var(--ps-link) 45%, transparent) 42px 44px, transparent 44px),
+		repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--ps-blue) 28%, transparent) 27px 28px) 0 6px;
 	background-attachment: local;
 	outline: none;
 }
@@ -133,13 +133,13 @@
 /* The wire binding, which is also the resize handle. */
 .md-binding {
 	position: relative;
-	background-color: #e9d3a5;
+	background-color: var(--ps-art-paper-shade);
 	background-image: var(--rings);
 	background-size: 32px 16px;
 	background-position: 2px 10px;
 	background-repeat: repeat-y;
-	border-left: var(--ps-rule) solid rgb(48 25 42 / 0.35);
-	border-right: var(--ps-rule) solid rgb(48 25 42 / 0.35);
+	border-left: var(--ps-rule) solid var(--ps-ink-35);
+	border-right: var(--ps-rule) solid var(--ps-ink-35);
 	image-rendering: pixelated;
 	cursor: col-resize;
 	touch-action: none;
@@ -154,7 +154,7 @@
 
 /* Right page: the rendered Markdown. */
 .md-page--preview {
-	background: #fff8e6;
+	background: var(--ps-paper-card);
 }
 .md-bookmark {
 	position: absolute;
@@ -224,14 +224,14 @@
 }
 .md-preview :not(pre) > code {
 	padding: 1px 6px;
-	border: 1px solid rgb(48 25 42 / 0.3);
+	border: 1px solid var(--ps-ink-35);
 	background: var(--ps-paper-deep);
 	font: 400 0.9em/1.4 var(--ps-mono);
 }
 .md-preview blockquote {
 	margin: 0 0 1em;
 	padding: 10px 18px;
-	border: var(--ps-rule) dashed rgb(48 25 42 / 0.45);
+	border: var(--ps-rule) dashed var(--ps-ink-45);
 	background: var(--ps-paper-deep);
 }
 .md-preview blockquote > :last-child {
@@ -257,7 +257,7 @@
 .md-preview th,
 .md-preview td {
 	padding: 6px 10px;
-	border: 1px solid rgb(48 25 42 / 0.4);
+	border: 1px solid var(--ps-ink-45);
 }
 .md-broken {
 	display: inline-block;
@@ -279,7 +279,7 @@
 	overflow: auto;
 	border: var(--ps-rule) solid var(--ps-ink);
 	background: var(--ps-ink);
-	color: #fff3d6;
+	color: var(--ps-paper);
 	font: 400 14px/1.6 var(--ps-mono);
 }
 .md-code pre code {
@@ -306,25 +306,25 @@
 	border-color: var(--ps-ink);
 }
 .md-preview .hljs-comment,
-.md-preview .hljs-quote { color: #b9aab8; font-style: italic; }
+.md-preview .hljs-quote { color: var(--ps-paper-dim); font-style: italic; }
 .md-preview .hljs-keyword,
 .md-preview .hljs-selector-tag,
-.md-preview .hljs-built_in { color: #ff9e7a; }
+.md-preview .hljs-built_in { color: var(--ps-signal); }
 .md-preview .hljs-string,
 .md-preview .hljs-regexp,
-.md-preview .hljs-addition { color: #badeaa; }
+.md-preview .hljs-addition { color: var(--ps-mint); }
 .md-preview .hljs-number,
 .md-preview .hljs-literal,
-.md-preview .hljs-symbol { color: #ffcf53; }
+.md-preview .hljs-symbol { color: var(--ps-active); }
 .md-preview .hljs-title,
 .md-preview .hljs-function,
-.md-preview .hljs-section { color: #8cc4de; }
+.md-preview .hljs-section { color: var(--ps-sky); }
 .md-preview .hljs-attr,
 .md-preview .hljs-attribute,
-.md-preview .hljs-variable { color: #ffb89a; }
+.md-preview .hljs-variable { color: var(--ps-peach); }
 .md-preview .hljs-tag,
-.md-preview .hljs-name { color: #ff9e7a; }
-.md-preview .hljs-deletion { color: #ffb4a8; }
+.md-preview .hljs-name { color: var(--ps-signal); }
+.md-preview .hljs-deletion { color: var(--ps-peach); }
 
 .md-note {
 	max-width: 70ch;
@@ -339,7 +339,6 @@
 	}
 	.md-cover {
 		padding: 8px;
-		box-shadow: 4px 4px 0 var(--ps-ink);
 	}
 	.md-page {
 		height: clamp(420px, 70vh, 640px);
@@ -356,8 +355,8 @@
 		padding-right: 12px;
 		font-size: 14px;
 		background:
-			linear-gradient(90deg, transparent 36px, rgb(185 52 18 / 0.45) 36px 38px, transparent 38px),
-			repeating-linear-gradient(transparent 0 27px, rgb(62 111 168 / 0.28) 27px 28px) 0 6px;
+			linear-gradient(90deg, transparent 36px, color-mix(in srgb, var(--ps-link) 45%, transparent) 36px 38px, transparent 38px),
+			repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--ps-blue) 28%, transparent) 27px 28px) 0 6px;
 		background-attachment: local;
 	}
 	.md-preview {

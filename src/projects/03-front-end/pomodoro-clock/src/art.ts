@@ -1,6 +1,6 @@
 import type { PixelArt } from '../../../../site/art/palette';
 import { palette, type PaletteKey } from '../../../../site/art/palette';
-import { px, layoutScene, paintClouds, paintLand, paintSky } from '../../../../site/art/landscape';
+import { px, layoutScene, paintClouds, paintLand, paintSky, scene } from '../../../../site/art/landscape';
 
 /** Sprites for the carriage window: an enamel mug, its steam, a pothos in a pot. */
 
@@ -116,9 +116,9 @@ export function paintCarriage(ctx: CanvasRenderingContext2D, L: CarriageLayout):
 	// Glass glints, top-left to bottom-right.
 	for (let i = 0; i < vh; i++) {
 		const gx = 6 + i;
-		if (gx < vw) px(v, 'rgba(255,252,242,0.35)', gx, i, 2, 1);
+		if (gx < vw) px(v, scene.glint, gx, i, 2, 1);
 		const gx2 = 14 + i;
-		if (gx2 < vw) px(v, 'rgba(255,252,242,0.2)', gx2, i, 1, 1);
+		if (gx2 < vw) px(v, scene.glintFaint, gx2, i, 1, 1);
 	}
 	ctx.drawImage(view, winX0, winY0);
 	// Frame with rounded corners and a bevel lit from the top-left.

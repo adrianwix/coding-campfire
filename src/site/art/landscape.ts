@@ -17,6 +17,11 @@ export function rng(seed: number): Rng {
 	};
 }
 
+/**
+ * The landscape's own colours: sky, hills, stone and the station, painted on canvas. Like `palette`, this is
+ * an art palette: scene code takes its colours from here, never from literals. CSS that shows a scene
+ * colour uses the `--ps-scene-*` variables in styles/palette.css.
+ */
 export const scene = {
 	skyBands: ['#F2A28E', '#F5AE92', '#F8BB97', '#FAC79C', '#FCD2A2', '#FEDDA9', '#FFE6B2', '#FFEDBF'],
 	sun: '#FFF7DC',
@@ -64,6 +69,22 @@ export const scene = {
 	flowerO: '#FF7143',
 	flowerP: '#FFB89A',
 	pampas: '#F4DDB0',
+	/** Light on window glass, drawn over the view. */
+	glint: 'rgba(255, 252, 242, 0.35)',
+	glintFaint: 'rgba(255, 252, 242, 0.2)',
+} as const;
+
+/** The same line after sunset: the Drum Machine's platform DJ. */
+export const dusk = {
+	skyBands: ['#5B3E7E', '#71488A', '#8A5294', '#A65E98', '#C26C96', '#DB7E8E', '#EE9584', '#F9AF80'],
+	sun: '#FF9A52',
+	sunRing: '#FFC27A',
+	/** Multiplied over the land to fold violet into it. */
+	haze: '#D9B3E0',
+	boards: '#B98A5C',
+	boardsDark: '#8F6440',
+	/** The square stars that burst on a strike. */
+	star: '#FFF6AE',
 } as const;
 
 export interface SceneLayout {

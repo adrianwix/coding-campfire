@@ -18,7 +18,7 @@
 	border-radius: 0;
 	background: var(--ps-paper);
 	color: var(--ps-ink);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 	transition:
 		transform var(--ps-press) steps(2, end),
@@ -28,7 +28,7 @@
 	background: var(--ps-active);
 }
 .rn-step:active:not(:disabled) {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 .rn-step:disabled {
@@ -54,7 +54,7 @@
 	position: relative;
 	max-width: 520px;
 	filter: drop-shadow(2px 0 0 var(--ps-ink)) drop-shadow(-2px 0 0 var(--ps-ink)) drop-shadow(0 2px 0 var(--ps-ink))
-		drop-shadow(0 -2px 0 var(--ps-ink)) drop-shadow(6px 6px 0 var(--ps-ink));
+		drop-shadow(0 -2px 0 var(--ps-ink)) drop-shadow(var(--ps-drop));
 }
 .rn-stone__face {
 	position: relative;
@@ -62,9 +62,9 @@
 	padding: 52px 28px 30px;
 	/* palette s (stone) with S (dark stone) flecks */
 	background:
-		radial-gradient(#665869 1px, transparent 1.5px) 0 0 / 22px 18px,
-		radial-gradient(#665869 1px, transparent 1.5px) 11px 9px / 26px 22px,
-		#a396a4;
+		radial-gradient(var(--ps-art-stone-dark) 1px, transparent 1.5px) 0 0 / 22px 18px,
+		radial-gradient(var(--ps-art-stone-dark) 1px, transparent 1.5px) 11px 9px / 26px 22px,
+		var(--ps-art-stone);
 	clip-path: polygon(
 		0 48px, 8px 48px, 8px 32px, 16px 32px, 16px 24px, 32px 24px, 32px 16px, 56px 16px, 56px 8px, 96px 8px, 96px 0,
 		calc(100% - 96px) 0, calc(100% - 96px) 8px, calc(100% - 56px) 8px, calc(100% - 56px) 16px, calc(100% - 32px) 16px,
@@ -78,7 +78,7 @@
 	position: absolute;
 	inset: 40px 14px 14px;
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: inset 2px 2px 0 #665869, 2px 2px 0 #fffcf2;
+	box-shadow: inset 2px 2px 0 var(--ps-art-stone-dark), 2px 2px 0 var(--ps-art-highlight);
 	pointer-events: none;
 }
 .rn-stone.is-invalid .rn-stone__face::before {
@@ -86,12 +86,12 @@
 	box-shadow: none;
 }
 .rn-stone.is-invalid .rn-stone__face {
-	background: #c9bfcb;
+	background: color-mix(in srgb, var(--ps-art-stone) 60%, var(--ps-art-highlight));
 }
 .rn-base {
 	height: 14px;
 	margin: 0 -10px;
-	background: #4f9a62;
+	background: var(--ps-art-leaf);
 	border-top: var(--ps-rule) solid var(--ps-ink);
 }
 .rn-stone__label {
@@ -112,7 +112,7 @@
 	text-align: center;
 	color: var(--ps-ink);
 	/* Carved: a pale lip under each stroke. */
-	text-shadow: 3px 3px 0 #fffcf2;
+	text-shadow: 3px 3px 0 var(--ps-art-highlight);
 	overflow-wrap: anywhere;
 }
 .rn-stone.is-invalid .rn-numeral {
@@ -132,7 +132,7 @@
 	position: absolute;
 	width: 4px;
 	height: 4px;
-	background: #665869;
+	background: var(--ps-art-stone-dark);
 	opacity: 0;
 	animation: rn-fall 420ms steps(4, end);
 }
@@ -163,7 +163,7 @@
 	padding: 6px 10px 8px;
 	background: var(--ps-paper);
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 .rn-part__symbol {
 	font: 400 30px/1 var(--ps-display);

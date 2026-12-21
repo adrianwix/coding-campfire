@@ -4,7 +4,7 @@
 	position: relative;
 	overflow: hidden;
 	width: 100%;
-	background: #ffedbf;
+	background: var(--ps-scene-horizon);
 }
 .ps-scene__art {
 	position: absolute;
@@ -55,14 +55,14 @@
 	background: var(--ps-paper);
 	color: var(--ps-ink);
 	font: 700 15px/1 var(--ps-sans);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 }
 .ps-scenery-toggle:hover {
 	background: var(--ps-active);
 }
 .ps-scenery-toggle:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 .ps-scenery-toggle svg {

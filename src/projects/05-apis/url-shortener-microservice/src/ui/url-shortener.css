@@ -16,7 +16,7 @@
 	border: var(--ps-rule) solid var(--ps-ink);
 	outline: 3px solid var(--ps-paper);
 	outline-offset: -9px;
-	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 }
 .us-plate[data-flip] {
 	animation: us-flip 240ms steps(3, end);

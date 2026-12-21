@@ -177,7 +177,7 @@
 	text-decoration: underline;
 	text-decoration-thickness: 2px;
 	text-underline-offset: 5px;
-	text-decoration-color: rgb(48 25 42 / 0.35);
+	text-decoration-color: var(--ps-ink-35);
 }
 .ps-crumbs a:hover {
 	text-decoration-color: currentColor;

@@ -1,4 +1,5 @@
 import { projects, sections, type Project } from './projects';
+import { colors } from './tokens';
 
 /** The six railway lines of the index, one per curriculum section. */
 export interface Line {
@@ -12,12 +13,12 @@ export interface Line {
 }
 
 export const lines: Line[] = [
-	{ id: 'algorithms', section: '02-algorithms', name: 'Algorithms', color: '#3E6FA8', text: '#FFF3D6' },
-	{ id: 'front-end', section: '03-front-end', name: 'Front End', color: '#FF7143', text: '#30192A' },
-	{ id: 'data', section: '04-data-visualization', name: 'Data', color: '#286052', text: '#FFF3D6' },
-	{ id: 'apis', section: '05-apis', name: 'APIs', color: '#B93412', text: '#FFF3D6' },
-	{ id: 'security-qa', section: '06-security-qa', name: 'Security & QA', color: '#5E3F7A', text: '#FFF3D6' },
-	{ id: 'hackathon', section: '07-hackathon', name: 'Hackathon', color: '#FFCF53', text: '#30192A' },
+	{ id: 'algorithms', section: '02-algorithms', name: 'Algorithms', color: colors.blue, text: colors.paper },
+	{ id: 'front-end', section: '03-front-end', name: 'Front End', color: colors.signal, text: colors.ink },
+	{ id: 'data', section: '04-data-visualization', name: 'Data', color: colors.forest, text: colors.paper },
+	{ id: 'apis', section: '05-apis', name: 'APIs', color: colors.link, text: colors.paper },
+	{ id: 'security-qa', section: '06-security-qa', name: 'Security & QA', color: colors.violet, text: colors.paper },
+	{ id: 'hackathon', section: '07-hackathon', name: 'Hackathon', color: colors.active, text: colors.ink },
 ];
 
 /** Short, meaningful ticket names; the full title stays on the project page. */

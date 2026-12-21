@@ -1,6 +1,7 @@
 import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import { chartTooltip, dataTable, loadState, selectionStrip, watchWidth } from '../../../../site/data-view/frame';
+import { colors } from '../../../../site/tokens';
 
 interface MonthlyVariance {
 	year: number;
@@ -19,8 +20,8 @@ const url = DATASETS.temperature;
 const RAMP = ['#255172', '#4788a0', '#8fc8c5', '#f8e6ab', '#ffb764', '#eb7344', '#a93631'];
 /** Bin edges on the difference from the base temperature, °C; symmetric, so the scale is centred. */
 const EDGES = [-3, -2, -1, -0.25, 0.25, 1, 2, 3];
-const INK = '#30192A';
-const PAPER = '#FFF3D6';
+const INK = colors.ink;
+const PAPER = colors.paper;
 
 const signed = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : '±'}${Math.abs(v).toFixed(2)}`;
 

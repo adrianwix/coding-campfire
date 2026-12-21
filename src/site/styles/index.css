@@ -119,7 +119,7 @@
 	color: var(--ps-ink);
 	font: 700 16px/1 var(--ps-sans);
 	cursor: pointer;
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	transition:
 		transform var(--ps-press) steps(2, end),
 		box-shadow var(--ps-press) steps(2, end);
@@ -128,12 +128,12 @@
 	background: var(--ps-active);
 }
 .ps-filter:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: 0 0 0 var(--ps-ink);
 }
 .ps-filter[aria-pressed='true'] {
 	background: var(--ps-signal);
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: 0 0 0 var(--ps-ink);
 }
 
@@ -220,7 +220,7 @@
 	background: var(--ps-paper);
 	text-decoration: none;
 	border: var(--ps-rule) solid var(--ps-ink);
-	box-shadow: var(--ps-shadow) var(--ps-shadow) 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	transition:
 		transform var(--ps-press) steps(2, end),
 		box-shadow var(--ps-press) steps(2, end);

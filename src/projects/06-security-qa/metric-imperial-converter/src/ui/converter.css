@@ -19,14 +19,14 @@
 	background: var(--ps-paper);
 	color: var(--ps-ink);
 	font: 700 16px/1 var(--ps-mono);
-	box-shadow: 3px 3px 0 var(--ps-ink);
+	box-shadow: var(--ps-drop);
 	cursor: pointer;
 }
 .mc-unit:hover {
 	background: var(--ps-active);
 }
 .mc-unit:active {
-	transform: translate(3px, 3px);
+	transform: translate(var(--ps-shadow), var(--ps-shadow));
 	box-shadow: none;
 }
 

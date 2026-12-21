@@ -8,6 +8,7 @@ import { Sprite } from './art/Sprite';
 import { arrowRight, miniTrain, speakerOff, speakerOn } from './art/ui';
 import { useDocumentTitle } from './useDocumentTitle';
 import './styles/site.css';
+import './styles/palette.css';
 import './styles/chrome.css';
 import './styles/art.css';
 

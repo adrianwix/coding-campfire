@@ -1,6 +1,7 @@
 import { DATASETS, fetchJson } from '../../../../site/datasets';
 import * as d3 from 'd3';
 import type { GeometryCollection, Topology } from 'topojson-specification';
+import { colors } from '../../../../site/tokens';
 
 export interface Education {
 	fips: number;
@@ -63,7 +64,9 @@ export function loadDataset(): Promise<Dataset> {
 export const thresholds = [10, 15, 20, 25, 30, 40, 50, 60];
 export const ramp = ['#FFF1C9', '#E4EFB4', '#C3E2A3', '#9DCF91', '#74B47F', '#4F9670', '#327862', '#205A4D', '#123D37'];
 /** Text colour that passes AA on each step. */
-export const rampText = ['#30192A', '#30192A', '#30192A', '#30192A', '#30192A', '#30192A', '#FFF3D6', '#FFF3D6', '#FFF3D6'];
+export const rampText = [...Array<string>(6).fill(colors.ink), ...Array<string>(3).fill(colors.paper)];
+/** Counties the dataset has no row for. */
+export const noData = '#D9CBB6';
 
 export const color = d3.scaleThreshold<number, string>().domain(thresholds).range(ramp);
 

@@ -34,6 +34,41 @@ export const palette = {
 
 export type PaletteKey = keyof typeof palette;
 
+/**
+ * CSS names for the palette, so stylesheets that draw art (a wooden counter, a stone milestone, a payphone)
+ * use the same colours as the sprites: key `n` is `var(--ps-art-wood)`. The variables live in
+ * styles/palette.css; site.test.ts checks they match.
+ */
+export const paletteNames: Record<PaletteKey, string> = {
+	k: 'ink',
+	K: 'ink-lift',
+	p: 'paper',
+	P: 'paper-shade',
+	w: 'highlight',
+	y: 'yellow',
+	Y: 'gold',
+	o: 'orange',
+	r: 'red',
+	R: 'red-shade',
+	e: 'peach',
+	E: 'rose',
+	f: 'forest',
+	F: 'forest-deep',
+	g: 'leaf',
+	G: 'leaf-light',
+	m: 'mint',
+	b: 'sky',
+	B: 'blue',
+	n: 'wood',
+	N: 'wood-dark',
+	l: 'tan',
+	s: 'stone',
+	S: 'stone-dark',
+	v: 'violet',
+	c: 'ginger',
+	C: 'ginger-shade',
+};
+
 export interface PixelArt {
 	/** Rows of palette keys, all the same length; `.` (or a space) is transparent. */
 	rows: readonly string[];
