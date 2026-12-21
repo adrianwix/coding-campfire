@@ -1,0 +1,4 @@
+node_modules/
+.env
+05-apis-and-microservices/file-metadata-microservice/uploads/
+.DS_Store
