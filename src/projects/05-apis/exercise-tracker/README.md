@@ -11,12 +11,18 @@
 5. I can retrieve part of the log of any user by also passing along optional parameters of from & to or limit. (Date format yyyy-mm-dd, limit = int)
 
 
-## Running locally
+## Run
 
-```
-npm install
-npm run dev -w exercise-tracker   # watch mode (or `npm start`)
-npm test -w exercise-tracker
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/exercise-tracker`), served by an in-browser service worker, at `_api/exercise-tracker/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/exercise-tracker.
+- **On Node** (Express, Mongoose): `npm run api -- exercise-tracker` (add `--watch` to reload) listens on http://localhost:3054. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+Users and exercises are stored in this browser (IndexedDB); the page has a "Reset this project's data" button.
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/05-apis/exercise-tracker   # Node tests (chai-http) and the in-browser backend's tests
 ```
 
-Env vars (see `.env.example`): `PORT` (default 3054); `MONGO_URI` — MongoDB connection string. If unset, an in-memory MongoDB is started.
+Env vars (see `.env.example`): `PORT` (default 3054); `MONGO_URI`, a MongoDB connection string. If it is unset, an in-memory MongoDB is started.

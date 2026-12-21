@@ -1,27 +1,10 @@
 import mongoose from 'mongoose';
+import type { ModelLike } from '../../../../../backend/db/types';
+import { userSchemaDef, type IUser } from '../schema';
 
-export interface IExercise {
-  description: string;
-  duration: number;
-  date?: string;
-}
+export type { IExercise, IUser } from '../schema';
 
-export interface IUser {
-  username: string;
-  count?: number;
-  log: IExercise[];
-}
-
-const UserSchema = new mongoose.Schema<IUser>({
-  username: { type: String, required: true },
-  count: { type: Number },
-  log: [
-    {
-      description: { type: String, required: true },
-      duration: { type: Number, required: true },
-      date: { type: String, default: () => String(Date.now()) },
-    },
-  ],
-});
-
-export const User = mongoose.model<IUser>('User', UserSchema);
+export const User = mongoose.model<IUser>(
+  'User',
+  new mongoose.Schema<IUser>(userSchemaDef),
+) as unknown as ModelLike<IUser>;

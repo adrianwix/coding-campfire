@@ -1,8 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import GenreToDescriptive from '../shared/genre-to-descriptive.js';
-import type { AnalyzeResponse } from '../shared/types.js';
+import GenreToDescriptive from '../shared/genre-to-descriptive';
+import type { AnalyzeResponse } from '../shared/types';
 
 export const MODEL = 'claude-haiku-5-5';
 export const MAX_FRAMES = 8;
@@ -52,9 +52,14 @@ function stripDataUrl(frame: string): string {
   return frame.replace(/^data:image\/jpe?g;base64,/, '');
 }
 
+/** Node server: the key comes from ANTHROPIC_API_KEY. */
 export async function analyzeFrames(rawFrames: unknown): Promise<AnalyzeResponse> {
   // Check the key first so the missing-key error is always the clear one.
-  const anthropic = getClient();
+  return analyzeFramesWith(getClient(), rawFrames);
+}
+
+/** Runs the analysis with any Anthropic client: the server's, or the visitor's own key in the browser. */
+export async function analyzeFramesWith(anthropic: Anthropic, rawFrames: unknown): Promise<AnalyzeResponse> {
 
   if (!Array.isArray(rawFrames) || rawFrames.length === 0 || !rawFrames.every((f) => typeof f === 'string')) {
     throw new AnalyzeError('Body must be {"frames": [<base64 JPEG>, ...]} with at least one frame.', 400);
@@ -104,7 +109,7 @@ export async function analyzeFrames(rawFrames: unknown): Promise<AnalyzeResponse
   } catch (err) {
     if (err instanceof AnalyzeError) throw err;
     if (err instanceof Anthropic.AuthenticationError) {
-      throw new AnalyzeError('The Anthropic API rejected ANTHROPIC_API_KEY (invalid key).', 502);
+      throw new AnalyzeError('The Anthropic API rejected the API key (invalid key).', 502);
     }
     if (err instanceof Anthropic.RateLimitError) {
       throw new AnalyzeError('Anthropic API rate limit reached; try again shortly.', 429);

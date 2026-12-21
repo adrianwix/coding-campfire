@@ -8,24 +8,32 @@ This app allows you to quickly found suitable music for your video. It is using 
 
 The original services are gone, so the app was rebuilt on a current stack with the same look and behavior:
 
-- **Clarifai was replaced by Claude Haiku 5.5** (`claude-haiku-5-5`, official Anthropic TypeScript SDK). Claude cannot take video, so the browser grabs six frames from the video (video element + canvas; for remote videos the host must allow CORS, otherwise upload the file from your computer), sends them as JPEG base64 to the server, and Claude returns concepts per frame as structured output. The same genre-matching logic (`src/shared/genre-to-descriptive.ts`) turns the concepts into a genre. The API key stays on the server.
-- **Hasura was replaced by an Express 5 + TypeScript API** (`src/server/`) with Mongoose + MongoDB: `GET /api/genres`, `GET /api/songs?keyword=`, `POST /api/songs`, plus `POST /api/analyze`.
+- **Clarifai was replaced by Claude Haiku 5.5** (`claude-haiku-5-5`, official Anthropic TypeScript SDK). Claude cannot take video, so the browser grabs six frames from the video (video element + canvas; for remote videos the host must allow CORS, otherwise upload the file from your computer) and Claude returns concepts per frame as structured output. The same genre-matching logic (`src/shared/genre-to-descriptive.ts`) turns the concepts into a genre.
+- **Hasura was replaced by an API with Mongoose + MongoDB on Node, and IndexedDB in the browser**: `GET /api/genres`, `GET /api/songs?keyword=`, `POST /api/songs` (`src/server/core.ts`, shared by both hosts), plus `POST /api/analyze` on the Node server only.
 - **react-static + Apollo were replaced by Vite + React + react-router** (TypeScript), still using styled-components, Font Awesome and Bootstrap.
+
+## Two modes on the site (`/video-audio-matcher`)
+
+- **Recorded demo**: plays the four 2018 demo clips (`demo-videos/`) and shows the saved Claude analysis of a clip, labeled *Recorded*, without any network call. The saved analyses are read from `src/client/recorded-analyses.json`. **No analyses were saved with the original project, so the file is empty** (and the page says so); add real results there in the format described in the file's `note`.
+- **Your own key**: paste an Anthropic API key and the analysis runs live from your browser (`dangerouslyAllowBrowser`). The key stays in memory in this tab: it is sent only to Anthropic's API and is never stored (no local storage, session storage, IndexedDB, cookies or URL) or logged, and it is gone when you reload or leave.
+
+The songs and genres (with their placeholder songs) live in this browser's IndexedDB; the page has a "Reset this project's data" button.
 
 ## Run
 
-```
-$ npm install
-$ cp .env.example .env   # set ANTHROPIC_API_KEY
-$ npm run dev            # Express on :3070 + Vite on :5120 (open http://localhost:5120)
+```sh
+npm install                          # once, at the repo root
+npm run dev                          # the site, with the backend in the browser: http://localhost:5173/video-audio-matcher
+npm run dev:hackathon                # the site against the real Node API (needs MONGO_URI or uses an in-memory MongoDB)
+npm run api -- video-audio-matcher   # just the Node API on :3070
+npx vitest run src/projects/07-hackathon
 ```
 
-Production: `npm run build` then `npm start` (Express serves the built client and the API on :3070).
-Other scripts: `npm run typecheck`, `npm run preview`.
+On the Node API, `POST /api/analyze` uses the server's key:
 
 | Variable | Purpose |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Required for video analysis. Without it `/api/analyze` returns a clear error that the UI shows. |
+| `ANTHROPIC_API_KEY` | Node server only: used by `/api/analyze`. Without it the route returns a clear error. |
 | `MONGO_URI` | MongoDB connection string. If unset, an in-memory MongoDB is used (data is lost on restart). |
 | `PORT` | Express port (default 3070). |
 

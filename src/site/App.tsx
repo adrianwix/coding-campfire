@@ -2,14 +2,11 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Index } from './Index';
 import { Shell } from './Shell';
-import { AlgorithmPlaceholder, ApiPlaceholder } from './Placeholders';
 import { NotFound } from './NotFound';
 import { projects, type Project } from './projects';
 
 function element(project: Project) {
-	if (project.kind === 'algorithm') return <AlgorithmPlaceholder project={project} />;
-	if (project.kind === 'api') return <ApiPlaceholder project={project} />;
-	const Page = lazy(project.load!);
+	const Page = lazy(project.load);
 	return <Page />;
 }
 
@@ -22,8 +19,8 @@ export function App() {
 					{projects.map(project => (
 						<Route
 							key={project.slug}
-							// The hackathon app has its own nested routes.
-							path={project.kind === 'hackathon' ? `${project.slug}/*` : project.slug}
+							// Some projects have their own nested routes.
+							path={project.nested ? `${project.slug}/*` : project.slug}
 							element={<Suspense fallback={<p>Loading…</p>}>{element(project)}</Suspense>}
 						/>
 					))}

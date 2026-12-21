@@ -6,16 +6,18 @@ Project Stock Price Checker
 
 Prices come from freeCodeCamp's proxy (`https://stock-price-checker-proxy.freecodecamp.rocks/v1/stock/<SYMBOL>/quote`), which only knows some symbols (e.g. TSLA); others return a 404 `{ "error": "Unknown symbol" }`.
 
-### Run
+## Run
 
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/stock-price-checker`), served by an in-browser service worker, at `_api/stock-price-checker/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/stock-price-checker.
+- **On Node** (Express, Mongoose): `npm run api -- stock-price-checker` (add `--watch` to reload) listens on http://localhost:3064. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+Prices come from the freeCodeCamp proxy, which the browser calls directly. Likes count once per client: per IP on the Node server, per browser on the site.
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/06-security-qa/stock-price-checker   # Node tests (chai-http) and the in-browser backend's tests
 ```
-npm install
-npm run dev -w stock-price-checker      # or: npm start (inside this folder)
-npm test -w stock-price-checker         # offline, uses recorded prices (NODE_ENV=testing)
-npm run typecheck -w stock-price-checker
-```
 
-Environment (see `.env.example`):
-
-- `MONGO_URI`: MongoDB connection string. If unset, an in-memory MongoDB is started.
-- `PORT`: defaults to 3064.
+Env vars (see `.env.example`): `PORT` (default 3064); `MONGO_URI`, a MongoDB connection string. If it is unset, an in-memory MongoDB is started.

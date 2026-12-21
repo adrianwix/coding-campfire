@@ -4,6 +4,7 @@ import Home from './containers/Home';
 import Match from './containers/Match';
 import CreateSongs from './containers/CreateSongs';
 import NotFound from './containers/NotFound';
+import ResetData from './components/ResetData';
 
 const App = () => (
   <div>
@@ -16,6 +17,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
+      <ResetData />
   </div>
 );
 

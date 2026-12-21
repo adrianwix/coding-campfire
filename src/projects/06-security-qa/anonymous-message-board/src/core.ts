@@ -1,0 +1,123 @@
+import { del, get, json, post, put, text, type ApiResponse, type Backend } from '../../../../backend/types';
+import type { Doc, ModelLike } from '../../../../backend/db/types';
+import type { IReply, IThread } from './schema';
+
+const hidden = {
+  delete_password: 0,
+  reported: 0,
+  'replies.delete_password': 0,
+  'replies.reported': 0,
+} as const;
+
+function fail(error: unknown): ApiResponse {
+  return json({ error: error instanceof Error ? error.message : String(error) }, 404);
+}
+
+export interface Deps {
+  Thread: ModelLike<IThread>;
+  /** What POST /api/threads/:board answers after creating a thread. */
+  created: (board: string, thread: Doc<IThread>) => ApiResponse;
+}
+
+export function createBackend({ Thread, created }: Deps): Backend {
+  return {
+    routes: [
+      get('/api/threads/:board', async req => {
+        const threads = await Thread.find({ board: req.params.board }, hidden, {
+          limit: 10,
+          sort: { created_on: -1, 'replies.created_on': -1 },
+        });
+        return json(
+          threads.map(thread => ({
+            ...thread.toObject(),
+            replycount: thread.replies.length,
+            replies: thread.replies.slice(0, 3),
+          })),
+        );
+      }),
+
+      post('/api/threads/:board', async req => {
+        const { text, delete_password } = req.body;
+        const board = req.body.board ? req.body.board : req.params.board;
+        let thread: Doc<IThread>;
+        try {
+          thread = await new Thread({ board, text, delete_password }).save();
+        } catch (err) {
+          return fail(err);
+        }
+        return created(board, thread);
+      }),
+
+      put('/api/threads/:board', async req => {
+        const { report_id } = req.body;
+        // updateOne() returns the information about the operation
+        await Thread.updateOne({ _id: report_id }, { $set: { reported: true } });
+        return text('success');
+      }),
+
+      del('/api/threads/:board', async req => {
+        const { thread_id, delete_password } = req.body;
+        try {
+          const thread = await Thread.findById(thread_id);
+          if (!thread) return json({ error: 'Thread not found' }, 404);
+          if (thread.delete_password === delete_password) {
+            await Thread.updateOne({ _id: thread_id }, { $set: { text: '[deleted]' } });
+            return text('success');
+          }
+          return json({ error: 'Invalid Password' }, 404);
+        } catch (err) {
+          return fail(err);
+        }
+      }),
+
+      get('/api/replies/:board', async req => {
+        const thread_id = req.query.thread_id as string | undefined;
+        return json(await Thread.findById(thread_id, hidden));
+      }),
+
+      post('/api/replies/:board', async req => {
+        const { text, delete_password, thread_id } = req.body;
+        try {
+          const thread = await Thread.findById(thread_id);
+          if (!thread) return json({ error: 'Thread not found' }, 404);
+          thread.replies.unshift({ text, delete_password } as IReply);
+          thread.bumped_on = new Date();
+          return json(await thread.save());
+        } catch (err) {
+          return fail(err);
+        }
+      }),
+
+      put('/api/replies/:board', async req => {
+        const { thread_id, reply_id } = req.body;
+        try {
+          const thread = await Thread.findById(thread_id);
+          if (!thread) return json({ error: 'Thread not found' }, 404);
+          const reply = thread.replies.find(r => String(r._id) === reply_id);
+          if (!reply) return json({ error: 'Reply not found' }, 404);
+          reply.reported = true;
+          return json(await thread.save());
+        } catch (err) {
+          return fail(err);
+        }
+      }),
+
+      del('/api/replies/:board', async req => {
+        const { thread_id, reply_id, delete_password } = req.body;
+        try {
+          const thread = await Thread.findById(thread_id);
+          if (!thread) return json({ error: 'Thread not found' }, 404);
+          const reply = thread.replies.find(r => String(r._id) === reply_id);
+          if (!reply) return json({ error: 'Reply not found' }, 404);
+          if (reply.delete_password === delete_password) {
+            reply.text = '[deleted]';
+            return json(await thread.save());
+          }
+          return json({ error: 'Invalid Password' }, 404);
+        } catch (err) {
+          return fail(err);
+        }
+      }),
+    ],
+  };
+}

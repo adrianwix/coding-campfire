@@ -6,11 +6,12 @@ All roman numerals answers should be provided in upper-case.
 
 
 
-## Run the tests
+## Run
 
-```
-npm install
-npm test -w roman-numeral-converter
-```
+The site runs it live at `/roman-numeral-converter`:
 
-The tests (Node's built-in test runner via `tsx`) cover the freeCodeCamp test cases above.
+```sh
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/roman-numeral-converter
+npx vitest run src/projects/02-algorithms/roman-numeral-converter
+```

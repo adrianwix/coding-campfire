@@ -1,6 +1,8 @@
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
+import { mountBackend } from '../../../../backend/express';
+import { createBackend } from './core';
 
 const root = path.join(import.meta.dirname, '..');
 
@@ -16,10 +18,5 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(root, 'views', 'index.html'));
 });
 
-app.get('/api/whoami', (req, res) => {
-  res.json({
-    ipaddress: req.ip,
-    language: req.get('Accept-Language'),
-    software: req.get('User-Agent'),
-  });
-});
+// The route handlers are shared with the in-browser backend (see core.ts).
+mountBackend(app, createBackend());

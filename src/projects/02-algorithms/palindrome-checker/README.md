@@ -11,11 +11,12 @@ We'll pass strings with varying formats, such as `"racecar"`, `"RaceCar"`, and `
 
 We'll also pass strings with special symbols, such as `"2A3*3a2"`, `"2A3 3a2"`, and `"2_A3*3#A2"`.
 
-## Run the tests
+## Run
 
-```
-npm install
-npm test -w palindrome-checker
-```
+The site runs it live at `/palindrome-checker`:
 
-The tests (Node's built-in test runner via `tsx`) cover the freeCodeCamp test cases above.
+```sh
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/palindrome-checker
+npx vitest run src/projects/02-algorithms/palindrome-checker
+```

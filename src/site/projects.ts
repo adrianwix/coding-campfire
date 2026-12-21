@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { nodePorts } from '../backend/ports';
 
 export type ProjectKind = 'algorithm' | 'app' | 'chart' | 'api' | 'hackathon';
 
@@ -13,8 +14,10 @@ export interface Project {
 	functions?: string[];
 	/** Backends: default port of the Node server. */
 	port?: number;
-	/** Lazy route component for apps, charts and the hackathon project. */
-	load?: () => Promise<{ default: ComponentType }>;
+	/** The route renders its own nested routes (mounted at `/<slug>/*`). */
+	nested?: boolean;
+	/** Lazy route component. */
+	load: () => Promise<{ default: ComponentType }>;
 }
 
 export interface Section {
@@ -24,11 +27,11 @@ export interface Section {
 }
 
 const dir = (section: string, slug: string) => `src/projects/${section}/${slug}`;
-const algorithm = (slug: string, title: string, functions: string[]): Project => ({
-	slug, title, kind: 'algorithm', dir: dir('02-algorithms', slug), functions,
+const algorithm = (slug: string, title: string, functions: string[], load: Project['load']): Project => ({
+	slug, title, kind: 'algorithm', dir: dir('02-algorithms', slug), functions, load,
 });
-const api = (section: string, slug: string, title: string, port: number): Project => ({
-	slug, title, kind: 'api', dir: dir(section, slug), port,
+const api = (section: string, slug: string, title: string, load: Project['load'], nested = false): Project => ({
+	slug, title, kind: 'api', dir: dir(section, slug), port: nodePorts[slug], nested, load,
 });
 
 /** In the order of the root README. */
@@ -37,11 +40,11 @@ export const sections: Section[] = [
 		id: '02-algorithms',
 		title: 'JavaScript Algorithms and Data Structures',
 		projects: [
-			algorithm('palindrome-checker', 'Palindrome Checker', ['palindrome(str)']),
-			algorithm('roman-numeral-converter', 'Roman Numeral Converter', ['convertToRoman(num)']),
-			algorithm('caesars-cipher', 'Caesars Cipher', ['rot13(str)']),
-			algorithm('telephone-number-validator', 'Telephone Number Validator', ['telephoneCheck(str)']),
-			algorithm('cash-register', 'Cash Register', ['checkCashRegister(price, cash, cid)']),
+			algorithm('palindrome-checker', 'Palindrome Checker', ['palindrome(str)'], () => import('../projects/02-algorithms/palindrome-checker/Route')),
+			algorithm('roman-numeral-converter', 'Roman Numeral Converter', ['convertToRoman(num)'], () => import('../projects/02-algorithms/roman-numeral-converter/Route')),
+			algorithm('caesars-cipher', 'Caesars Cipher', ['rot13(str)'], () => import('../projects/02-algorithms/caesars-cipher/Route')),
+			algorithm('telephone-number-validator', 'Telephone Number Validator', ['telephoneCheck(str)'], () => import('../projects/02-algorithms/telephone-number-validator/Route')),
+			algorithm('cash-register', 'Cash Register', ['checkCashRegister(price, cash, cid)'], () => import('../projects/02-algorithms/cash-register/Route')),
 		],
 	},
 	{
@@ -70,22 +73,22 @@ export const sections: Section[] = [
 		id: '05-apis',
 		title: 'APIs and Microservices',
 		projects: [
-			api('05-apis', 'timestamp-microservice', 'Timestamp Microservice', 3051),
-			api('05-apis', 'request-header-parser-microservice', 'Request Header Parser', 3052),
-			api('05-apis', 'url-shortener-microservice', 'URL Shortener', 3053),
-			api('05-apis', 'exercise-tracker', 'Exercise Tracker', 3054),
-			api('05-apis', 'file-metadata-microservice', 'File Metadata Microservice', 3055),
+			api('05-apis', 'timestamp-microservice', 'Timestamp Microservice', () => import('../projects/05-apis/timestamp-microservice/Route')),
+			api('05-apis', 'request-header-parser-microservice', 'Request Header Parser', () => import('../projects/05-apis/request-header-parser-microservice/Route')),
+			api('05-apis', 'url-shortener-microservice', 'URL Shortener', () => import('../projects/05-apis/url-shortener-microservice/Route')),
+			api('05-apis', 'exercise-tracker', 'Exercise Tracker', () => import('../projects/05-apis/exercise-tracker/Route')),
+			api('05-apis', 'file-metadata-microservice', 'File Metadata Microservice', () => import('../projects/05-apis/file-metadata-microservice/Route')),
 		],
 	},
 	{
 		id: '06-security-qa',
 		title: 'Information Security and Quality Assurance',
 		projects: [
-			api('06-security-qa', 'metric-imperial-converter', 'Metric-Imperial Converter', 3061),
-			api('06-security-qa', 'issue-tracker', 'Issue Tracker', 3062),
-			api('06-security-qa', 'personal-library', 'Personal Library', 3063),
-			api('06-security-qa', 'stock-price-checker', 'Stock Price Checker', 3064),
-			api('06-security-qa', 'anonymous-message-board', 'Anonymous Message Board', 3065),
+			api('06-security-qa', 'metric-imperial-converter', 'Metric-Imperial Converter', () => import('../projects/06-security-qa/metric-imperial-converter/Route')),
+			api('06-security-qa', 'issue-tracker', 'Issue Tracker', () => import('../projects/06-security-qa/issue-tracker/Route'), true),
+			api('06-security-qa', 'personal-library', 'Personal Library', () => import('../projects/06-security-qa/personal-library/Route')),
+			api('06-security-qa', 'stock-price-checker', 'Stock Price Checker', () => import('../projects/06-security-qa/stock-price-checker/Route')),
+			api('06-security-qa', 'anonymous-message-board', 'Anonymous Message Board', () => import('../projects/06-security-qa/anonymous-message-board/Route'), true),
 		],
 	},
 	{
@@ -97,7 +100,8 @@ export const sections: Section[] = [
 				title: 'JAMstack Video–Audio Matcher',
 				kind: 'hackathon',
 				dir: dir('07-hackathon', 'video-audio-matcher'),
-				port: 3070,
+				port: nodePorts['video-audio-matcher'],
+				nested: true,
 				load: () => import('../projects/07-hackathon/video-audio-matcher/Route'),
 			},
 		],

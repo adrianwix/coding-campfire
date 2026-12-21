@@ -7,19 +7,19 @@ The user stories are listed on the app's home page (`views/index.html`).
 
 ## Run
 
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/personal-library`), served by an in-browser service worker, at `_api/personal-library/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/personal-library.
+- **On Node** (Express, Mongoose): `npm run api -- personal-library` (add `--watch` to reload) listens on http://localhost:3063. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+Books are stored in this browser (IndexedDB); the page has a "Reset this project's data" button.
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/06-security-qa/personal-library   # Node tests (chai-http) and the in-browser backend's tests
 ```
-npm install
-npm run dev -w personal-library    # from the repo root (npm workspaces)
-# or, inside this folder:
-npm install && npm run dev
-```
 
-Environment (see `.env.example`):
+Env vars (see `.env.example`): `PORT` (default 3063); `MONGO_URI`, a MongoDB connection string. If it is unset, an in-memory MongoDB is started.
 
-- `MONGO_URI` — MongoDB connection string (was `DB`). If unset, an in-memory MongoDB (`mongodb-memory-server`) is started and data is lost on exit.
-- `PORT` — default 3063.
-
-- `npm test` — functional tests (mocha, `--ui tdd`; uses the in-memory MongoDB unless `MONGO_URI` is set)
-- `npm run typecheck`
 
 The old freeCodeCamp Glitch test hooks (`test-runner.js`, `assertion-analyser.js`, `/_api/*`) and the `zombie` browser tests were removed.

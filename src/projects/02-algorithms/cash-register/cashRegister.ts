@@ -49,7 +49,6 @@ export function checkCashRegister(price: number | string, cash: number | string,
 		return changeObj;
 
 	}
-	console.log("Cid reduced is " + cidReduce);
 
 	/*
 	*Lets turn the input cash-in-drawer to 

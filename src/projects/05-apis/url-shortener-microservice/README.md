@@ -20,12 +20,18 @@ POST [project_url]/api/shorturl/new - body (urlencoded) :  url=https://www.googl
 
 http://forum.freecodecamp.com
 
-## Running locally
+## Run
 
-```
-npm install
-npm run dev -w url-shortener-microservice   # watch mode (or `npm start`)
-npm test -w url-shortener-microservice
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/url-shortener-microservice`), served by an in-browser service worker, at `_api/url-shortener-microservice/...` with IndexedDB instead of MongoDB: `npm run dev`, then http://localhost:5173/url-shortener-microservice.
+- **On Node** (Express, Mongoose): `npm run api -- url-shortener-microservice` (add `--watch` to reload) listens on http://localhost:3053. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+In the browser the host name is checked with DNS-over-HTTPS (Cloudflare) instead of `node:dns`, so it is sent to `cloudflare-dns.com`. Short URLs are stored in this browser (IndexedDB).
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/05-apis/url-shortener-microservice   # Node tests (chai-http) and the in-browser backend's tests
 ```
 
-Env vars (see `.env.example`): `PORT` (default 3053); `MONGO_URI` — MongoDB connection string. If unset, an in-memory MongoDB is started.
+Env vars (see `.env.example`): `PORT` (default 3053); `MONGO_URI`, a MongoDB connection string. If it is unset, an in-memory MongoDB is started.

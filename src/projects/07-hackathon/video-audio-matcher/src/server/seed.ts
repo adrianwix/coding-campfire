@@ -1,5 +1,6 @@
-import GenreToDescriptive from '../shared/genre-to-descriptive.js';
-import { Genre, Song } from './models.js';
+import type { ModelLike } from '../../../../../backend/db/types';
+import GenreToDescriptive from '../shared/genre-to-descriptive';
+import type { IGenre, ISong } from './schema';
 
 // Placeholder songs: Kevin MacLeod (incompetech.com), CC BY 4.0
 // https://creativecommons.org/licenses/by/4.0/ - URLs checked with curl -I.
@@ -12,25 +13,22 @@ const PLACEHOLDER_SONGS: { genre: string; title: string; artist: string; file: s
   { genre: 'ambient', title: 'Ethereal Relaxation', artist: 'Kevin MacLeod', file: 'Ethereal%20Relaxation.mp3' },
 ];
 
-export async function seed(): Promise<void> {
-  if ((await Genre.countDocuments()) === 0) {
-    await Genre.insertMany(
-      GenreToDescriptive.map((g, i) => ({ id: i + 1, name: g.name })),
-    );
-    console.log(`Seeded ${GenreToDescriptive.length} genres`);
+/** Seeds the genres (and placeholder songs) into an empty database. Returns true if it seeded. */
+export async function seed(Genre: ModelLike<IGenre>, Song: ModelLike<ISong>): Promise<boolean> {
+  if ((await Genre.countDocuments()) !== 0) return false;
+  await Genre.insertMany(GenreToDescriptive.map((g, i) => ({ id: i + 1, name: g.name })));
 
-    if ((await Song.countDocuments()) === 0) {
-      const genres = await Genre.find();
-      const idByName = new Map(genres.map((g) => [g.name, g.id]));
-      await Song.insertMany(
-        PLACEHOLDER_SONGS.map(({ genre, title, artist, file }) => ({
-          title,
-          artist,
-          url: BASE + file,
-          genre_id: idByName.get(genre),
-        })),
-      );
-      console.log(`Seeded ${PLACEHOLDER_SONGS.length} placeholder songs`);
-    }
+  if ((await Song.countDocuments()) === 0) {
+    const genres = await Genre.find();
+    const idByName = new Map(genres.map(g => [g.name, g.id]));
+    await Song.insertMany(
+      PLACEHOLDER_SONGS.map(({ genre, title, artist, file }) => ({
+        title,
+        artist,
+        url: BASE + file,
+        genre_id: idByName.get(genre)!,
+      })),
+    );
   }
+  return true;
 }

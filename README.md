@@ -25,22 +25,44 @@ and is a route of the site, e.g. `/drum-machine`. Requires Node 22 or newer.
 ```sh
 npm install                          # once, at the repo root
 npm run dev                          # the site: http://localhost:5173 (index of all projects)
+npm run dev:node                     # the same, with each backend project calling its real Node server
 npm run api -- url-shortener-microservice   # a Node/Express project (add --watch to reload)
-npm run dev:hackathon                # the hackathon's Express API + the site (proxied /api)
+npm run dev:hackathon                # the hackathon's Express API + the site
 
 npm run typecheck
-npm run build                        # typecheck + production build into dist/
+npm run build                        # typecheck + production build into dist/ (BASE_URL=/repo/ for a subpath)
+npm run preview                      # serve the production build
 npm test                             # Vitest, all projects
 npx vitest run src/projects/06-security-qa/issue-tracker   # a single project's tests
 ```
 
-The front-end and data-visualization projects and the hackathon UI render as routes of the site.
-The ten Express projects are Node servers (their route in the site shows how to start them); the five
-algorithm projects have no UI yet, their route lists the exported functions.
+### The backends run in the browser
 
-Projects that use MongoDB connect to `MONGO_URI` from their `.env` if it is set and otherwise start
+The site is static (GitHub Pages), so the ten Express projects and the hackathon API also run **inside the
+visitor's browser**: a service worker (`src/backend/sw.ts`, built to `sw.js`) answers `fetch` requests to
+`<base>_api/<project>/...` with the project's own route handlers. Nothing else is intercepted.
+
+- Each backend is a list of framework-agnostic routes (`src/projects/.../src/core.ts`: a handler takes an
+  `ApiRequest` and returns an `ApiResponse`; see `src/backend/types.ts`). Two thin hosts run them: Express
+  for Node (`src/backend/express.ts`, keeping the freeCodeCamp HTTP contract and the chai-http tests) and the
+  Fetch API for the service worker (`src/backend/browser.ts`).
+- MongoDB can't run in a browser. The Mongoose apps' data goes through a small Mongoose-like model layer
+  (`src/backend/db`) with an IndexedDB store in the browser; Node keeps real Mongoose models. Data is per
+  browser, and every data-backed page has a "Reset this project's data" button.
+- Before the worker controls a freshly loaded page, calls are answered by the same handlers in the page.
+- Limits that follow from running in a browser: the Request Header Parser can't see the visitor's public IP
+  (it says so); Stock Price Checker likes count per browser, not per IP; the URL Shortener checks hosts with
+  DNS-over-HTTPS instead of `node:dns`; File Metadata reads the `File` itself instead of using multer;
+  helmet and CORS only exist on the Node servers.
+- The hackathon project has a recorded-demo mode and a live mode where the visitor pastes their own Anthropic
+  API key (kept in memory in the tab only, sent only to Anthropic).
+
+`npm run dev` serves the worker too (rebuilt on each request). With `VITE_BACKEND=node` (`npm run dev:node`)
+Vite proxies `<base>_api/<project>` to the project's Node server instead; start the servers with `npm run api`.
+
+Projects that use MongoDB on Node connect to `MONGO_URI` from their `.env` if it is set and otherwise start
 a temporary in-memory database, so they run with no setup. Each project's `.env.example` lists its
-variables; the hackathon app needs `ANTHROPIC_API_KEY` for its video analysis.
+variables; the hackathon's Node API needs `ANTHROPIC_API_KEY` for its `/api/analyze` route.
 
 ## JavaScript Algorithms and Data Structures
 
@@ -78,7 +100,7 @@ D3 7 + Vite.
 
 ## APIs and Microservices
 
-Express 5 APIs, originally hosted on Glitch.
+Express 5 APIs, originally hosted on Glitch. Each also runs in the browser on the site.
 
 | Project | Spec |
 |---|---|
@@ -90,7 +112,7 @@ Express 5 APIs, originally hosted on Glitch.
 
 ## Information Security and Quality Assurance
 
-Express 5 + MongoDB apps with Vitest/chai tests, originally hosted on Glitch.
+Express 5 + MongoDB apps with Vitest/chai tests, originally hosted on Glitch. Each also runs in the browser on the site (IndexedDB instead of MongoDB).
 
 | Project | Spec |
 |---|---|

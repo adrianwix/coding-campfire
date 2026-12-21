@@ -3,7 +3,9 @@ import cors from "cors";
 import helmet from "helmet";
 import path from "node:path";
 import fs from "node:fs";
-import apiRoutes from "./routes/api.ts";
+import { mountBackend } from "../../../../backend/express.ts";
+import { createBackend } from "./core.ts";
+import Book from "./models/Book.ts";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -48,7 +50,10 @@ app.route("/").get((_req, res) => {
 });
 
 //Routing for API
-apiRoutes(app);
+mountBackend(app, {
+  ...createBackend(Book),
+  reset: async () => void (await Book.deleteMany({})),
+});
 
 //404 Not Found Middleware
 app.use((_req, res) => {

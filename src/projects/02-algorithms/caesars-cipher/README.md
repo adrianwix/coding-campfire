@@ -8,11 +8,12 @@ Write a function which takes a [ROT13](https://en.wikipedia.org/wiki/ROT13) enco
 
 All letters will be uppercase. Do not transform any non-alphabetic character (i.e. spaces, punctuation), but do pass them on.
 
-## Run the tests
+## Run
 
-```
-npm install
-npm test -w caesars-cipher
-```
+The site runs it live at `/caesars-cipher`:
 
-The tests (Node's built-in test runner via `tsx`) cover the freeCodeCamp test cases above.
+```sh
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/caesars-cipher
+npx vitest run src/projects/02-algorithms/caesars-cipher
+```

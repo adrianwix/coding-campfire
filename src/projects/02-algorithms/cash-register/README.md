@@ -12,11 +12,12 @@ Return `{status: "CLOSED", change: [...]}` with cash-in-drawer as the value for 
 
 Otherwise, return `{status: "OPEN", change: [...]}`, with the change due in coins and bills, sorted in highest to lowest order, as the value of the `change` key.
 
-## Run the tests
+## Run
 
-```
-npm install
-npm test -w cash-register
-```
+The site runs it live at `/cash-register`:
 
-The tests (Node's built-in test runner via `tsx`) cover the freeCodeCamp test cases above.
+```sh
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/cash-register
+npx vitest run src/projects/02-algorithms/cash-register
+```

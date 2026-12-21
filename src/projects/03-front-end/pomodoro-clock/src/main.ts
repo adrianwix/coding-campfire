@@ -1,4 +1,15 @@
-import p5 from 'p5';
+import './p5-translations';
+import type p5 from 'p5';
+// Only the p5 modules the clock uses: the default entry also bundles WebGL, images, I/O, typography, ...
+import P5 from 'p5/core';
+import color from 'p5/color';
+import math from 'p5/math';
+import shape from 'p5/shape';
+import type from 'p5/type';
+import utilities from 'p5/utilities';
+
+[shape, color, math, type, utilities].forEach(addon => addon(P5));
+
 
 function addCero(num: number): string | number {
   const str = num.toString();
@@ -228,8 +239,8 @@ export function mount(root: HTMLElement): () => void {
   scope = root;
   current = {};
   const sketches = [
-    new p5(mainClock, byId("myContainer")),
-    new p5(timerClock, byId("timerClock")),
+    new P5(mainClock, byId("myContainer")),
+    new P5(timerClock, byId("timerClock")),
   ];
   return () => {
     current = null;

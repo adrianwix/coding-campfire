@@ -1,19 +1,7 @@
 import { Schema, model } from 'mongoose';
+import type { ModelLike } from '../../../../../backend/db/types';
+import { stockSchemaDef, type IStock } from '../schema';
 
-export interface IStock {
-  stock: string;
-  likes: string[];
-}
+export type { IStock };
 
-const stockSchema = new Schema<IStock>({
-  stock: {
-    type: String,
-    required: true
-  },
-  likes: {
-    type: [String],
-    default: []
-  }
-});
-
-export const Stock = model<IStock>('Stock', stockSchema);
+export const Stock = model<IStock>('Stock', new Schema<IStock>(stockSchemaDef)) as unknown as ModelLike<IStock>;

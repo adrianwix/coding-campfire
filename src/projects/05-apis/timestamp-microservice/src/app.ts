@@ -1,6 +1,8 @@
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
+import { mountBackend } from '../../../../backend/express';
+import { createBackend } from './core';
 
 const root = path.join(import.meta.dirname, '..');
 
@@ -16,20 +18,5 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(root, 'views', 'index.html'));
 });
 
-app.get('/api/timestamp{/:timestamp}', (req, res) => {
-  const time = req.params.timestamp;
-  let date: Date;
-
-  if (!time) {
-    date = new Date();
-  } else if (!isNaN(Number(time))) {
-    date = new Date(Number(time) * 1000);
-  } else {
-    date = new Date(time);
-  }
-
-  res.json({
-    unix: date.getTime(),
-    utc: date.toUTCString(),
-  });
-});
+// The route handlers are shared with the in-browser backend (see core.ts).
+mountBackend(app, createBackend());

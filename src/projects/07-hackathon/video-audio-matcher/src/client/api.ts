@@ -1,11 +1,14 @@
-import type { AnalyzeResponse, ApiError, Genre, NewSong, Song } from '../shared/types';
+import { apiFetch } from '../../../../../backend/client';
+import type { ApiError, Genre, NewSong, Song } from '../shared/types';
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+const SLUG = 'video-audio-matcher';
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, init);
+    res = await apiFetch(SLUG, path, init);
   } catch {
-    throw new Error('Could not reach the server. Is the API running?');
+    throw new Error('Could not reach the backend.');
   }
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) {
@@ -27,6 +30,3 @@ export const getSongsByKeyword = (keyword: string) =>
   request<Song[]>(`/api/songs?keyword=${encodeURIComponent(keyword)}`);
 
 export const createSong = (song: NewSong) => request<Song>('/api/songs', json('POST', song));
-
-export const analyzeFrames = (frames: string[]) =>
-  request<AnalyzeResponse>('/api/analyze', json('POST', { frames }));

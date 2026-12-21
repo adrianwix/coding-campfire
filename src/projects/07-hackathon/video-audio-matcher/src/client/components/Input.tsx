@@ -1,13 +1,11 @@
 import { useRef, useState, type FormEvent, type ChangeEvent } from 'react';
-import GenreToDescriptive, { type GenreDescriptive } from '../../shared/genre-to-descriptive';
+import { type GenreDescriptive } from '../../shared/genre-to-descriptive';
 import type { AnalyzeResponse } from '../../shared/types';
-import { analyzeFrames } from '../api';
-import { grabFrames } from '../frames';
 
 interface InputProps {
-  upDateSearchGenre: (genre: string) => void;
-  updateVideoUrl: (url: string) => void;
-  onError: (message: string) => void;
+  /** Called with the video's URL (typed link, or an object URL of the chosen file). */
+  onSource: (src: string) => void;
+  disabled?: boolean;
 }
 
 type Matches = Record<string, number>;
@@ -45,27 +43,12 @@ export function findBestMatch(matches: Matches): string {
   return bestMatch || 'no match!!';
 }
 
-const Input = ({ upDateSearchGenre, updateVideoUrl, onError }: InputProps) => {
+const Input = ({ onSource, disabled }: InputProps) => {
   const [input, setInput] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const objectUrl = useRef<string | null>(null);
 
-  const recognition = async (src: string) => {
-    try {
-      const frames = await grabFrames(src);
-      const response = await analyzeFrames(frames);
-      const concepts = reduceAPIresponseToOneArray(response);
-      const matches = showMatch(concepts, GenreToDescriptive);
-      upDateSearchGenre(findBestMatch(matches));
-    } catch (e) {
-      onError(e instanceof Error ? e.message : String(e));
-    }
-  };
-
-  const start = (src: string) => {
-    updateVideoUrl(src);
-    void recognition(src);
-  };
+  const start = onSource;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -95,8 +78,9 @@ const Input = ({ upDateSearchGenre, updateVideoUrl, onError }: InputProps) => {
         placeholder="Put link to your video here"
         value={input}
         onChange={(e) => setInput(e.target.value)}
+        disabled={disabled}
       />
-      <button className="btn btn-primary ms-2 my-1" type="submit">
+      <button className="btn btn-primary ms-2 my-1" type="submit" disabled={disabled}>
         Submit
       </button>
       <span className="mx-2 my-1">or</span>
@@ -110,6 +94,7 @@ const Input = ({ upDateSearchGenre, updateVideoUrl, onError }: InputProps) => {
       <button
         className="btn btn-outline-primary my-1"
         type="button"
+        disabled={disabled}
         onClick={() => fileRef.current?.click()}
       >
         Upload a video file

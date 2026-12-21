@@ -1,7 +1,9 @@
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import cors from 'cors';
-import { router as users } from './routes/users.js';
+import { mountBackend } from '../../../../backend/express';
+import { createBackend } from './core';
+import { User } from './models/User';
 
 const root = path.join(import.meta.dirname, '..');
 
@@ -16,7 +18,11 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(root, 'views', 'index.html'));
 });
 
-app.use('/api/exercise', users);
+// The route handlers are shared with the in-browser backend (see core.ts).
+mountBackend(app, {
+  ...createBackend(User),
+  reset: async () => void (await User.deleteMany({})),
+});
 
 // Not found middleware
 app.use((_req, _res, next) => {

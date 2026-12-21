@@ -19,12 +19,16 @@ e.g. `{"unix": 1479663089000 ,"utc": "Sun, 20 Nov 2016 17:31:29 GMT"}`.
 * { "unix": 1450137600, "natural": "December 15, 2015" }
 
 
-## Running locally
+## Run
 
-```
-npm install
-npm run dev -w timestamp-microservice   # watch mode (or `npm start`)
-npm test -w timestamp-microservice
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/timestamp-microservice`), served by an in-browser service worker, at `_api/timestamp-microservice/...`: `npm run dev`, then http://localhost:5173/timestamp-microservice.
+- **On Node** (Express): `npm run api -- timestamp-microservice` (add `--watch` to reload) listens on http://localhost:3051. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/05-apis/timestamp-microservice   # Node tests (chai-http) and the in-browser backend's tests
 ```
 
-Optional env var: `PORT` (default 3051).
+Env vars (see `.env.example`): `PORT` (default 3051).

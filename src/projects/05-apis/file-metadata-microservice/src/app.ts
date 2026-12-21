@@ -1,10 +1,10 @@
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
-import multer from 'multer';
+import { mountBackend } from '../../../../backend/express';
+import { createBackend } from './core';
 
 const root = path.join(import.meta.dirname, '..');
-const upload = multer({ dest: path.join(root, 'uploads') });
 
 export const app = express();
 
@@ -15,14 +15,5 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(root, 'views', 'index.html'));
 });
 
-app.post('/api/fileanalyse', upload.single('upfile'), (req, res) => {
-  if (!req.file) {
-    res.status(400).json({ error: 'No file uploaded' });
-    return;
-  }
-  res.json({
-    name: req.file.originalname,
-    type: req.file.mimetype,
-    size: req.file.size,
-  });
-});
+// multer (in-memory) hands the uploaded file to the shared handler; the browser reads the `File` itself.
+mountBackend(app, createBackend());

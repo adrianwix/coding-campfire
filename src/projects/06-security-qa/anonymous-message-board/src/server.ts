@@ -7,7 +7,10 @@ import helmet from 'helmet';
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const { connectDb } = await import('./db.js');
-const { default: apiRoutes } = await import('./routes/api.js');
+const { mountBackend } = await import('../../../../backend/express');
+const { createBackend } = await import('./core');
+const { Thread } = await import('./models/Thread');
+const { json, redirect } = await import('../../../../backend/types');
 
 export const app = express();
 
@@ -44,7 +47,14 @@ app.route('/').get((_req, res) => {
 });
 
 // Routing for API
-apiRoutes(app);
+mountBackend(app, {
+  ...createBackend({
+    Thread,
+    // With NODE_ENV=test the thread is returned as JSON (the functional tests read it).
+    created: (_board, thread) => (process.env.NODE_ENV === 'test' ? json(thread) : redirect('/b/general/')),
+  }),
+  reset: async () => void (await Thread.deleteMany({})),
+});
 
 // 404 Not Found Middleware
 app.use((_req, res) => {

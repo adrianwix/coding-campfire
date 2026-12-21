@@ -11,3 +11,6 @@ npm-debug.log*
 # Impeccable runtime state
 **/.impeccable/hook.cache.json
 **/.impeccable/live/server.json
+
+# Claude Code agent worktrees
+.claude/worktrees/

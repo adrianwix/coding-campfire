@@ -4,14 +4,14 @@ A simple calculator built with React. A freeCodeCamp Front End Libraries project
 
 ## Run
 
+One of the routes of the site (`/javascript-calculator`):
+
 ```sh
-npm install
-npm run dev -w javascript-calculator   # http://localhost:5102
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/javascript-calculator
 ```
 
-Or from this folder: `npm install && npm run dev`.
-
-Other scripts: `npm run build`, `npm run preview`, `npm run typecheck`.
+Build the whole site with `npm run build`; the code is in `src/projects/03-front-end/javascript-calculator`.
 
 ## User stories
 

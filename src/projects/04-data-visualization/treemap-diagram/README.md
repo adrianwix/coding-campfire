@@ -6,12 +6,11 @@ Original project spec and user stories: https://github.com/freeCodeCamp/freeCode
 
 ## Run
 
+One of the routes of the site (`/treemap-diagram`):
+
 ```sh
-npm install
-npm run dev      # http://localhost:5115
-npm run build    # typecheck + production build into dist/
-npm run preview  # serve the build on http://localhost:5115
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/treemap-diagram
 ```
 
-The freeCodeCamp test suite script (`testable-projects-fcc`) is still loaded from its CDN in `index.html`.
-Data is fetched at runtime from the testable-projects-fcc repo (pinned commit) on raw.githubusercontent.com; the original cdn.rawgit.com URL is dead (rawgit shut down), so the same commit is fetched from raw.githubusercontent.com instead.
+Build the whole site with `npm run build`; the code is in `src/projects/04-data-visualization/treemap-diagram`.

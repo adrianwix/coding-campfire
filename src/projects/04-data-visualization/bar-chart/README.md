@@ -6,12 +6,11 @@ Original project spec and user stories: https://github.com/freeCodeCamp/freeCode
 
 ## Run
 
+One of the routes of the site (`/bar-chart`):
+
 ```sh
-npm install
-npm run dev      # http://localhost:5111
-npm run build    # typecheck + production build into dist/
-npm run preview  # serve the build on http://localhost:5111
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/bar-chart
 ```
 
-The freeCodeCamp test suite script (`testable-projects-fcc`) is still loaded from its CDN in `index.html`.
-Data is fetched at runtime from freeCodeCamp's ProjectReferenceData repo on raw.githubusercontent.com.
+Build the whole site with `npm run build`; the code is in `src/projects/04-data-visualization/bar-chart`.

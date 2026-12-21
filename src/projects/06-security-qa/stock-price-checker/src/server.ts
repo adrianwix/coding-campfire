@@ -6,7 +6,10 @@ import cors from 'cors';
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const { connectDb } = await import('./db.js');
-const { default: apiRoutes } = await import('./routes/api.js');
+const { mountBackend } = await import('../../../../backend/express');
+const { createBackend } = await import('./core');
+const { fetchPrice } = await import('./prices');
+const { Stock } = await import('./models/Stock');
 
 export const app = express();
 
@@ -23,7 +26,10 @@ app.route('/').get((_req, res) => {
 });
 
 // Routing for API
-apiRoutes(app);
+mountBackend(app, {
+  ...createBackend({ Stock, fetchPrice }),
+  reset: async () => void (await Stock.deleteMany({})),
+});
 
 // 404 Not Found Middleware
 app.use((_req, res) => {

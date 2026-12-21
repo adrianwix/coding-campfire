@@ -4,14 +4,14 @@ A browser drum pad: click the pads or press Q W E A S D Z X C to play piano samp
 
 ## Run
 
+One of the routes of the site (`/drum-machine`):
+
 ```sh
-npm install
-npm run dev -w drum-machine   # http://localhost:5101
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/drum-machine
 ```
 
-Or from this folder: `npm install && npm run dev`.
-
-Other scripts: `npm run build`, `npm run preview`, `npm run typecheck`.
+Build the whole site with `npm run build`; the code is in `src/projects/03-front-end/drum-machine`.
 
 ## User stories
 

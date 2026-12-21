@@ -4,14 +4,14 @@ A live Markdown editor and previewer (marked + highlight.js for code blocks). A 
 
 ## Run
 
+One of the routes of the site (`/markdown-previewer`):
+
 ```sh
-npm install
-npm run dev -w markdown-previewer   # http://localhost:5103
+npm install                 # once, at the repo root
+npm run dev                 # http://localhost:5173/markdown-previewer
 ```
 
-Or from this folder: `npm install && npm run dev`.
-
-Other scripts: `npm run build`, `npm run preview`, `npm run typecheck`.
+Build the whole site with `npm run build`; the code is in `src/projects/03-front-end/markdown-previewer`.
 
 ## User stories
 

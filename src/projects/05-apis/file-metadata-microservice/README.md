@@ -12,12 +12,18 @@
 ### Hint:
 * To handle the file uploading you should use the [multer](https://www.npmjs.com/package/multer) npm package.
 
-## Running locally
+## Run
 
-```
-npm install
-npm run dev -w file-metadata-microservice   # watch mode (or `npm start`)
-npm test -w file-metadata-microservice
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/file-metadata-microservice`), served by an in-browser service worker, at `_api/file-metadata-microservice/...`: `npm run dev`, then http://localhost:5173/file-metadata-microservice.
+- **On Node** (Express): `npm run api -- file-metadata-microservice` (add `--watch` to reload) listens on http://localhost:3055. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+In the browser the page hands the `File` to the in-browser backend; nothing is uploaded anywhere. The Node server uses multer (in memory).
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/05-apis/file-metadata-microservice   # Node tests (chai-http) and the in-browser backend's tests
 ```
 
-Optional env var: `PORT` (default 3055). Uploaded files are stored in `uploads/` (gitignored).
+Env vars (see `.env.example`): `PORT` (default 3055).

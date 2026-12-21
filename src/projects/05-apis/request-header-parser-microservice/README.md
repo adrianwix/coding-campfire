@@ -9,12 +9,18 @@
 #### Example output:
 * `{"ipaddress":"159.20.14.100","language":"en-US,en;q=0.5","software":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:50.0) Gecko/20100101 Firefox/50.0"}`
 
-## Running locally
+## Run
 
-```
-npm install
-npm run dev -w request-header-parser-microservice   # watch mode (or `npm start`)
-npm test -w request-header-parser-microservice
+The route handlers live in `src/core.ts` and run in two places:
+
+- **On the site** (`/request-header-parser-microservice`), served by an in-browser service worker, at `_api/request-header-parser-microservice/...`: `npm run dev`, then http://localhost:5173/request-header-parser-microservice.
+- **On Node** (Express): `npm run api -- request-header-parser-microservice` (add `--watch` to reload) listens on http://localhost:3052. To point the site's page at it, run `npm run dev:node` in another terminal.
+
+In the browser the visitor's public IP isn't visible, so `ipaddress` says so (`unavailable in the browser`); `language` and `software` come from `navigator`. The Node server returns the real address.
+
+```sh
+npm install                 # once, at the repo root
+npx vitest run src/projects/05-apis/request-header-parser-microservice   # Node tests (chai-http) and the in-browser backend's tests
 ```
 
-Optional env var: `PORT` (default 3052).
+Env vars (see `.env.example`): `PORT` (default 3052).

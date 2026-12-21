@@ -1,17 +1,10 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose from "mongoose";
+import type { ModelLike } from "../../../../../backend/db/types.ts";
+import { bookSchemaDef, type IBook } from "../schema.ts";
 
-const bookSchema = new Schema({
-  title: {
-    type: String,
-    required: true,
-  },
-  commentcount: {
-    type: Number,
-    default: 0,
-  },
-  comments: [String],
-});
-
-const Book = mongoose.model("Book", bookSchema);
+const Book = mongoose.model<IBook>(
+  "Book",
+  new mongoose.Schema<IBook>(bookSchemaDef),
+) as unknown as ModelLike<IBook>;
 
 export default Book;
