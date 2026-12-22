@@ -212,11 +212,13 @@
 	.ps-index__title {
 		font-size: 40px;
 	}
+	/* The drop shadow eats 4px of every gap, so the gaps are counted past it. */
 	.ps-filters {
-		gap: 6px;
+		gap: calc(8px + var(--ps-shadow)) calc(6px + var(--ps-shadow));
+		padding: 0 var(--ps-shadow) var(--ps-shadow) 0;
 	}
 	.ps-filter {
-		padding: 0 11px;
+		padding: 0 12px;
 		font-size: 15px;
 	}
 }
